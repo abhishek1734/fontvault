@@ -64,6 +64,7 @@ function toggleDarkMode() {
   const next = !isDark;
   localStorage.setItem("fontvault-dark", next ? "1" : "0");
   applyTheme(next);
+  window.FontVaultSFX?.play(next ? "toggle-on" : "toggle-off");
 }
 
 // ─────────────────────────────────────────────────
@@ -332,6 +333,7 @@ function clearAllFilters() {
   if (vaultBtn) vaultBtn.classList.remove("active");
   setupFilters();
   renderGrid();
+  window.FontVaultSFX?.play("deselect");
 }
 
 // ─────────────────────────────────────────────────
@@ -501,33 +503,7 @@ function setupFilters() {
         <span class="cat-pill-count">${cat.count}</span>
       `;
 
-      // Live filter on hover for category pills (50ms debounce)
-      let pillHoverTimer = null;
-      pill.addEventListener("mouseenter", () => {
-        clearTimeout(pillHoverTimer);
-        pillHoverTimer = setTimeout(() => {
-          if (cat.id === "all") {
-            activeFilters["Style"] = null;
-            activeFilters["Favorites"] = false;
-          } else if (cat.id === "saved") {
-            activeFilters["Favorites"] = true;
-            activeFilters["Style"] = null;
-          } else {
-            activeFilters["Favorites"] = false;
-            activeFilters["Style"] = cat.id;
-          }
-          const vaultBtn = document.getElementById("vault-btn");
-          if (vaultBtn) vaultBtn.classList.toggle("active", Boolean(activeFilters["Favorites"]));
-          setupFilters();
-          renderGrid();
-        }, 50);
-      });
-      pill.addEventListener("mouseleave", () => {
-        clearTimeout(pillHoverTimer);
-      });
-
       pill.addEventListener("click", () => {
-        clearTimeout(pillHoverTimer);
         if (cat.id === "all") {
           activeFilters["Style"] = null;
           activeFilters["Favorites"] = false;
@@ -542,6 +518,8 @@ function setupFilters() {
         if (vaultBtn) vaultBtn.classList.toggle("active", Boolean(activeFilters["Favorites"]));
         setupFilters();
         renderGrid();
+        const isNowSelected = (cat.id === "saved" && activeFilters["Favorites"]) || (cat.id !== "all" && cat.id !== "saved" && Boolean(activeFilters["Style"]));
+        window.FontVaultSFX?.play(isNowSelected ? "select" : "deselect");
       });
 
       catContainer.appendChild(pill);
@@ -651,6 +629,7 @@ function setupFilters() {
         activeFilters["Provider"] = selProviders;
         setupFilters();
         renderGrid();
+        window.FontVaultSFX?.play(input.checked ? "check" : "uncheck");
       });
 
       row.appendChild(input);
@@ -743,6 +722,7 @@ function setupFilters() {
         activeFilters["Mood"] = selMoods;
         setupFilters();
         renderGrid();
+        window.FontVaultSFX?.play(input.checked ? "check" : "uncheck");
       });
 
       row.appendChild(input);
@@ -1100,10 +1080,12 @@ function handleFontFile(file) {
   const name = file.name;
   const ext = name.substring(name.lastIndexOf('.')).toLowerCase();
   if (!['.ttf', '.otf', '.woff', '.woff2'].includes(ext)) {
+    window.FontVaultSFX?.play("error");
     alert('Please upload a valid font file (.ttf, .otf, .woff, .woff2)');
     return;
   }
 
+  window.FontVaultSFX?.play("drop");
   const cleanName = name.substring(0, name.lastIndexOf('.')).replace(/[_-]/g, ' ').trim();
   const fontId = `preview-${Date.now()}`;
   const format = ext === '.ttf' ? 'truetype' : (ext === '.otf' ? 'opentype' : (ext === '.woff' ? 'woff' : 'woff2'));
@@ -1114,9 +1096,12 @@ function handleFontFile(file) {
   const originalHTML = dropzone?.innerHTML;
   if (dropzone) dropzone.innerHTML = `<p style="font-family:var(--font-mono);font-size:0.75rem;color:var(--signal-red);animation:pulse 1.5s infinite;">LOADING PREVIEW...</p>`;
 
+  const loadingLoop = window.FontVaultSFX?.startLoop("loading");
+
   // Read file locally using FileReader — no network request, no database
   const reader = new FileReader();
   reader.onload = function(e) {
+    loadingLoop?.stop();
     const dataUrl = e.target.result;
 
     // Register @font-face directly from local data URL
@@ -1149,6 +1134,7 @@ function handleFontFile(file) {
 
     fontsData.unshift(newFont);
     renderGrid(true);
+    window.FontVaultSFX?.play("success");
 
     // Scroll to and highlight the new preview card
     setTimeout(() => {
@@ -1166,6 +1152,8 @@ function handleFontFile(file) {
   };
 
   reader.onerror = function() {
+    loadingLoop?.stop();
+    window.FontVaultSFX?.play("error");
     alert('Failed to read font file. Please try again.');
     if (dropzone && originalHTML) dropzone.innerHTML = originalHTML;
   };
@@ -1340,6 +1328,7 @@ function updateLoadMoreBtn(totalFiltered, currentLimit) {
     btn.addEventListener("click", () => {
       currentRenderLimit += 30;
       renderGrid(false);
+      window.FontVaultSFX?.play("progress-step");
     });
     const layout = el.fontGrid.closest(".content-layout");
     if (layout && layout.parentElement) {
@@ -1409,12 +1398,14 @@ function renderTrending() {
 function toggleCompare(fontId) {
   if (compareSet.has(fontId)) {
     compareSet.delete(fontId);
+    window.FontVaultSFX?.play("deselect");
   } else {
     if (compareSet.size >= 3) {
       const firstId = [...compareSet][0];
       compareSet.delete(firstId);
     }
     compareSet.add(fontId);
+    window.FontVaultSFX?.play("select");
   }
   updateCompareTray();
   // Refresh compare buttons on all visible cards
@@ -1460,17 +1451,20 @@ function updateCompareTray() {
 
 function openComparison() {
   if (compareSet.size < 2) {
+    window.FontVaultSFX?.play("blocked");
     alert("Select at least 2 fonts to compare. Use the + button on any card.");
     return;
   }
   renderCompareOverlay();
   el.compareOverlay.classList.add("visible");
   document.body.style.overflow = "hidden";
+  window.FontVaultSFX?.play("open");
 }
 
 function closeComparison() {
   el.compareOverlay.classList.remove("visible");
   document.body.style.overflow = "";
+  window.FontVaultSFX?.play("close");
 }
 
 function renderCompareOverlay() {
@@ -1621,8 +1615,7 @@ function setupEventListeners() {
     });
   }
 
-  // ── MEGA MENU INTERACTIVE CATEGORY FILTERING (HOVER & CLICK) ───────
-  let megaCategoryHoverTimer = null;
+  // ── MEGA MENU INTERACTIVE CATEGORY FILTERING (CLICK) ────────────────
   const megaDropdown = document.getElementById("categories-dropdown");
 
   function applyMegaCategorySelection(cat, shouldScroll = false) {
@@ -1665,32 +1658,21 @@ function setupEventListeners() {
 
   if (megaDropdown) {
     megaDropdown.addEventListener("mouseleave", () => {
-      clearTimeout(megaCategoryHoverTimer);
       megaDropdown.classList.remove("is-closed");
     });
   }
 
   document.querySelectorAll(".mega-category-card").forEach(card => {
-    // Instant live filter on hover
-    card.addEventListener("mouseenter", () => {
-      clearTimeout(megaCategoryHoverTimer);
-      megaCategoryHoverTimer = setTimeout(() => {
-        const cat = card.dataset.category;
-        applyMegaCategorySelection(cat, false);
-      }, 40);
-    });
-
     // Filter and smooth scroll to results on click
     card.addEventListener("click", (e) => {
       e.preventDefault();
-      clearTimeout(megaCategoryHoverTimer);
       const cat = card.dataset.category;
       applyMegaCategorySelection(cat, true);
+      window.FontVaultSFX?.play(cat === "all" ? "deselect" : "select");
     });
   });
 
-  // Curated Moods Filtering (Hover & Click)
-  let megaMoodHoverTimer = null;
+  // Curated Moods Filtering (Click)
   function applyMegaMoodSelection(mood, shouldScroll = false) {
     if (mood) {
       activeFilters["Mood"] = new Set([mood]);
@@ -1730,17 +1712,10 @@ function setupEventListeners() {
   }
 
   document.querySelectorAll(".mega-mood-tag").forEach(tag => {
-    tag.addEventListener("mouseenter", () => {
-      clearTimeout(megaMoodHoverTimer);
-      megaMoodHoverTimer = setTimeout(() => {
-        applyMegaMoodSelection(tag.dataset.mood, false);
-      }, 40);
-    });
-
     tag.addEventListener("click", (e) => {
       e.preventDefault();
-      clearTimeout(megaMoodHoverTimer);
       applyMegaMoodSelection(tag.dataset.mood, true);
+      window.FontVaultSFX?.play("select");
     });
   });
 
@@ -1766,6 +1741,7 @@ function setupEventListeners() {
     newsletterOverlay.classList.add("visible");
     newsletterOverlay.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
+    window.FontVaultSFX?.play("open");
   };
 
   window.closeNewsletterModal = function() {
@@ -1773,6 +1749,7 @@ function setupEventListeners() {
     newsletterOverlay.classList.remove("visible");
     newsletterOverlay.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
+    window.FontVaultSFX?.play("close");
   };
 
   if (newsletterCloseBtn) {
@@ -2033,6 +2010,7 @@ function setupEventListeners() {
       btn.classList.remove("in-compare");
       btn.textContent = "+ COMPARE";
     });
+    window.FontVaultSFX?.play("deselect");
   });
 
   // Compare overlay — close
@@ -2086,6 +2064,7 @@ window.removeCustomFont = function(fontId) {
   if (typeof renderGrid === 'function') {
     renderGrid(true);
   }
+  window.FontVaultSFX?.play("delete");
 };
 
 // ─────────────────────────────────────────────────
@@ -2151,8 +2130,12 @@ window.downloadFont = async function(fontId, url, fontName, format) {
     if (window.showToast) {
       window.showToast(`Downloaded ${fontName}! Happy designing.`, "success");
     }
+    window.FontVaultSFX?.play("complete");
     return;
   }
+
+  let loadingLoop = window.FontVaultSFX?.startLoop("loading");
+  let outcomeCue = null;
 
   try {
     let proxyUrl;
@@ -2185,6 +2168,7 @@ window.downloadFont = async function(fontId, url, fontName, format) {
         btn.classList.add('downloaded');
         btn.style.pointerEvents = '';
       }
+      outcomeCue = "complete";
       if (window.showToast) {
         window.showToast(`Downloaded ${fontName} (${ext.toUpperCase()})!`, "success");
       }
@@ -2197,6 +2181,7 @@ window.downloadFont = async function(fontId, url, fontName, format) {
           btn.style.pointerEvents = '';
           if (countEl) countEl.textContent = 'ACTIVATE';
         }
+        outcomeCue = "info";
         if (window.showToast) {
           window.showToast(`Opening Adobe Fonts activation page for ${fontName}...`, "info", 4000);
         }
@@ -2207,6 +2192,7 @@ window.downloadFont = async function(fontId, url, fontName, format) {
           btn.style.pointerEvents = '';
           if (countEl) countEl.textContent = 'DOWNLOAD';
         }
+        outcomeCue = "info";
         if (window.showToast) {
           window.showToast(`Opening Fontshare download page for ${fontName}...`, "info", 4000);
         }
@@ -2222,9 +2208,14 @@ window.downloadFont = async function(fontId, url, fontName, format) {
       btn.style.pointerEvents = '';
       if (countEl) countEl.textContent = 'RETRY';
     }
+    outcomeCue = "error";
     if (window.showToast) {
       window.showToast(`Download failed for ${fontName}. Please try again.`, "error");
     }
+  } finally {
+    loadingLoop?.stop();
+    loadingLoop = null;
+    if (outcomeCue) window.FontVaultSFX?.play(outcomeCue);
   }
 
   // ── Increment counter in Supabase via RPC (non-blocking) ─────
@@ -2443,6 +2434,7 @@ function setupTrendingNew() {
 
       const mood = chip.dataset.mood;
       if (!mood) return;
+      window.FontVaultSFX?.play(mood === "all" ? "deselect" : "select");
 
       cards.forEach(card => {
         const tags = Array.from(card.querySelectorAll(".trending-new-tag"))
@@ -2481,6 +2473,7 @@ function setupLayoutToggles() {
     gridBtn.classList.remove("active");
     listBtn.classList.add("active");
     localStorage.setItem("fontvault-layout", "list");
+    window.FontVaultSFX?.play("select");
   });
 
   gridBtn.addEventListener("click", () => {
@@ -2488,6 +2481,7 @@ function setupLayoutToggles() {
     listBtn.classList.remove("active");
     gridBtn.classList.add("active");
     localStorage.setItem("fontvault-layout", "grid");
+    window.FontVaultSFX?.play("select");
   });
 }
 
@@ -2567,9 +2561,11 @@ function setupFaqAccordion() {
         item.classList.remove("active");
         trigger.setAttribute("aria-expanded", "false");
         content.style.maxHeight = "0px";
+        window.FontVaultSFX?.play("collapse");
       } else {
         item.classList.add("active");
         trigger.setAttribute("aria-expanded", "true");
+        window.FontVaultSFX?.play("expand");
         // Force reflow to get correct scrollHeight
         content.style.maxHeight = "none";
         const h = content.scrollHeight;

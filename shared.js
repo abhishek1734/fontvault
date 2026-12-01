@@ -63,17 +63,20 @@ window.handleFontSubmission = function(e, form) {
   
   const val = input.value.trim();
   if (!val) {
+    window.FontVaultSFX?.play("error");
     window.showToast("Please enter a font name or foundry link to submit.", "error");
     input.focus();
     return false;
   }
   
   if (val.length < 2) {
+    window.FontVaultSFX?.play("error");
     window.showToast("Please provide a valid font name or URL.", "error");
     input.focus();
     return false;
   }
 
+  window.FontVaultSFX?.play("success");
   window.showToast("Thank you! Your font submission has been received for review.", "success");
   input.value = "";
   return false;
@@ -271,6 +274,7 @@ function toggleDarkMode() {
   const next = !isDark;
   localStorage.setItem("fontvault-dark", next ? "1" : "0");
   applyTheme(next);
+  window.FontVaultSFX?.play(next ? "toggle-on" : "toggle-off");
 }
 
 function openAuthModal() {
@@ -278,6 +282,7 @@ function openAuthModal() {
   if (overlay) {
     overlay.classList.add("visible");
     document.body.style.overflow = "hidden";
+    window.FontVaultSFX?.play("open");
     setTimeout(() => {
       const emailField = document.getElementById("auth-email");
       if (emailField) emailField.focus();
@@ -290,6 +295,7 @@ function closeAuthModal() {
   if (overlay) {
     overlay.classList.remove("visible");
     document.body.style.overflow = "";
+    window.FontVaultSFX?.play("close");
   }
 }
 
@@ -366,6 +372,7 @@ function renderUniversalNavbar() {
       <button id="mobile-login-btn" class="mobile-menu-item accent-item">My Vault</button>
     </div>
   `;
+  window.FontVaultSFX?.mountSoundToggle();
 }
 
 let sharedEventListenersSetup = false;
@@ -793,6 +800,7 @@ function setupSharedEventListeners() {
       const isOpen = mobileSearchDrawer.classList.toggle("open");
       mobileSearchToggleBtn.classList.toggle("active", isOpen);
       mobileSearchDrawer.setAttribute("aria-hidden", !isOpen);
+      window.FontVaultSFX?.play(isOpen ? "open" : "close");
       if (isOpen) {
         const mobileMenu = document.getElementById("mobile-menu");
         const hamburgerBtn = document.getElementById("hamburger-btn");
@@ -882,6 +890,7 @@ function setupSharedEventListeners() {
       const isOpen = mobileMenu.classList.toggle("open");
       hamburgerBtn.classList.toggle("open");
       hamburgerBtn.setAttribute("aria-expanded", isOpen);
+      window.FontVaultSFX?.play(isOpen ? "open" : "close");
     });
 
     // Close menu when clicking outside
@@ -951,8 +960,10 @@ function setupSharedEventListeners() {
 // Global Favorites Logic
 window.favoritesSet = new Set(JSON.parse(localStorage.getItem('fontvault-favorites') || '[]'));
 window.toggleFavorite = function(fontId, btnElement) {
-  if (window.favoritesSet.has(fontId)) {
+  const wasSaved = window.favoritesSet.has(fontId);
+  if (wasSaved) {
     window.favoritesSet.delete(fontId);
+    window.FontVaultSFX?.play("deselect");
     if (btnElement) {
       btnElement.classList.remove('active');
       const isHeartSVG = btnElement.querySelector('svg.heart-icon');
@@ -964,6 +975,7 @@ window.toggleFavorite = function(fontId, btnElement) {
     }
   } else {
     window.favoritesSet.add(fontId);
+    window.FontVaultSFX?.play("select");
     if (btnElement) {
       btnElement.classList.add('active');
       const isHeartSVG = btnElement.querySelector('svg.heart-icon');
