@@ -1515,7 +1515,7 @@ function renderCompareOverlay() {
 //  DETAIL PANEL REDIRECT
 // ─────────────────────────────────────────────────
 function openDetailPanel(font) {
-  window.location.href = `font.html?id=${font.id}`;
+  window.location.href = `/font.html?id=${font.id}`;
 }
 
 
@@ -2335,6 +2335,11 @@ async function init() {
     el.searchInput.value = q;
     window.searchQuery = q;
   }
+  if (params.get("login") === "true") {
+    setTimeout(() => {
+      if (typeof openAuthModal === "function") openAuthModal();
+    }, 150);
+  }
   if (params.get("vault") === "true") {
     activeFilters["Favorites"] = true;
     const vaultBtn = document.getElementById("vault-btn");
@@ -2460,9 +2465,13 @@ function setupLayoutToggles() {
 
   if (!listBtn || !gridBtn || !grid) return;
 
-  // Restore saved layout mode
-  const savedLayout = localStorage.getItem("fontvault-layout") || "list";
-  if (savedLayout === "grid") {
+  // Restore saved layout mode (defaulting to grid in v2)
+  const savedLayout = localStorage.getItem("fontvault-layout") || "grid";
+  if (savedLayout === "list") {
+    grid.classList.remove("layout-grid-active");
+    gridBtn.classList.remove("active");
+    listBtn.classList.add("active");
+  } else {
     grid.classList.add("layout-grid-active");
     listBtn.classList.remove("active");
     gridBtn.classList.add("active");

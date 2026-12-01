@@ -22,11 +22,15 @@
   <meta name="twitter:description" content="Explore free font collections organized by style, mood, and design use cases.">
   <meta name="twitter:image" content="https://fontvault.vercel.app/assets/branding.png">
 
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="stylesheet" href="style.css?v=15.0">
-  <script src="seo.js?v=1.0"></script>
-  <script src="analytics.js?v=1.0"></script>
-  <script src="collections-data.js?v=1.0"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=DM+Sans:wght@400;500;700&family=Lora:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/style.css?v=15.0">
+  <link rel="stylesheet" href="/v2-theme.css?v=2.0">
+  <script src="/seo.js?v=1.0"></script>
+  <script src="/analytics.js?v=1.0"></script>
+  <script src="/collections-data.js?v=1.0"></script>
   <script>
     (function() {
       const savedDark = localStorage.getItem("fontvault-dark");
@@ -99,54 +103,6 @@
       border-top: 1px solid var(--border-grey);
     }
   </style>
-  <!-- CRITICAL LOGO, NAVBAR & GRID STYLES (v9.0) -->
-  <style>
-    header, header#navbar {
-      position: relative !important;
-      top: auto !important;
-      background-color: #0A0B0D !important;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
-      color: #fff !important;
-    }
-    header#navbar .logo-img-light {
-      display: block !important;
-      height: 32px !important;
-      width: auto !important;
-      object-fit: contain !important;
-    }
-    header#navbar .logo-img-dark {
-      display: none !important;
-    }
-    footer {
-      background-color: #0A0B0D !important;
-      color: #f0efec !important;
-    }
-    footer .logo-img-light {
-      display: block !important;
-      height: 36px !important;
-      width: auto !important;
-      object-fit: contain !important;
-    }
-    footer .logo-img-dark {
-      display: none !important;
-    }
-    #submit-font-nav-btn {
-      display: none !important;
-    }
-    .hero-base-grid {
-      -webkit-mask-image: radial-gradient(ellipse 62% 52% at 50% 48%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.3) 50%, transparent 88%) !important;
-      mask-image: radial-gradient(ellipse 62% 52% at 50% 48%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.3) 50%, transparent 88%) !important;
-      animation: gridSoftFadeIn 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
-    }
-    @keyframes gridSoftFadeIn {
-      0% { opacity: 0; transform: scale(0.97); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-    @media (max-width: 768px) {
-      header#navbar .logo-img-light { height: 24px !important; }
-      footer .logo-img-light { height: 28px !important; }
-    }
-  </style>
 </head>
 <body>
 
@@ -155,10 +111,16 @@
 
   <!-- NAVIGATION BAR -->
   <header id="navbar" role="banner">
-    <a href="index.html" class="logo logo-link" aria-label="FontVault Homepage">
-      <img src="logo-light.png" alt="FontVault" class="logo-img logo-img-light" style="height:28px;width:auto;display:block;">
-      <img src="logo-dark.png" alt="FontVault" class="logo-img logo-img-dark" style="height:28px;width:auto;display:none;">
+    <a href="/index.html" class="logo logo-link" aria-label="FontVault Homepage">
+      <img src="/logo-light.png" alt="FontVault" class="logo-img logo-img-light" style="height:28px;width:auto;display:none;">
+      <img src="/logo-dark.png" alt="FontVault" class="logo-img logo-img-dark" style="height:28px;width:auto;display:block;">
     </a>
+    <nav class="navbar-center-links" aria-label="Main navigation">
+      <a href="/index.html#font-library-section" class="nav-center-link">Fonts</a>
+      <a href="/font-pairing.html" class="nav-center-link">Pairings</a>
+      <a href="/collections.html" class="nav-center-link nav-link--active">Collections</a>
+      <a href="/blog.html" class="nav-center-link">Blog</a>
+    </nav>
     <div class="nav-actions">
       <div class="search-container" id="search-container" role="search">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -179,8 +141,11 @@
           </div>
         </div>
       </div>
-      <button id="vault-btn" class="nav-btn">
-        My Vault
+      <a href="/index.html#newsletter-section" id="nav-newsletter-btn" class="nav-pill-btn nav-pill-newsletter" aria-label="Subscribe to Newsletter">
+        Newsletter
+      </a>
+      <button id="vault-btn" class="nav-pill-btn nav-pill-login" aria-label="Login">
+        Login
       </button>
       <button id="mobile-search-toggle-btn" class="nav-btn mobile-search-toggle-btn" aria-label="Search fonts" title="Search fonts">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -219,16 +184,19 @@
           <input type="text" id="mobile-search-input" placeholder="Search fonts..." autocomplete="off" aria-label="Search fonts">
         </div>
       </div>
-      <a href="index.html" class="mobile-menu-item">Home</a>
+      <a href="/index.html" class="mobile-menu-item">Fonts</a>
+      <a href="/font-pairing.html" class="mobile-menu-item">Pairings</a>
+      <a href="/collections.html" class="mobile-menu-item">Collections</a>
+      <a href="/blog.html" class="mobile-menu-item">Blog</a>
       <div class="mobile-menu-divider"></div>
-      <button id="mobile-login-btn" class="mobile-menu-item accent-item">My Vault</button>
+      <button id="mobile-login-btn" class="mobile-menu-item accent-item">Login</button>
     </div>
   </header>
 
   <!-- MAIN -->
-  <main id="main-content" role="main" style="min-height: 80vh; padding-top: 4rem;">
+  <main id="main-content" class="collections-main" role="main" style="min-height: 80vh;">
     <!-- Breadcrumbs Point -->
-    <div id="breadcrumbs-injection-point" style="max-width: 1440px; margin: 0 auto; padding: 1.5rem 1.5rem 0;"></div>
+    <div id="breadcrumbs-injection-point" style="margin-bottom: 1.5rem;"></div>
 
     <div id="collection-root">
       <!-- Injected Dynamically -->
@@ -239,9 +207,9 @@
   <footer role="contentinfo">
     <div class="footer-content">
       <div class="footer-branding">
-        <a href="index.html" class="logo logo-link" aria-label="FontVault Homepage">
-      <img src="logo-light.png" alt="FontVault" class="logo-img logo-img-light" style="height:28px;width:auto;display:block;">
-      <img src="logo-dark.png" alt="FontVault" class="logo-img logo-img-dark" style="height:28px;width:auto;display:none;">
+        <a href="/index.html" class="logo logo-link" aria-label="FontVault Homepage">
+      <img src="/logo-light.png" alt="FontVault" class="logo-img logo-img-light" style="height:28px;width:auto;display:block;">
+      <img src="/logo-dark.png" alt="FontVault" class="logo-img logo-img-dark" style="height:28px;width:auto;display:none;">
     </a>
         <p style="margin-top: 1rem;">A free font discovery tool to search, compare, and pair open-source typefaces across real layouts.</p>
         <div style="margin-top: 1.25rem;">
@@ -254,9 +222,10 @@
       <div class="footer-links">
         <h4>Explore & Support</h4>
         <ul>
-          <li><a href="index.html#main-content">Browse Fonts</a></li>
-          <li><a href="font-pairing.html">Font Pairing</a></li>
-          <li><a href="blog.html">Blog</a></li>
+          <li><a href="/index.html#main-content">Browse Fonts</a></li>
+          <li><a href="/font-pairing.html">Font Pairing</a></li>
+          <li><a href="/collections.html">Collections</a></li>
+          <li><a href="/blog.html">Blog</a></li>
           <li><a href="mailto:support@fontvault.com" onclick="openContactSupport(event)">Help &amp; Support</a></li>
         </ul>
       </div>
@@ -269,125 +238,320 @@
 
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-  <script src="fonts.js"></script>
+  <script src="/fonts.js"></script>
   <script src="/sfx.js?v=1.0"></script>
-  <script src="shared.js"></script>
+  <script src="/shared.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
-      // Setup dark toggle
-      const toggle = document.getElementById('dark-toggle');
-      if (toggle) {
-        toggle.addEventListener('click', () => {
-          const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-          document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
-          localStorage.setItem("fontvault-dark", isDark ? "0" : "1");
-        });
+      const COLLECTION_TABS = [
+        {
+          id: "all",
+          label: "All Collections",
+          title: "Curated Font Collections",
+          subtitle: "Hand-picked typefaces organized by aesthetic, structure, and real-world design tone.",
+          filter: () => true
+        },
+        {
+          id: "sans-serif",
+          label: "Sans-Serif",
+          title: "Sans-Serif Collections",
+          subtitle: "Clean geometric and neo-grotesque typefaces engineered for UI clarity and modern web layouts.",
+          filter: (f) => (f.style || "").toLowerCase() === "sans-serif"
+        },
+        {
+          id: "serif",
+          label: "Serif",
+          title: "Serif Collections",
+          subtitle: "Editorial, literary, and high-contrast serifs designed for authoritative headlines and long-form reading.",
+          filter: (f) => (f.style || "").toLowerCase() === "serif"
+        },
+        {
+          id: "display",
+          label: "Display",
+          title: "Display Collections",
+          subtitle: "Expressive focal typefaces built for bold hero statements, posters, and brand logotypes.",
+          filter: (f) => (f.style || "").toLowerCase() === "display"
+        },
+        {
+          id: "monospace",
+          label: "Monospace",
+          title: "Monospace Collections",
+          subtitle: "Fixed-width typefaces crafted for developer tools, technical specifications, and tabular data.",
+          filter: (f) => (f.style || "").toLowerCase() === "monospace"
+        },
+        {
+          id: "script",
+          label: "Script",
+          title: "Script Collections",
+          subtitle: "Fluid brush, calligraphic, and handwritten styles tailored for artisanal packaging and expressive titles.",
+          filter: (f) => (f.style || "").toLowerCase() === "script"
+        },
+        {
+          id: "minimal-fonts",
+          label: "Minimal",
+          title: collectionsData["minimal-fonts"].title,
+          subtitle: collectionsData["minimal-fonts"].desc,
+          seoKey: "minimal-fonts",
+          filter: (f) => (f.mood || "").toLowerCase() === "minimal"
+        },
+        {
+          id: "modern-fonts",
+          label: "Modern",
+          title: collectionsData["modern-fonts"].title,
+          subtitle: collectionsData["modern-fonts"].desc,
+          seoKey: "modern-fonts",
+          filter: (f) => (f.mood || "").toLowerCase() === "modern"
+        },
+        {
+          id: "luxury-fonts",
+          label: "Luxury",
+          title: collectionsData["luxury-fonts"].title,
+          subtitle: collectionsData["luxury-fonts"].desc,
+          seoKey: "luxury-fonts",
+          filter: (f) => ["luxury", "formal", "classic"].includes((f.mood || "").toLowerCase())
+        },
+        {
+          id: "playful",
+          label: "Playful",
+          title: "Playful & Friendly Font Collections",
+          subtitle: "Approachable, characterful typefaces suited for consumer apps, illustrations, and expressive packaging.",
+          filter: (f) => (f.mood || "").toLowerCase() === "playful"
+        },
+        {
+          id: "bold-fonts",
+          label: "Bold",
+          title: collectionsData["bold-fonts"].title,
+          subtitle: collectionsData["bold-fonts"].desc,
+          seoKey: "bold-fonts",
+          filter: (f) => (f.mood || "").toLowerCase() === "bold"
+        },
+        {
+          id: "vintage-fonts",
+          label: "Vintage",
+          title: collectionsData["vintage-fonts"].title,
+          subtitle: collectionsData["vintage-fonts"].desc,
+          seoKey: "vintage-fonts",
+          filter: (f) => (f.mood || "").toLowerCase() === "vintage"
+        },
+        {
+          id: "elegant-fonts",
+          label: "Elegant",
+          title: collectionsData["elegant-fonts"].title,
+          subtitle: collectionsData["elegant-fonts"].desc,
+          seoKey: "elegant-fonts",
+          filter: (f) => (f.mood || "").toLowerCase() === "elegant"
+        }
+      ];
+
+      const SPECIMEN_PALETTES = [
+        { bg: "#F6F6F2", fg: "#141413", meta: "#C53027" },
+        { bg: "#FFFFFF", fg: "#0F2942", meta: "#1E4D7B" },
+        { bg: "#1326FF", fg: "#FFFFFF", meta: "#E2E8FF" },
+        { bg: "#0E4A52", fg: "#FFFFFF", meta: "#98E4DF" },
+        { bg: "#DFF6FA", fg: "#0B1117", meta: "#1E3A44" },
+        { bg: "#FFFFFF", fg: "#1C1F26", meta: "#4A5568" },
+        { bg: "#FFF0EE", fg: "#230909", meta: "#9F2323" },
+        { bg: "#EAFFE7", fg: "#0B160C", meta: "#1F6B30" },
+        { bg: "#2E3B44", fg: "#FFFFFF", meta: "#9FD3C7" }
+      ];
+
+      const EDITORIAL_SAMPLES = [
+        { h: "Why every ferry runs four minutes late", b: "On one Lake Erie island route, the delay is written into the schedule. A captain of 31 years explains the math.", bodyFont: "Inter" },
+        { h: "Volunteer shifts, filled in a day", b: "Text your volunteers the open slots. Each one claims a shift with a single reply, no app to download.", bodyFont: "DM Sans" },
+        { h: "Dockyard Print Co.", b: "Posters, zines and screen prints since 2009. Studio open Thursdays, Warehouse 6 on Dock Street.", bodyFont: "Inter" },
+        { h: "Pick a time that works", b: "Your dentist has three openings this week. Tap one and we'll text you a reminder the night before.", bodyFont: "Plus Jakarta Sans" },
+        { h: "Tetherwake Orbital Salvage", b: "We tow dead satellites out of crowded orbits. Our first tug launches from New Zealand in March 2027.", bodyFont: "DM Sans" },
+        { h: "Restorative yoga by candlelight", b: "Seventy-five minutes of long, supported holds with the lights low. Thursdays at 8 pm in Studio B, bolsters provided.", bodyFont: "Lora" },
+        { h: "Field notes from an urban conservatory", b: "Three roof gardens built over former freight yards now supply seasonal herbs to neighborhood kitchens.", bodyFont: "Inter" },
+        { h: "Clean telemetry for distributed solar", b: "Real-time inverter diagnostics and neighborhood battery balancing designed cleanly for field engineers.", bodyFont: "Plus Jakarta Sans" },
+        { h: "Overnight baking for the morning train", b: "Doors open at 5:30 am with rye loaves, cardamom buns, and dark roast coffee brewed for early commuters.", bodyFont: "DM Sans" }
+      ];
+
+      const loadedFontLinks = new Set();
+      function ensureCollectionFontLoaded(fontObj) {
+        if (!fontObj || loadedFontLinks.has(fontObj.name)) return;
+        loadedFontLinks.add(fontObj.name);
+        if (fontObj.adobeCssUrl) {
+          if (!document.querySelector(`link[href="${fontObj.adobeCssUrl}"]`)) {
+            const l = document.createElement("link");
+            l.rel = "stylesheet";
+            l.href = fontObj.adobeCssUrl;
+            document.head.appendChild(l);
+          }
+          return;
+        }
+        const fam = encodeURIComponent(fontObj.name).replace(/%20/g, "+");
+        const href = `https://fonts.googleapis.com/css2?family=${fam}:wght@400;500;600;700&display=swap`;
+        if (!document.querySelector(`link[href="${href}"]`)) {
+          const l = document.createElement("link");
+          l.rel = "stylesheet";
+          l.href = href;
+          document.head.appendChild(l);
+        }
       }
 
-      await loadCustomFontsFromSupabase();
-
-      // Resolve Active Collection
       const urlParams = new URLSearchParams(window.location.search);
-      let colId = urlParams.get('collection') || window.location.pathname.split("/collections/")[1] || "minimal-fonts";
-      
-      const col = collectionsData[colId];
-      if (!col) {
-        document.getElementById('collection-root').innerHTML = `<div style="padding:10rem; text-align:center;"><h2>Collection Not Found</h2><a href="index.html">Back to Home</a></div>`;
-        return;
+      const pathSlug = window.location.pathname.includes("/collections/")
+        ? window.location.pathname.split("/collections/")[1].replace(/\/+$/, "")
+        : "";
+      let activeTabId = urlParams.get("collection") || urlParams.get("tab") || pathSlug || "all";
+      if (!COLLECTION_TABS.some(t => t.id === activeTabId)) {
+        activeTabId = "all";
       }
 
-      // Filter Fonts
-      const filteredFonts = fontsData.filter(f => f.mood === col.tagFilter || f.style === col.tagFilter);
+      let visibleLimit = 18;
+      const root = document.getElementById("collection-root");
+      const crumbsEl = document.getElementById("breadcrumbs-injection-point");
 
-      // Render Dynamic SEO
-      if (window.FontVaultSEO) {
-        const canonical = `${window.FontVaultSEO.CANONICAL_HOST}/collections/${colId}`;
-        window.FontVaultSEO.updateMetadata(col.title + " | FontVault", col.desc, canonical, "collection");
+      function updateCollectionSEO(tab) {
+        if (!window.FontVaultSEO) return;
+        const col = tab.seoKey ? collectionsData[tab.seoKey] : null;
+        const pageTitle = col ? `${col.title} | FontVault` : `${tab.title} | FontVault`;
+        const pageDesc = col ? col.desc : tab.subtitle;
+        const canonical = tab.id === "all"
+          ? `${window.FontVaultSEO.CANONICAL_HOST}/collections.html`
+          : `${window.FontVaultSEO.CANONICAL_HOST}/collections/${tab.id}`;
+        window.FontVaultSEO.updateMetadata(pageTitle, pageDesc, canonical, "collection");
 
-        // Schema JSON-LD
-        const breadcrumbs = {
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Home", "item": `${window.FontVaultSEO.CANONICAL_HOST}/` },
-            { "@type": "ListItem", "position": 2, "name": "Collections", "item": `${window.FontVaultSEO.CANONICAL_HOST}/collections.html` },
-            { "@type": "ListItem", "position": 3, "name": col.title, "item": canonical }
-          ]
-        };
-        const faqList = col.faqs.map(f => ({
-          "@type": "Question",
-          "name": f.q,
-          "acceptedAnswer": { "@type": "Answer", "text": f.a }
-        }));
-        const faqSchema = {
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          "mainEntity": faqList
-        };
+        const crumbs = tab.id === "all"
+          ? [{ name: "Home", url: "/" }, { name: "Collections", url: "/collections.html" }]
+          : [{ name: "Home", url: "/" }, { name: "Collections", url: "/collections.html" }, { name: tab.label, url: `/collections.html?collection=${tab.id}` }];
+        if (crumbsEl) {
+          crumbsEl.innerHTML = window.FontVaultSEO.renderBreadcrumbs(crumbs);
+        }
 
-        window.FontVaultSEO.injectSchema(breadcrumbs, "breadcrumb-schema");
-        window.FontVaultSEO.injectSchema(faqSchema, "faq-schema");
-
-        // Inject visual breadcrumbs
-        const crumbs = [
-          { name: "Home", url: "/" },
-          { name: "Collections", url: "collections.html" },
-          { name: col.title, url: `/collections/${colId}` }
-        ];
-        document.getElementById('breadcrumbs-injection-point').innerHTML = window.FontVaultSEO.renderBreadcrumbs(crumbs);
+        if (col && col.faqs) {
+          const faqSchema = {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": col.faqs.map(f => ({
+              "@type": "Question",
+              "name": f.q,
+              "acceptedAnswer": { "@type": "Answer", "text": f.a }
+            }))
+          };
+          window.FontVaultSEO.injectSchema(faqSchema, "faq-schema");
+        }
       }
 
-      // Render Layout
-      let html = `
-        <div class="col-hero">
-          <p style="font-family:var(--font-mono); color:#888; font-size:0.8rem; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:1rem;">FREE FONT COLLECTION</p>
-          <h1 style="font-family:var(--font-display); font-size:clamp(2.5rem, 5vw, 4.5rem); line-height:1.1; margin-bottom:1.5rem;">${col.title}</h1>
-          <p style="font-size:1.2rem; line-height:1.6; color:#555; max-width:800px; margin-bottom:2.5rem;">${col.introduction}</p>
-          
-          <h3>Key Benefits</h3>
-          <div class="col-benefits">
-            ${col.benefits.map((b, idx) => `
-              <div class="benefit-card">
-                <span style="font-family:var(--font-mono); color:var(--signal-red); font-weight:bold; font-size:1.1rem; display:block; margin-bottom:0.5rem;">0${idx+1}</span>
-                <p style="font-size:0.95rem; line-height:1.5;">${b}</p>
-              </div>
-            `).join('')}
-          </div>
-        </div>
+      function renderCollectionsView() {
+        const list = Array.isArray(fontsData) ? fontsData : [];
+        const activeTab = COLLECTION_TABS.find(t => t.id === activeTabId) || COLLECTION_TABS[0];
+        const matchedFonts = list.filter(activeTab.filter);
+        const visibleFonts = matchedFonts.slice(0, visibleLimit);
 
-        <div class="col-grid">
-          ${filteredFonts.map(f => {
-            const fontId = f.id || f.slug;
-            return `
-              <div class="font-card" style="border:1px solid var(--border-grey); padding:2rem; display:flex; flex-direction:column; justify-content:between; min-height:220px; transition:all 0.2s ease;">
-                <div>
-                  <div style="display:flex; justify-content:between; align-items:start; margin-bottom:1rem;">
-                    <span style="font-family:var(--font-mono); font-size:0.75rem; color:#888; text-transform:uppercase;">${f.provider} / ${f.style}</span>
-                  </div>
-                  <h3 style="font-family:${f.cssFamily}; font-size:2.2rem; margin:1rem 0; font-weight:normal;">${f.name}</h3>
-                  <p style="font-size:0.85rem; color:#666; margin-bottom:1.5rem; line-height:1.5; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;">${f.description || ''}</p>
-                </div>
-                <div style="display:flex; justify-content:between; align-items:center; margin-top:auto; padding-top:1rem; border-top:1px dashed var(--border-grey);">
-                  <span style="font-size:0.8rem; color:#888;">By ${f.designer || 'Unknown'}</span>
-                  <a href="font.html?id=${fontId}" class="btn-text" style="font-family:var(--font-mono); font-size:0.8rem; font-weight:bold; text-decoration:none; color:var(--near-black);">VIEW SPECIMEN &rarr;</a>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
+        visibleFonts.forEach(ensureCollectionFontLoaded);
+        updateCollectionSEO(activeTab);
 
-        <div class="faq-sec">
-          <h2 style="font-family:var(--font-display); font-size:2rem; margin-bottom:2rem;">Frequently Asked Questions</h2>
-          ${col.faqs.map(f => `
-            <div style="margin-bottom:1.5rem;">
-              <h4 style="font-size:1.1rem; margin-bottom:0.5rem;">${f.q}</h4>
-              <p style="color:#666; line-height:1.6;">${f.a}</p>
+        const tabsHtml = COLLECTION_TABS.map(tab => {
+          const count = list.filter(tab.filter).length;
+          const isActive = tab.id === activeTab.id;
+          return `
+            <button type="button" role="tab" aria-selected="${isActive}" class="collection-tab-btn${isActive ? " active" : ""}" data-tab-id="${tab.id}">
+              <span>${tab.label}</span>
+              <span class="collection-tab-count">${count}</span>
+            </button>
+          `;
+        }).join("");
+
+        const cardsHtml = visibleFonts.map((f, idx) => {
+          const fontId = f.id || f.slug;
+          const palette = SPECIMEN_PALETTES[idx % SPECIMEN_PALETTES.length];
+          const sample = EDITORIAL_SAMPLES[idx % EDITORIAL_SAMPLES.length];
+          const headingFam = f.cssFamily || `'${f.name}', serif`;
+          const bodyFam = `'${sample.bodyFont}', 'Inter', sans-serif`;
+          const footerLabel = `${f.name} + ${sample.bodyFont}`;
+
+          return `
+            <a href="/font.html?id=${encodeURIComponent(fontId)}" class="collection-specimen-card" style="background:${palette.bg}; color:${palette.fg};">
+              <div>
+                <h2 class="collection-specimen-heading" style="font-family:${headingFam};">${sample.h}</h2>
+                <p class="collection-specimen-body" style="font-family:${bodyFam};">${sample.b}</p>
+              </div>
+              <div class="collection-specimen-footer">
+                <span style="color:${palette.meta};">${footerLabel}</span>
+                <span class="collection-specimen-cta" style="color:${palette.fg};">Inspect &rarr;</span>
+              </div>
+            </a>
+          `;
+        }).join("");
+
+        const colSeo = activeTab.seoKey ? collectionsData[activeTab.seoKey] : null;
+        const faqHtml = colSeo && colSeo.faqs ? `
+          <section class="faq-sec" style="padding: 48px 0 0; margin-top: 64px; max-width: none;">
+            <h2 style="font-family:var(--fp-font-ui); font-size:1.75rem; font-weight:600; letter-spacing:-0.03em; margin-bottom:1.5rem;">Collection Notes &amp; FAQs</h2>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:24px;">
+              ${colSeo.faqs.map(q => `
+                <div class="benefit-card" style="padding:24px;">
+                  <h3 style="font-size:1rem; font-weight:600; margin:0 0 8px 0;">${q.q}</h3>
+                  <p style="font-size:0.92rem; color:var(--fp-muted); line-height:1.55; margin:0;">${q.a}</p>
+                </div>
+              `).join("")}
             </div>
-          `).join('')}
-        </div>
-      `;
+          </section>
+        ` : "";
 
-      document.getElementById('collection-root').innerHTML = html;
+        root.innerHTML = `
+          <div class="collections-header">
+            <h1 class="collections-title">${activeTab.title}</h1>
+            <p class="collections-subtitle">${activeTab.subtitle}</p>
+          </div>
+
+          <div class="collections-tabs" role="tablist" aria-label="Font collection categories">
+            ${tabsHtml}
+          </div>
+
+          <div class="collections-specimen-grid" id="collections-specimen-grid">
+            ${cardsHtml}
+          </div>
+
+          ${matchedFonts.length > visibleLimit ? `
+            <div class="collections-load-more-wrap">
+              <button type="button" id="collections-load-more" class="fp-btn-secondary" style="height:44px; padding:0 28px; font-size:15px;">
+                Show More (${matchedFonts.length - visibleLimit} remaining)
+              </button>
+            </div>
+          ` : ""}
+
+          ${faqHtml}
+        `;
+
+        root.querySelectorAll(".collection-tab-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            activeTabId = btn.dataset.tabId;
+            visibleLimit = 18;
+            const nextUrl = activeTabId === "all"
+              ? "/collections.html"
+              : `/collections.html?collection=${encodeURIComponent(activeTabId)}`;
+            window.history.replaceState(null, "", nextUrl);
+            window.FontVaultSFX?.play("select");
+            renderCollectionsView();
+          });
+        });
+
+        const loadMoreBtn = document.getElementById("collections-load-more");
+        if (loadMoreBtn) {
+          loadMoreBtn.addEventListener("click", () => {
+            visibleLimit += 18;
+            window.FontVaultSFX?.play("click");
+            renderCollectionsView();
+          });
+        }
+      }
+
+      // Render immediately with local fontsData, then refresh if custom Supabase fonts load
+      renderCollectionsView();
+      try {
+        if (typeof loadCustomFontsFromSupabase === "function") {
+          const prevCount = Array.isArray(fontsData) ? fontsData.length : 0;
+          await loadCustomFontsFromSupabase();
+          if (Array.isArray(fontsData) && fontsData.length !== prevCount) {
+            renderCollectionsView();
+          }
+        }
+      } catch (e) {
+        // Offline / Supabase unavailable — local collections already rendered
+      }
     });
   </script>
 </body>

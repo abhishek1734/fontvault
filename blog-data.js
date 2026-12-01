@@ -63,6 +63,13 @@ const blogPosts = [
   }
 ];
 
+const blogData = Object.fromEntries(blogPosts.map(p => [p.slug, p]));
+
+if (typeof window !== 'undefined') {
+  window.blogPosts = blogPosts;
+  window.blogData = blogData;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { blogPosts };
+  module.exports = { blogPosts, blogData };
 }

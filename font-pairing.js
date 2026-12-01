@@ -812,15 +812,84 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Check URL parameters for pre-filled pairing (e.g. from a font detail page)
+  function revealResultsImmediately(pairings) {
+    const appContainer = document.querySelector(".fp-app-container");
+    if (appContainer) appContainer.style.display = "block";
+    if (processingState) processingState.style.display = "none";
+    if (stickyToolbar) stickyToolbar.style.display = "block";
+    if (resultsArea) resultsArea.style.display = "block";
+    const footer = document.querySelector("footer");
+    if (footer) footer.style.display = "block";
+    activePairings = pairings;
+    renderPairCards(activePairings, resultsGrid);
+  }
+
+  function buildExactPair(headingName, bodyName) {
+    const list = (typeof fontsData !== "undefined" && Array.isArray(fontsData)) ? fontsData : [];
+    const hObj = list.find(f => f.name.toLowerCase() === headingName.toLowerCase() || f.id === headingName.toLowerCase());
+    const bObj = list.find(f => f.name.toLowerCase() === bodyName.toLowerCase() || f.id === bodyName.toLowerCase());
+    const resolvedHeader = hObj ? hObj.name : headingName;
+    const resolvedBody = bObj ? bObj.name : bodyName;
+    let matchScore = 94;
+    let reason = `High-clarity pairing combining ${resolvedHeader} for display headings with ${resolvedBody} for readable body copy.`;
+    let rules = ["Curated Match", "Optical Balance"];
+    let metrics = null;
+    if (window.FontVaultPairing && hObj && bObj && typeof window.FontVaultPairing.scorePairing === "function") {
+      const scored = window.FontVaultPairing.scorePairing(hObj, bObj);
+      matchScore = Math.max(82, scored.matchPercentage || 92);
+      if (typeof window.FontVaultPairing.generateExplanation === "function") {
+        reason = window.FontVaultPairing.generateExplanation(scored.matchedRules, scored.heading, scored.body);
+      }
+      if (Array.isArray(scored.matchedRules) && scored.matchedRules.length) {
+        rules = scored.matchedRules.slice(0, 3);
+      }
+      if (scored.metrics) metrics = scored.metrics;
+    }
+    return {
+      pairName: `${resolvedHeader} + ${resolvedBody}`,
+      header: resolvedHeader,
+      body: resolvedBody,
+      matchScore,
+      reason,
+      rules,
+      metrics
+    };
+  }
+
+  // Check URL parameters for pre-filled pairing (e.g. from index Popular Pairings or a font detail page)
   const urlParams = new URLSearchParams(window.location.search);
+  const headingParam = urlParams.get("heading");
+  const bodyParam = urlParams.get("body");
   const fontParam = urlParams.get("font");
-  if (fontParam) {
+
+  if (headingParam && bodyParam) {
+    const exactPair = buildExactPair(headingParam, bodyParam);
+    let extras = [];
+    if (window.FontVaultPairing && typeof fontsData !== "undefined") {
+      extras = window.FontVaultPairing.recommendPairingsForFont(exactPair.header, fontsData, "heading", 4)
+        .filter(p => !(p.header.toLowerCase() === exactPair.header.toLowerCase() && p.body.toLowerCase() === exactPair.body.toLowerCase()))
+        .slice(0, 3);
+    }
+    if (baseFontSelect) {
+      const matched = fontsData?.find(f => f.name.toLowerCase() === exactPair.header.toLowerCase());
+      if (matched) baseFontSelect.value = matched.name;
+    }
+    revealResultsImmediately([exactPair, ...extras]);
+    stickyToolbar?.scrollIntoView({ behavior: "smooth" });
+  } else if (fontParam) {
     const matched = fontsData?.find(f => f.id === fontParam || f.name.toLowerCase() === fontParam.toLowerCase());
     if (matched && baseFontSelect) {
       baseFontSelect.value = matched.name;
       modeBasefontBtn?.click();
       baseSubmitBtn?.click();
     }
+  } else if (window.FontVaultPairing && typeof fontsData !== "undefined") {
+    const defaultPairs = [
+      buildExactPair("Playfair Display", "Inter"),
+      buildExactPair("DM Serif Display", "DM Sans"),
+      buildExactPair("Syne", "Space Grotesk"),
+      buildExactPair("Fraunces", "Plus Jakarta Sans")
+    ];
+    revealResultsImmediately(defaultPairs);
   }
 });

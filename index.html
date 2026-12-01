@@ -9,7 +9,7 @@
   
   <!-- Robots & Theme Color -->
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-  <meta name="theme-color" content="#0B0B0B">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="google-site-verification" content="VAPqtku60NN5IWeeCkr5fHzMUAneBIm1jqTQG4ilAzg" />
 
   <!-- Open Graph / Facebook -->
@@ -31,11 +31,12 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,100..900&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=Space+Grotesk:wght@300;400;500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&family=Lora:ital,wght@0,400;1,400;1,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="stylesheet" href="style.css?v=17.0">
-  <script src="seo.js?v=1.0"></script>
-  <script src="analytics.js?v=1.0"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400..700&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@400;500;600&family=Cinzel:wght@500;600&family=Lato:wght@400;700&family=Outfit:wght@400;500;600&family=Syne:wght@600;700&family=Lora:ital,wght@0,400;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/style.css?v=17.0">
+  <link rel="stylesheet" href="/v2-theme.css?v=2.0">
+  <script src="/seo.js?v=1.0"></script>
+  <script src="/analytics.js?v=1.0"></script>
   <script>
     (function() {
       const savedDark = localStorage.getItem("fontvault-dark");
@@ -46,67 +47,6 @@
       }
     })();
   </script>
-  <!-- CRITICAL LOGO, NAVBAR & GRID STYLES (v13.0) -->
-  <style>
-    header, header#navbar {
-      position: relative !important;
-      top: auto !important;
-      background-color: #020202 !important;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
-      color: #fff !important;
-    }
-    header#navbar .logo-img-light {
-      display: block !important;
-      height: 30px !important;
-      width: auto !important;
-      object-fit: contain !important;
-    }
-    header#navbar .logo-img-dark {
-      display: none !important;
-    }
-    footer {
-      background-color: #020202 !important;
-      color: #f0efec !important;
-    }
-    footer .logo-img-light {
-      display: block !important;
-      height: 36px !important;
-      width: auto !important;
-      object-fit: contain !important;
-    }
-    footer .logo-img-dark {
-      display: none !important;
-    }
-    #submit-font-nav-btn {
-      display: none !important;
-    }
-    .hero-base-grid {
-      -webkit-mask-image: radial-gradient(ellipse 62% 52% at 50% 48%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.3) 50%, transparent 88%) !important;
-      mask-image: radial-gradient(ellipse 62% 52% at 50% 48%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.3) 50%, transparent 88%) !important;
-      animation: gridSoftFadeIn 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
-    }
-    @keyframes gridSoftFadeIn {
-      0% { opacity: 0; transform: scale(0.97); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-    @media (max-width: 768px) {
-      header#navbar .logo-img-light { height: 24px !important; }
-      footer .logo-img-light { height: 28px !important; }
-    }
-  
-    .sticky-font-controls,
-    .sticky-font-controls.is-sticky {
-      position: relative !important;
-      top: auto !important;
-      bottom: auto !important;
-      background: transparent !important;
-      background-color: transparent !important;
-      box-shadow: none !important;
-      margin-left: 0 !important;
-      margin-right: 0 !important;
-      width: 100% !important;
-    }
-  </style>
 </head>
 <body>
 
@@ -234,7 +174,7 @@
                   <div class="mega-featured-eyebrow">CURATED PAIRINGS</div>
                   <div class="mega-featured-title">Typeface Harmony</div>
                   <div class="mega-featured-sub">Explore hand-picked font pairings tested for brand and web.</div>
-                  <a href="font-pairing.html" class="mega-featured-link">
+                  <a href="/font-pairing.html" class="mega-featured-link">
                     <span>View Font Pairings</span>
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                   </a>
@@ -245,18 +185,13 @@
         </div>
       </div>
 
-      <a href="collections.html" class="nav-center-link">Collections</a>
+      <a href="/font-pairing.html" class="nav-center-link">Pairings</a>
+      <a href="/collections.html" class="nav-center-link">Collections</a>
+      <a href="/blog.html" class="nav-center-link">Blog</a>
     </nav>
 
-    <!-- Right Action Buttons (from Mockup) -->
+    <!-- Right Action Buttons -->
     <div class="nav-actions">
-      <button id="vault-btn" class="nav-pill-btn nav-pill-favourites" aria-label="View Favourites">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-        </svg>
-        <span>Favourites</span>
-      </button>
-
       <a href="#newsletter-section" id="nav-newsletter-btn" class="nav-pill-btn nav-pill-newsletter" aria-label="Subscribe to Newsletter">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/>
@@ -266,6 +201,15 @@
         </svg>
         <span>Newsletter</span>
       </a>
+
+      <button id="vault-btn" class="nav-pill-btn nav-pill-login" aria-label="Login">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+          <polyline points="10 17 15 12 10 7"/>
+          <line x1="15" y1="12" x2="3" y2="12"/>
+        </svg>
+        <span>Login</span>
+      </button>
 
       <!-- Dark toggle -->
       <button id="dark-toggle" class="nav-btn dark-toggle-btn" aria-label="Toggle dark mode" title="Toggle dark mode">
@@ -290,49 +234,194 @@
           <input type="text" id="mobile-search-input" placeholder="Search fonts..." autocomplete="off" aria-label="Search fonts">
         </div>
       </div>
-      <a href="index.html" class="mobile-menu-item">Home</a>
+      <a href="/index.html" class="mobile-menu-item">Home</a>
       <a href="#font-library-section" class="mobile-menu-item">All Fonts</a>
       <a href="#category-pills-container" class="mobile-menu-item">Categories</a>
-      <a href="collections.html" class="mobile-menu-item">Collections</a>
+      <a href="/font-pairing.html" class="mobile-menu-item">Pairings</a>
+      <a href="/collections.html" class="mobile-menu-item">Collections</a>
+      <a href="/blog.html" class="mobile-menu-item">Blog</a>
       <div class="mobile-menu-divider"></div>
-      <button id="mobile-favourites-btn" class="mobile-menu-item">Favourites</button>
-      <a href="#newsletter-section" id="mobile-newsletter-btn" class="mobile-menu-item accent-item">Newsletter</a>
+      <a href="#newsletter-section" id="mobile-newsletter-btn" class="mobile-menu-item">Newsletter</a>
+      <button id="mobile-favourites-btn" class="mobile-menu-item accent-item">Login</button>
     </div>
   </header>
 
-  <!-- HERO SECTION (Exact Mockup Replicate) -->
+  <!-- HERO SECTION (Fontpair Editorial Stage) -->
   <section class="hero" id="hero">
-    <!-- Perspective Wireframe Diamond Grid Background -->
-    
+    <div class="hero-stage">
+      <!-- Curated Live Specimen Cards -->
+      <div class="hero-specimen-deck" aria-label="Featured typefaces">
+        <a href="/fonts/dm-sans" class="lab-specimen-card pos-1" style="background:#09090B; color:#FFFFFF;">
+          <span class="lab-specimen-glyph" style="font-family:'DM Sans', sans-serif;">Aa</span>
+          <span class="lab-specimen-name">DM Sans</span>
+        </a>
+        <a href="/fonts/playfair-display" class="lab-specimen-card pos-2" style="background:#F4A5BA; color:#5C1124;">
+          <span class="lab-specimen-glyph" style="font-family:'Playfair Display', serif;">Aa</span>
+          <span class="lab-specimen-name">Playfair Display</span>
+        </a>
+        <a href="/fonts/space-grotesk" class="lab-specimen-card pos-3" style="background:#008996; color:#FFFFFF;">
+          <span class="lab-specimen-glyph" style="font-family:'Space Grotesk', sans-serif;">Aa</span>
+          <span class="lab-specimen-name">Space Grotesk</span>
+        </a>
+        <a href="/fonts/fraunces" class="lab-specimen-card pos-4" style="background:#DF1C1C; color:#FFFFFF;">
+          <span class="lab-specimen-glyph" style="font-family:'Fraunces', serif;">Aa</span>
+          <span class="lab-specimen-name">Fraunces</span>
+        </a>
+        <a href="/fonts/instrument-serif" class="lab-specimen-card pos-5" style="background:#11224D; color:#9EC5FF;">
+          <span class="lab-specimen-glyph" style="font-family:'Instrument Serif', serif;">Aa</span>
+          <span class="lab-specimen-name">Instrument Serif</span>
+        </a>
+        <a href="/fonts/syne" class="lab-specimen-card pos-6" style="background:#7C2AE8; color:#FFFFFF;">
+          <span class="lab-specimen-glyph" style="font-family:'Syne', sans-serif;">Aa</span>
+          <span class="lab-specimen-name">Syne</span>
+        </a>
+      </div>
 
-    <!-- Centered Hero Content -->
-    <div class="hero-content">
-      <h1 class="hero-headline-fraunces">
-        Fonts for Every<br>
-        <span class="hero-creative-accent">Creative</span> Vision.
-      </h1>
+      <!-- Centered Hero Content -->
+      <div class="hero-content">
+        <h1 class="hero-headline-fraunces">
+          Where designers discover, test, and pair free fonts
+        </h1>
 
-      <!-- Centered Hero Search Bar -->
-      <form class="hero-search-form" id="hero-search-form" role="search" onsubmit="event.preventDefault();">
-        <div class="hero-search-input-wrap">
-          <svg class="hero-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input type="text" id="hero-search-input" class="hero-search-input" placeholder="Search fonts by name, style, or category..." autocomplete="off" aria-label="Search fonts by name, style, or category">
+        <p class="hero-subtext">
+          Free and open-source typefaces from Google Fonts, Fontshare, and Adobe Fonts. Curated for real layouts.
+        </p>
+
+        <div class="hero-ctas-row">
+          <a href="#font-library-section" class="fp-btn-primary">Browse Fonts</a>
+          <a href="/font-pairing.html" class="fp-btn-secondary">Pair Fonts &rarr;</a>
         </div>
-        <button type="submit" id="hero-search-btn" class="hero-search-submit">Search</button>
-      </form>
 
-      <!-- Subtext -->
-      <p class="hero-subtext">
-        Explore a curated library of typefaces designed to bring character, clarity, and distinction to every project. Find the perfect font for your next big idea.
-      </p>
+        <!-- Centered Hero Search Bar -->
+        <form class="hero-search-form" id="hero-search-form" role="search" onsubmit="event.preventDefault();">
+          <div class="hero-search-input-wrap">
+            <svg class="hero-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="hero-search-input" class="hero-search-input" placeholder="Search fonts by name, style, or category..." autocomplete="off" aria-label="Search fonts by name, style, or category">
+          </div>
+          <button type="submit" id="hero-search-btn" class="hero-search-submit">Search</button>
+        </form>
+      </div>
     </div>
   </section>
 
   <!-- MAIN CONTENT AREA -->
   <main id="main-content" role="main">
+
+  <!-- POPULAR FONT PAIRINGS (Fontpair 3-Column Specimen Showcase) -->
+  <section class="popular-pairings-section" id="popular-pairings-section" aria-label="Popular font pairings">
+    <div class="fp-section-head">
+      <h2 class="fp-section-title-lg">Popular font pairings</h2>
+      <p class="fp-section-subtitle-md">Curated heading and body combinations from the FontVault library, ready to customize and copy.</p>
+    </div>
+
+    <div class="popular-pairings-grid">
+      <a href="/font-pairing.html?heading=Playfair%20Display&amp;body=Inter" class="fp-specimen-card" style="background:#F4F4F0; color:#111111;">
+        <div>
+          <h3 class="fp-specimen-card-heading" style="font-family:'Playfair Display', serif;">Why every harbor town keeps a weather log</h3>
+          <p class="fp-specimen-card-body" style="font-family:'Inter', sans-serif;">Along the northern shoreline, tide tables and wind charts still shape when boats leave the slip each morning.</p>
+        </div>
+        <div class="fp-specimen-card-meta" style="color:#D7261E;">
+          <span>Playfair Display + Inter</span>
+          <span class="fp-specimen-card-cta">Inspect &rarr;</span>
+        </div>
+      </a>
+
+      <a href="/font-pairing.html?heading=Space%20Grotesk&amp;body=Lora" class="fp-specimen-card" style="background:#FFFFFF; color:#10100C;">
+        <div>
+          <h3 class="fp-specimen-card-heading" style="font-family:'Space Grotesk', sans-serif;">Field notes from an urban botanical studio</h3>
+          <p class="fp-specimen-card-body" style="font-family:'Lora', serif;">Three roof gardens built over former freight yards now supply seasonal herbs to neighborhood kitchens.</p>
+        </div>
+        <div class="fp-specimen-card-meta" style="color:#B13200;">
+          <span>Space Grotesk + Lora</span>
+          <span class="fp-specimen-card-cta">Inspect &rarr;</span>
+        </div>
+      </a>
+
+      <a href="/font-pairing.html?heading=DM%20Serif%20Display&amp;body=DM%20Sans" class="fp-specimen-card" style="background:#FFFFFF; color:#0B2A5B;">
+        <div>
+          <h3 class="fp-specimen-card-heading" style="font-family:'DM Serif Display', serif;">Overnight baking for the morning train</h3>
+          <p class="fp-specimen-card-body" style="font-family:'DM Sans', sans-serif; color:#1C2128;">Doors open at 5:30 am with rye loaves, cardamom buns, and dark roast coffee brewed for early commuters.</p>
+        </div>
+        <div class="fp-specimen-card-meta" style="color:#0B2A5B;">
+          <span>DM Serif Display + DM Sans</span>
+          <span class="fp-specimen-card-cta">Inspect &rarr;</span>
+        </div>
+      </a>
+
+      <a href="/font-pairing.html?heading=Syne&amp;body=Inter" class="fp-specimen-card" style="background:#2E3B44; color:#9FD3C7;">
+        <div>
+          <h3 class="fp-specimen-card-heading" style="font-family:'Syne', sans-serif;">Modular synth instruments built in small batches</h3>
+          <p class="fp-specimen-card-body" style="font-family:'Inter', sans-serif; color:#E8EFEF;">Anodized aluminum panels, tactile rotary encoders, and open schematic documentation for live performers.</p>
+        </div>
+        <div class="fp-specimen-card-meta" style="color:#E8EFEF;">
+          <span>Syne + Inter</span>
+          <span class="fp-specimen-card-cta">Inspect &rarr;</span>
+        </div>
+      </a>
+
+      <a href="/font-pairing.html?heading=Cinzel&amp;body=Lato" class="fp-specimen-card" style="background:#E5E9EF; color:#1C1C1C;">
+        <div>
+          <h3 class="fp-specimen-card-heading" style="font-family:'Cinzel', serif;">Monographs on twentieth century civic architecture</h3>
+          <p class="fp-specimen-card-body" style="font-family:'Lato', sans-serif;">Archival blueprints, stone elevations, and restored reading rooms documented across twelve public libraries.</p>
+        </div>
+        <div class="fp-specimen-card-meta" style="color:#244A7A;">
+          <span>Cinzel + Lato</span>
+          <span class="fp-specimen-card-cta">Inspect &rarr;</span>
+        </div>
+      </a>
+
+      <a href="/font-pairing.html?heading=Outfit&amp;body=Lora" class="fp-specimen-card" style="background:#FFFFFF; color:#0D0F14;">
+        <div>
+          <h3 class="fp-specimen-card-heading" style="font-family:'Outfit', sans-serif;">Clean telemetry for distributed solar grids</h3>
+          <p class="fp-specimen-card-body" style="font-family:'Lora', serif;">Real-time inverter diagnostics and neighborhood battery balancing designed for field engineers.</p>
+        </div>
+        <div class="fp-specimen-card-meta" style="color:#0249D9;">
+          <span>Outfit + Lora</span>
+          <span class="fp-specimen-card-cta">Inspect &rarr;</span>
+        </div>
+      </a>
+
+      <a href="/font-pairing.html?heading=Instrument%20Serif&amp;body=Inter" class="fp-specimen-card" style="background:#FFFFFF; color:#0D0F14;">
+        <div>
+          <h3 class="fp-specimen-card-heading" style="font-family:'Instrument Serif', serif;">Quiet mornings inside the ceramic workshop</h3>
+          <p class="fp-specimen-card-body" style="font-family:'Inter', sans-serif;">Stoneware bowls glazed in wood ash, fired slowly over forty hours in a hillside kiln.</p>
+        </div>
+        <div class="fp-specimen-card-meta" style="color:#344256;">
+          <span>Instrument Serif + Inter</span>
+          <span class="fp-specimen-card-cta">Inspect &rarr;</span>
+        </div>
+      </a>
+
+      <a href="/font-pairing.html?heading=Cormorant%20Garamond&amp;body=DM%20Sans" class="fp-specimen-card" style="background:#FFEDEB; color:#170404;">
+        <div>
+          <h3 class="fp-specimen-card-heading" style="font-family:'Cormorant Garamond', serif;">Autumn harvest letters from the orchard</h3>
+          <p class="fp-specimen-card-body" style="font-family:'DM Sans', sans-serif;">Heirloom apples pressed weekly into unfiltered cider and bottled without added sulfites.</p>
+        </div>
+        <div class="fp-specimen-card-meta" style="color:#B91C1C;">
+          <span>Cormorant Garamond + DM Sans</span>
+          <span class="fp-specimen-card-cta">Inspect &rarr;</span>
+        </div>
+      </a>
+
+      <a href="/font-pairing.html?heading=Fraunces&amp;body=Inter" class="fp-specimen-card" style="background:#E7FFE3; color:#0A0E0A;">
+        <div>
+          <h3 class="fp-specimen-card-heading" style="font-family:'Fraunces', serif;">Slow rail journeys through alpine valleys</h3>
+          <p class="fp-specimen-card-body" style="font-family:'Inter', sans-serif;">Window seats, timber viaducts, and regional timetables connecting mountain villages year-round.</p>
+        </div>
+        <div class="fp-specimen-card-meta" style="color:#15803D;">
+          <span>Fraunces + Inter</span>
+          <span class="fp-specimen-card-cta">Inspect &rarr;</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="popular-pairings-footer">
+      <a href="/font-pairing.html" class="fp-btn-secondary">Explore all pairings &rarr;</a>
+    </div>
+  </section>
 
   <!-- TRENDING THIS WEEK -->
   <section class="trending-section-new" id="trending-section">
@@ -612,7 +701,7 @@
               <div class="toolbar-display-wrap">
                 <span class="display-label">VIEW</span>
                 <div class="display-pill-toggle">
-                  <button class="display-toggle-btn active" id="layout-list-btn" title="List View" aria-label="List View">
+                  <button class="display-toggle-btn" id="layout-list-btn" title="List View" aria-label="List View">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <line x1="8" y1="6" x2="21" y2="6"></line>
                       <line x1="8" y1="12" x2="21" y2="12"></line>
@@ -622,7 +711,7 @@
                       <line x1="3" y1="18" x2="3.01" y2="18"></line>
                     </svg>
                   </button>
-                  <button class="display-toggle-btn" id="layout-grid-btn" title="Grid View" aria-label="Grid View">
+                  <button class="display-toggle-btn active" id="layout-grid-btn" title="Grid View" aria-label="Grid View">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <rect x="3" y="3" width="7" height="7"></rect>
                       <rect x="14" y="3" width="7" height="7"></rect>
@@ -642,7 +731,7 @@
     <div class="content-layout">
       <!-- GRID AREA -->
       <section class="grid-area">
-        <div class="masonry-grid" id="font-grid">
+        <div class="masonry-grid layout-grid-active" id="font-grid">
           <!-- Font Cards dynamically injected -->
         </div>
       </section>
@@ -790,9 +879,9 @@
   <footer role="contentinfo">
     <div class="footer-content">
       <div class="footer-branding">
-        <a href="index.html" class="logo logo-link" aria-label="FontVault Homepage">
-        <img src="logo-light.png" alt="FontVault" class="logo-img logo-img-light" style="height:32px;width:auto;display:block;margin-bottom:0.5rem;">
-        <img src="logo-dark.png" alt="FontVault" class="logo-img logo-img-dark" style="height:32px;width:auto;display:none;margin-bottom:0.5rem;">
+        <a href="/index.html" class="logo logo-link" aria-label="FontVault Homepage">
+        <img src="/logo-light.png" alt="FontVault" class="logo-img logo-img-light" style="height:32px;width:auto;display:block;margin-bottom:0.5rem;">
+        <img src="/logo-dark.png" alt="FontVault" class="logo-img logo-img-dark" style="height:32px;width:auto;display:none;margin-bottom:0.5rem;">
       </a>
         <p style="margin-top: 1rem;">A free font discovery tool to search, compare, and pair open-source typefaces across real layouts.</p>
         <div style="margin-top: 1.25rem;">
@@ -805,9 +894,10 @@
       <div class="footer-links">
         <h4>Explore & Support</h4>
         <ul>
-          <li><a href="#main-content" id="footer-browse-link">Browse Fonts</a></li>
-          <li><a href="font-pairing.html">Font Pairing</a></li>
-          <li><a href="collections.html">Collections</a></li>
+          <li><a href="#font-library-section" id="footer-browse-link">Browse Fonts</a></li>
+          <li><a href="/font-pairing.html">Font Pairing</a></li>
+          <li><a href="/collections.html">Collections</a></li>
+          <li><a href="/blog.html">Blog</a></li>
           <li><a href="#newsletter-section">Newsletter</a></li>
           <li><a href="mailto:support@fontvault.com" onclick="openContactSupport(event)">Help &amp; Support</a></li>
         </ul>
@@ -861,7 +951,7 @@
       <button class="auth-close" id="auth-close" aria-label="Close">&times;</button>
 
       <div class="auth-brand">
-        <span class="logo logo-link" style="display:inline-flex;align-items:center;"><img src="assets/logo-dark.png" alt="FontVault" class="logo-img logo-img-dark" style="height:1.1rem;"><img src="assets/logo-light.png" alt="FontVault" class="logo-img logo-img-light" style="height:1.1rem;"></span>
+        <span class="logo logo-link" style="display:inline-flex;align-items:center;"><img src="/logo-dark.png" alt="FontVault" class="logo-img logo-img-dark" style="height:1.1rem;"><img src="/logo-light.png" alt="FontVault" class="logo-img logo-img-light" style="height:1.1rem;"></span>
       </div>
 
       <div class="auth-tabs">
