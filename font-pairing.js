@@ -99,6 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
       modeBasefontBtn.classList.remove("active");
       panelPrompt.style.display = "block";
       panelBasefont.style.display = "none";
+      window.FontVaultSFX?.play("select");
     });
 
     modeBasefontBtn.addEventListener("click", () => {
@@ -106,13 +107,15 @@ document.addEventListener("DOMContentLoaded", () => {
       modePromptBtn.classList.remove("active");
       panelPrompt.style.display = "none";
       panelBasefont.style.display = "flex";
+      window.FontVaultSFX?.play("select");
     });
   }
 
   // --- COLLAPSIBLE ADVANCED FILTERS ---
   if (advancedToggle && advancedFilters) {
     advancedToggle.addEventListener("click", () => {
-      advancedFilters.classList.toggle("open");
+      const isOpen = advancedFilters.classList.toggle("open");
+      window.FontVaultSFX?.play(isOpen ? "expand" : "collapse");
     });
   }
 
@@ -120,7 +123,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const toneTags = document.querySelectorAll(".fp-tone-tag");
   toneTags.forEach(tag => {
     tag.addEventListener("click", () => {
-      tag.classList.toggle("selected");
+      const selected = tag.classList.toggle("selected");
+      window.FontVaultSFX?.play(selected ? "select" : "deselect");
     });
   });
 
@@ -143,6 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
         promptTextarea.style.height = (promptTextarea.scrollHeight) + "px";
         promptTextarea.focus();
         document.querySelector(".fp-input-row-wrapper")?.classList.add("typing");
+        window.FontVaultSFX?.play("select");
       }
     });
   });
@@ -159,6 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("fp-filter-project-type").value = "any";
       document.getElementById("fp-filter-industry").value = "any";
       document.getElementById("fp-filter-audience").value = "any";
+      window.FontVaultSFX?.play("deselect");
     });
   }
 
@@ -180,6 +186,7 @@ document.addEventListener("DOMContentLoaded", () => {
         promptTextarea.style.height = "auto";
         promptTextarea.style.height = (promptTextarea.scrollHeight) + "px";
         document.querySelector(".fp-input-row-wrapper")?.classList.add("typing");
+        window.FontVaultSFX?.play("select");
       }
     });
   }
@@ -354,6 +361,7 @@ document.addEventListener("DOMContentLoaded", () => {
           pair.body = temp;
           pair.pairName = pair.header + " + " + pair.body;
           renderPairCards(pairingsList, targetGrid);
+          window.FontVaultSFX?.play("reorder");
           if (window.showToast) {
             window.showToast("Swapped roles: " + pair.header + " (Heading) + " + pair.body + " (Body)");
           }
@@ -368,6 +376,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const cssSnippet = "/* FontVault Pairing: " + pair.pairName + " */\n/* Heading */\nfont-family: '" + pair.header + "', serif;\n\n/* Body */\nfont-family: '" + pair.body + "', sans-serif;";
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(cssSnippet).then(() => {
+              window.FontVaultSFX?.play("copy");
               if (window.showToast) window.showToast("CSS copied to clipboard!");
               else alert("CSS copied to clipboard!");
             }).catch(() => {
@@ -386,6 +395,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ta.select();
         document.execCommand("copy");
         ta.remove();
+        window.FontVaultSFX?.play("copy");
         if (window.showToast) window.showToast("CSS copied to clipboard!");
       }
 
@@ -399,11 +409,13 @@ document.addEventListener("DOMContentLoaded", () => {
             savedCollections.splice(savedIndex, 1);
             favBtn.classList.remove("active");
             favBtn.querySelector(".heart-icon")?.setAttribute("fill", "none");
+            window.FontVaultSFX?.play("deselect");
             if (window.showToast) window.showToast("Removed from saved pairings");
           } else {
             savedCollections.push(pair);
             favBtn.classList.add("active");
             favBtn.querySelector(".heart-icon")?.setAttribute("fill", "currentColor");
+            window.FontVaultSFX?.play("select");
             if (window.showToast) window.showToast("Saved to My Vault!");
           }
           localStorage.setItem("fontvault-saved-pairings", JSON.stringify(savedCollections));
@@ -529,12 +541,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
       openPairDetailsDrawer(pair);
       renderPairCards(activePairings, resultsGrid);
+      window.FontVaultSFX?.play("reorder");
     });
 
     // Copy CSS
     detailsBody.querySelector(".btn-drawer-copy")?.addEventListener("click", () => {
       const css = `/* Typography Pair: ${pair.pairName} */\nh1, h2, h3, .heading-text {\n  font-family: "${pair.header}", serif;\n}\np, body, .body-text {\n  font-family: "${pair.body}", sans-serif;\n}`;
       navigator.clipboard.writeText(css).then(() => {
+        window.FontVaultSFX?.play("copy");
         alert("CSS rules copied to clipboard!");
       });
     });
@@ -546,21 +560,30 @@ document.addEventListener("DOMContentLoaded", () => {
         savedCollections.splice(idx, 1);
         this.textContent = "Save Pair";
         this.classList.remove("active");
+        window.FontVaultSFX?.play("deselect");
       } else {
         savedCollections.push(pair);
         this.textContent = "Saved";
         this.classList.add("active");
+        window.FontVaultSFX?.play("select");
       }
       localStorage.setItem("fontvault-saved-pairings", JSON.stringify(savedCollections));
       renderSavedCollections();
     });
 
     detailsDrawer.classList.add("active");
+    window.FontVaultSFX?.play("open");
   }
 
   // --- DRAWER CLOSES ---
-  detailsCloseBtn?.addEventListener("click", () => detailsDrawer?.classList.remove("active"));
-  drawerCloseBtn?.addEventListener("click", () => compareDrawer?.classList.remove("active"));
+  detailsCloseBtn?.addEventListener("click", () => {
+    detailsDrawer?.classList.remove("active");
+    window.FontVaultSFX?.play("close");
+  });
+  drawerCloseBtn?.addEventListener("click", () => {
+    compareDrawer?.classList.remove("active");
+    window.FontVaultSFX?.play("close");
+  });
 
   // --- STICKY TOOLBAR EVENT LISTENERS (LIVE CARD & DRAWER SYNC) ---
   customTextInput?.addEventListener("input", e => {
@@ -662,11 +685,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (appContainer) appContainer.style.display = "block";
 
     // Fast, local rule-based generation (400ms transition for visual polish)
+    const processingLoop = window.FontVaultSFX?.startLoop("processing");
     setTimeout(() => {
-      generatorFn();
+      try {
+        generatorFn();
+      } finally {
+        processingLoop?.stop();
+      }
       processingState.style.display = "none";
       if (stickyToolbar) stickyToolbar.style.display = "block";
       resultsArea.style.display = "block";
+      window.FontVaultSFX?.play("complete");
 
       const footer = document.querySelector("footer");
       if (footer) footer.style.display = "block";
@@ -783,15 +812,84 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Check URL parameters for pre-filled pairing (e.g. from a font detail page)
+  function revealResultsImmediately(pairings) {
+    const appContainer = document.querySelector(".fp-app-container");
+    if (appContainer) appContainer.style.display = "block";
+    if (processingState) processingState.style.display = "none";
+    if (stickyToolbar) stickyToolbar.style.display = "block";
+    if (resultsArea) resultsArea.style.display = "block";
+    const footer = document.querySelector("footer");
+    if (footer) footer.style.display = "block";
+    activePairings = pairings;
+    renderPairCards(activePairings, resultsGrid);
+  }
+
+  function buildExactPair(headingName, bodyName) {
+    const list = (typeof fontsData !== "undefined" && Array.isArray(fontsData)) ? fontsData : [];
+    const hObj = list.find(f => f.name.toLowerCase() === headingName.toLowerCase() || f.id === headingName.toLowerCase());
+    const bObj = list.find(f => f.name.toLowerCase() === bodyName.toLowerCase() || f.id === bodyName.toLowerCase());
+    const resolvedHeader = hObj ? hObj.name : headingName;
+    const resolvedBody = bObj ? bObj.name : bodyName;
+    let matchScore = 94;
+    let reason = `High-clarity pairing combining ${resolvedHeader} for display headings with ${resolvedBody} for readable body copy.`;
+    let rules = ["Curated Match", "Optical Balance"];
+    let metrics = null;
+    if (window.FontVaultPairing && hObj && bObj && typeof window.FontVaultPairing.scorePairing === "function") {
+      const scored = window.FontVaultPairing.scorePairing(hObj, bObj);
+      matchScore = Math.max(82, scored.matchPercentage || 92);
+      if (typeof window.FontVaultPairing.generateExplanation === "function") {
+        reason = window.FontVaultPairing.generateExplanation(scored.matchedRules, scored.heading, scored.body);
+      }
+      if (Array.isArray(scored.matchedRules) && scored.matchedRules.length) {
+        rules = scored.matchedRules.slice(0, 3);
+      }
+      if (scored.metrics) metrics = scored.metrics;
+    }
+    return {
+      pairName: `${resolvedHeader} + ${resolvedBody}`,
+      header: resolvedHeader,
+      body: resolvedBody,
+      matchScore,
+      reason,
+      rules,
+      metrics
+    };
+  }
+
+  // Check URL parameters for pre-filled pairing (e.g. from index Popular Pairings or a font detail page)
   const urlParams = new URLSearchParams(window.location.search);
+  const headingParam = urlParams.get("heading");
+  const bodyParam = urlParams.get("body");
   const fontParam = urlParams.get("font");
-  if (fontParam) {
+
+  if (headingParam && bodyParam) {
+    const exactPair = buildExactPair(headingParam, bodyParam);
+    let extras = [];
+    if (window.FontVaultPairing && typeof fontsData !== "undefined") {
+      extras = window.FontVaultPairing.recommendPairingsForFont(exactPair.header, fontsData, "heading", 4)
+        .filter(p => !(p.header.toLowerCase() === exactPair.header.toLowerCase() && p.body.toLowerCase() === exactPair.body.toLowerCase()))
+        .slice(0, 3);
+    }
+    if (baseFontSelect) {
+      const matched = fontsData?.find(f => f.name.toLowerCase() === exactPair.header.toLowerCase());
+      if (matched) baseFontSelect.value = matched.name;
+    }
+    revealResultsImmediately([exactPair, ...extras]);
+    stickyToolbar?.scrollIntoView({ behavior: "smooth" });
+  } else if (fontParam) {
     const matched = fontsData?.find(f => f.id === fontParam || f.name.toLowerCase() === fontParam.toLowerCase());
     if (matched && baseFontSelect) {
       baseFontSelect.value = matched.name;
       modeBasefontBtn?.click();
       baseSubmitBtn?.click();
     }
+  } else if (window.FontVaultPairing && typeof fontsData !== "undefined") {
+    const defaultPairs = [
+      buildExactPair("Playfair Display", "Inter"),
+      buildExactPair("DM Serif Display", "DM Sans"),
+      buildExactPair("Syne", "Space Grotesk"),
+      buildExactPair("Fraunces", "Plus Jakarta Sans")
+    ];
+    revealResultsImmediately(defaultPairs);
   }
 });

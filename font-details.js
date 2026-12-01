@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Show premium loading state
     const root = document.getElementById('font-detail-root');
     root.innerHTML = `
-      <div style="max-width: 1400px; margin: 0 auto; padding: 4rem 1.5rem; color: var(--text-primary);">
+      <div style="max-width: 1440px; margin: 0 auto; padding: 4rem 1.5rem; color: var(--text-primary);">
         <div style="width: 180px; height: 16px; background: #F3F3F3; margin-bottom: 2.5rem; animation: skeleton-pulse 1.5s infinite;"></div>
         <div style="width: 50%; height: 80px; background: #F3F3F3; margin-bottom: 2rem; animation: skeleton-pulse 1.5s infinite;"></div>
         <div style="width: 70%; height: 24px; background: #F3F3F3; margin-bottom: 1rem; animation: skeleton-pulse 1.5s infinite;"></div>
@@ -1863,6 +1863,7 @@ function initPremiumInteractions(font) {
       alignBtns.forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       if (pEditableText) pEditableText.style.textAlign = btn.dataset.align;
+      window.FontVaultSFX?.play("select");
     });
   });
 
@@ -1873,6 +1874,7 @@ function initPremiumInteractions(font) {
       transBtns.forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       if (pEditableText) pEditableText.style.textTransform = btn.dataset.transform;
+      window.FontVaultSFX?.play("select");
     });
   });
 
@@ -1882,6 +1884,7 @@ function initPremiumInteractions(font) {
     circle.addEventListener("click", () => {
       themeCircles.forEach(c => c.classList.remove("active"));
       circle.classList.add("active");
+      window.FontVaultSFX?.play("select");
       const canvas = document.getElementById("p-canvas");
       if (canvas) {
         canvas.style.backgroundColor = circle.dataset.bg;
@@ -1901,6 +1904,7 @@ function initPremiumInteractions(font) {
   const switchItalic = document.getElementById("switch-italic");
   if (switchItalic) {
     switchItalic.addEventListener("change", () => {
+      window.FontVaultSFX?.play(switchItalic.checked ? "toggle-on" : "toggle-off");
       if (pEditableText) {
         pEditableText.style.fontStyle = switchItalic.checked ? "italic" : "normal";
       }
@@ -1931,6 +1935,7 @@ function initPremiumInteractions(font) {
       mobileDrawer.classList.add("open");
       mobileBackdrop.classList.add("open");
       document.body.classList.add("drawer-modal-open");
+      window.FontVaultSFX?.play("open");
     }
   }
 
@@ -1939,6 +1944,7 @@ function initPremiumInteractions(font) {
       mobileDrawer.classList.remove("open");
       mobileBackdrop.classList.remove("open");
       document.body.classList.remove("drawer-modal-open");
+      window.FontVaultSFX?.play("close");
     }
   }
 
@@ -2157,6 +2163,7 @@ function initPremiumInteractions(font) {
     tab.addEventListener("click", () => {
       specimenTabs.forEach(t => t.classList.remove("active"));
       tab.classList.add("active");
+      window.FontVaultSFX?.play("select");
       const targetId = tab.dataset.target;
       specimenPanes.forEach(pane => {
         if (pane.id === targetId) {
@@ -2178,6 +2185,7 @@ function initPremiumInteractions(font) {
       // Optional: close other items or allow multi-expand
       item.classList.toggle("open", !isOpen);
       hdr.setAttribute("aria-expanded", String(!isOpen));
+      window.FontVaultSFX?.play(!isOpen ? "expand" : "collapse");
     });
   });
 
@@ -2229,6 +2237,7 @@ function initPremiumInteractions(font) {
       }
 
       updatePlaygroundValues();
+      window.FontVaultSFX?.play("undo");
     });
   }
 
@@ -2240,6 +2249,7 @@ function initPremiumInteractions(font) {
       if (sliderWeight) {
         sliderWeight.value = w;
         updatePlaygroundValues();
+        window.FontVaultSFX?.play("select");
         document.getElementById("playground").scrollIntoView({ behavior: "smooth" });
       }
     });
@@ -2287,6 +2297,7 @@ function initPremiumInteractions(font) {
         cells.forEach(c => c.classList.remove("active"));
         cell.classList.add("active");
         loadGlyphMeta(cell.dataset.char);
+        window.FontVaultSFX?.play("select");
       });
     });
 
@@ -2323,6 +2334,7 @@ function initPremiumInteractions(font) {
       tab.classList.add("active");
       selectedGlyphSet = tab.dataset.set;
       renderSelectedGlyphGrid();
+      window.FontVaultSFX?.play("select");
     });
   });
 
@@ -2368,6 +2380,7 @@ function initPremiumInteractions(font) {
     copyGlyphUnicodeBtn.addEventListener("click", () => {
       const unicode = document.getElementById("glyph-char-unicode").textContent;
       navigator.clipboard.writeText(unicode).then(() => {
+        window.FontVaultSFX?.play("copy");
         alert(`Unicode code point ${unicode} copied to clipboard!`);
       });
     });
@@ -2407,6 +2420,7 @@ function initPremiumInteractions(font) {
       btnCarouselRight.addEventListener("click", () => {
         slideOffset = Math.min(slideOffset + 352, maxOffset);
         window.gsap.to(carouselTrack, { x: -slideOffset, duration: 0.8, ease: "power3.out" });
+        window.FontVaultSFX?.play("skip-next");
       });
     }
 
@@ -2414,6 +2428,7 @@ function initPremiumInteractions(font) {
       btnCarouselLeft.addEventListener("click", () => {
         slideOffset = Math.max(slideOffset - 352, 0);
         window.gsap.to(carouselTrack, { x: -slideOffset, duration: 0.8, ease: "power3.out" });
+        window.FontVaultSFX?.play("skip-previous");
       });
     }
   }
@@ -2430,6 +2445,7 @@ function initPremiumInteractions(font) {
       btn.addEventListener("click", async () => {
         const url = font.downloadUrl;
         if (!url || url === '#') {
+          window.FontVaultSFX?.play("error");
           if (window.showToast) {
             window.showToast("This font is external or does not have a direct file download path.", "error");
           } else {
@@ -2460,6 +2476,9 @@ function initPremiumInteractions(font) {
           window.showToast(`Preparing ${font.name} (${ext.toUpperCase()})...`, "info", 2000);
         }
 
+        let loadingLoop = window.FontVaultSFX?.startLoop("loading");
+        let outcomeCue = null;
+
         try {
           let proxyUrl;
           if (isGoogleFont || isAdobeFont || isFontshare) {
@@ -2482,6 +2501,7 @@ function initPremiumInteractions(font) {
             btn.innerHTML = `<i data-lucide="check" style="width: 14px; height: 14px;"></i> Downloaded`;
             btn.style.backgroundColor = '#22c55e';
             btn.style.color = '#FFF';
+            outcomeCue = "complete";
 
             if (window.showToast) {
               window.showToast(`Successfully downloaded ${font.name}!`, "success");
@@ -2491,6 +2511,7 @@ function initPremiumInteractions(font) {
               window.open(url, '_blank');
               btn.textContent = 'Activate via CC';
               btn.disabled = false;
+              outcomeCue = "info";
               if (window.showToast) {
                 window.showToast(`Opening Adobe Fonts activation page for ${font.name}...`, "info", 4000);
               }
@@ -2498,6 +2519,7 @@ function initPremiumInteractions(font) {
               window.open(url, '_blank');
               btn.textContent = 'Download at Fontshare';
               btn.disabled = false;
+              outcomeCue = "info";
               if (window.showToast) {
                 window.showToast(`Opening Fontshare download page for ${font.name}...`, "info", 4000);
               }
@@ -2509,9 +2531,14 @@ function initPremiumInteractions(font) {
           console.warn('[FontVault] Detail page download failed:', err);
           btn.textContent = 'Failed';
           btn.disabled = false;
+          outcomeCue = "error";
           if (window.showToast) {
             window.showToast(`Download failed for ${font.name}. Please try again.`, "error");
           }
+        } finally {
+          loadingLoop?.stop();
+          loadingLoop = null;
+          if (outcomeCue) window.FontVaultSFX?.play(outcomeCue);
         }
       });
     }
@@ -2604,6 +2631,7 @@ function initPremiumInteractions(font) {
     }
 
     compareOverlay.classList.add("active");
+    window.FontVaultSFX?.play("open");
   }
 
   compareTriggers.forEach(btn => {
@@ -2613,12 +2641,14 @@ function initPremiumInteractions(font) {
   if (compareCloseBtn && compareOverlay) {
     compareCloseBtn.addEventListener("click", () => {
       compareOverlay.classList.remove("active");
+      window.FontVaultSFX?.play("close");
     });
   }
 
   if (compareTargetSelect) {
     compareTargetSelect.addEventListener("change", (e) => {
       loadCompareTargetFont(e.target.value);
+      window.FontVaultSFX?.play("select");
     });
   }
 
@@ -2652,6 +2682,7 @@ function initPremiumInteractions(font) {
       btn.addEventListener("click", () => {
         const cssCode = `/* CSS rules for ${font.name} */\n.heading-text {\n  font-family: ${fam}, serif;\n  font-weight: 500;\n}`;
         navigator.clipboard.writeText(cssCode).then(() => {
+          window.FontVaultSFX?.play("copy");
           alert("CSS rules copied to clipboard successfully!");
         });
       });
@@ -2688,6 +2719,7 @@ function initPremiumInteractions(font) {
     if (btn) {
       btn.addEventListener("click", () => {
         navigator.clipboard.writeText(window.location.href).then(() => {
+          window.FontVaultSFX?.play("copy");
           alert("Link to specimen copied to clipboard!");
         });
       });
@@ -2706,6 +2738,7 @@ window.toggleFavoriteState = function(fontId, btn) {
 window.copyCSSPairing = function(headingFont, bodyFont) {
   const cssCode = `/* Typographic Pairing Rules */\nh1, h2, h3 {\n  font-family: "${headingFont}", serif;\n}\np, body {\n  font-family: "${bodyFont}", sans-serif;\n}`;
   navigator.clipboard.writeText(cssCode).then(() => {
+    window.FontVaultSFX?.play("copy");
     alert(`CSS rules for ${headingFont} + ${bodyFont} copied to clipboard!`);
   });
 };

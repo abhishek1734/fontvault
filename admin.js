@@ -57,6 +57,7 @@ function initTheme() {
   document.getElementById('theme-toggle')?.addEventListener('click', () => {
     const isDark = document.documentElement.classList.toggle('dark');
     localStorage.setItem('fontvault-dark', isDark ? '1' : '0');
+    window.FontVaultSFX?.play(isDark ? 'toggle-on' : 'toggle-off');
   });
 }
 
@@ -153,6 +154,7 @@ window.handleLogin = async function(e) {
     }
 
     if (!ALLOWED_ADMIN_EMAILS.includes(email.toLowerCase())) {
+      window.FontVaultSFX?.play('blocked');
       showAuthError('You are not authorized to access this admin panel.');
       submitBtn.disabled = false;
       submitBtn.innerHTML = 'Sign In';
@@ -162,15 +164,18 @@ window.handleLogin = async function(e) {
     const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
     
     if (error) {
+      window.FontVaultSFX?.play('error');
       showAuthError(error.message);
       submitBtn.disabled = false;
       submitBtn.innerHTML = 'Sign In';
     } else {
+      window.FontVaultSFX?.play('unlock');
       currentSession = data.session;
       showDashboardView(data.user);
     }
   } catch (err) {
     console.error('Login submit crash:', err);
+    window.FontVaultSFX?.play('error');
     showAuthError('Error: ' + err.message);
     submitBtn.disabled = false;
     submitBtn.innerHTML = 'Sign In';
@@ -183,6 +188,7 @@ function setupEventListeners() {
   // Logout Button
   document.getElementById('logout-btn').addEventListener('click', async () => {
     await supabaseClient.auth.signOut();
+    window.FontVaultSFX?.play('lock');
     currentSession = null;
     showAuthView();
   });
@@ -424,6 +430,9 @@ async function handleUploadSubmit(e) {
   const format = ext === '.ttf' ? 'truetype' : (ext === '.otf' ? 'opentype' : ext.replace('.', ''));
   const storagePath = `${category.toLowerCase().replace(' ', '-')}/${slug}${ext}`;
 
+  let processingLoop = window.FontVaultSFX?.startLoop('processing');
+  let outcomeCue = null;
+
   try {
     // 1. Upload to Supabase Storage
     const { error: uploadError } = await supabaseClient.storage
@@ -461,13 +470,19 @@ async function handleUploadSubmit(e) {
 
     if (dbError) throw dbError;
 
+    outcomeCue = 'complete';
     alert('Font uploaded and registered successfully!');
     switchTab('overview');
   } catch (err) {
     console.error('Upload Error:', err);
+    outcomeCue = 'error';
     alert('Upload failed: ' + err.message);
     submitBtn.disabled = false;
     submitBtn.innerHTML = 'Upload & Publish Font';
+  } finally {
+    processingLoop?.stop();
+    processingLoop = null;
+    if (outcomeCue) window.FontVaultSFX?.play(outcomeCue);
   }
 }
 
@@ -634,10 +649,12 @@ async function confirmDeleteFont() {
 
     if (error) throw error;
 
+    window.FontVaultSFX?.play('delete');
     toastSuccess('Font deleted successfully');
     closeDeleteModal();
     loadFontsData();
   } catch (err) {
+    window.FontVaultSFX?.play('error');
     alert('Deletion failed: ' + err.message);
   } finally {
     confirmBtn.disabled = false;
@@ -724,11 +741,13 @@ window.saveVercelCredentials = function() {
   const team    = document.getElementById('perf-team-input').value.trim();
 
   if (!token || !project) {
+    window.FontVaultSFX?.play('error');
     alert('Please enter both Vercel Access Token and Project ID.');
     return;
   }
 
   localStorage.setItem(VERCEL_CRED_KEY, JSON.stringify({ token, project, team }));
+  window.FontVaultSFX?.play('success');
   loadPerformanceTab();
 };
 

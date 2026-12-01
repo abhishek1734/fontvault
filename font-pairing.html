@@ -30,13 +30,15 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,100..900&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="stylesheet" href="style.css?v=15.0">
-  <link rel="stylesheet" href="font-pairing.css?v=6.0">
-  <script src="seo.js?v=1.0"></script>
-  <script src="analytics.js?v=1.0"></script>
-  <script src="shared.js?v=5.29"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,100..900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/style.css?v=15.0">
+  <link rel="stylesheet" href="/font-pairing.css?v=6.0">
+  <link rel="stylesheet" href="/v2-theme.css?v=2.0">
+  <script src="/seo.js?v=1.0"></script>
+  <script src="/analytics.js?v=1.0"></script>
+  <script src="/sfx.js?v=1.0"></script>
+  <script src="/shared.js?v=5.29"></script>
   
   <script>
     (function() {
@@ -48,54 +50,6 @@
       }
 })();
   </script>
-  <!-- CRITICAL LOGO, NAVBAR & GRID STYLES (v9.0) -->
-  <style>
-    header, header#navbar {
-      position: relative !important;
-      top: auto !important;
-      background-color: #0A0B0D !important;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
-      color: #fff !important;
-    }
-    header#navbar .logo-img-light {
-      display: block !important;
-      height: 32px !important;
-      width: auto !important;
-      object-fit: contain !important;
-    }
-    header#navbar .logo-img-dark {
-      display: none !important;
-    }
-    footer {
-      background-color: #0A0B0D !important;
-      color: #f0efec !important;
-    }
-    footer .logo-img-light {
-      display: block !important;
-      height: 36px !important;
-      width: auto !important;
-      object-fit: contain !important;
-    }
-    footer .logo-img-dark {
-      display: none !important;
-    }
-    #submit-font-nav-btn {
-      display: none !important;
-    }
-    .hero-base-grid {
-      -webkit-mask-image: radial-gradient(ellipse 62% 52% at 50% 48%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.3) 50%, transparent 88%) !important;
-      mask-image: radial-gradient(ellipse 62% 52% at 50% 48%, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.3) 50%, transparent 88%) !important;
-      animation: gridSoftFadeIn 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
-    }
-    @keyframes gridSoftFadeIn {
-      0% { opacity: 0; transform: scale(0.97); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-    @media (max-width: 768px) {
-      header#navbar .logo-img-light { height: 24px !important; }
-      footer .logo-img-light { height: 28px !important; }
-    }
-  </style>
 </head>
 <body class="font-pairing-page">
 
@@ -104,10 +58,16 @@
 
   <!-- NAVIGATION BAR -->
   <header id="navbar" role="banner">
-    <a href="index.html" class="logo logo-link" aria-label="FontVault Homepage">
-      <img src="logo-light.png" alt="FontVault" class="logo-img logo-img-light" style="height:28px;width:auto;display:block;">
-      <img src="logo-dark.png" alt="FontVault" class="logo-img logo-img-dark" style="height:28px;width:auto;display:none;">
+    <a href="/index.html" class="logo logo-link" aria-label="FontVault Homepage">
+      <img src="/logo-light.png" alt="FontVault" class="logo-img logo-img-light" style="height:28px;width:auto;display:none;">
+      <img src="/logo-dark.png" alt="FontVault" class="logo-img logo-img-dark" style="height:28px;width:auto;display:block;">
     </a>
+    <nav class="navbar-center-links" aria-label="Main navigation">
+      <a href="/index.html#font-library-section" class="nav-center-link">Fonts</a>
+      <a href="/font-pairing.html" class="nav-center-link nav-link--active">Pairings</a>
+      <a href="/collections.html" class="nav-center-link">Collections</a>
+      <a href="/blog.html" class="nav-center-link">Blog</a>
+    </nav>
     <div class="nav-actions">
       <div class="search-container" id="search-container" role="search">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -128,8 +88,11 @@
           </div>
         </div>
       </div>
-      <button id="vault-btn" class="nav-btn">
-        My Vault
+      <a href="/index.html#newsletter-section" id="nav-newsletter-btn" class="nav-pill-btn nav-pill-newsletter" aria-label="Subscribe to Newsletter">
+        Newsletter
+      </a>
+      <button id="vault-btn" class="nav-pill-btn nav-pill-login" aria-label="Login">
+        Login
       </button>
       <button id="mobile-search-toggle-btn" class="nav-btn mobile-search-toggle-btn" aria-label="Search fonts" title="Search fonts">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -168,9 +131,12 @@
           <input type="text" id="mobile-search-input" placeholder="Search fonts..." autocomplete="off" aria-label="Search fonts">
         </div>
       </div>
-      <a href="index.html" class="mobile-menu-item">Home</a>
+      <a href="/index.html" class="mobile-menu-item">Fonts</a>
+      <a href="/font-pairing.html" class="mobile-menu-item">Pairings</a>
+      <a href="/collections.html" class="mobile-menu-item">Collections</a>
+      <a href="/blog.html" class="mobile-menu-item">Blog</a>
       <div class="mobile-menu-divider"></div>
-      <button id="mobile-login-btn" class="mobile-menu-item accent-item">My Vault</button>
+      <button id="mobile-login-btn" class="mobile-menu-item accent-item">Login</button>
     </div>
   </header>
 
@@ -487,12 +453,12 @@
   </main>
 
   <!-- FOOTER -->
-  <footer role="contentinfo" style="display: none;">
+  <footer role="contentinfo">
     <div class="footer-content">
       <div class="footer-branding">
-        <a href="index.html" class="logo logo-link" aria-label="FontVault Homepage">
-      <img src="logo-light.png" alt="FontVault" class="logo-img logo-img-light" style="height:28px;width:auto;display:block;">
-      <img src="logo-dark.png" alt="FontVault" class="logo-img logo-img-dark" style="height:28px;width:auto;display:none;">
+        <a href="/index.html" class="logo logo-link" aria-label="FontVault Homepage">
+      <img src="/logo-light.png" alt="FontVault" class="logo-img logo-img-light" style="height:28px;width:auto;display:block;">
+      <img src="/logo-dark.png" alt="FontVault" class="logo-img logo-img-dark" style="height:28px;width:auto;display:none;">
     </a>
         <p style="margin-top: 1rem;">A free font discovery tool to search, compare, and pair open-source typefaces across real layouts.</p>
         <div style="margin-top: 1.25rem;">
@@ -505,9 +471,10 @@
       <div class="footer-links">
         <h4>Explore & Support</h4>
         <ul>
-          <li><a href="index.html#main-content" id="footer-browse-link">Browse Fonts</a></li>
-          <li><a href="font-pairing.html">Font Pairing</a></li>
-          <li><a href="collections.html">Collections</a></li>
+          <li><a href="/index.html#main-content" id="footer-browse-link">Browse Fonts</a></li>
+          <li><a href="/font-pairing.html">Font Pairing</a></li>
+          <li><a href="/collections.html">Collections</a></li>
+          <li><a href="/blog.html">Blog</a></li>
           <li><a href="mailto:support@fontvault.com" onclick="openContactSupport(event)">Help &amp; Support</a></li>
         </ul>
       </div>
@@ -530,11 +497,10 @@
     </div>
   </footer>
 
-  <script src="fonts.js?v=2.3"></script>
-  <script src="shared.js?v=2.3"></script>
-  <script src="curated-pairings.js?v=1.0"></script>
-  <script src="pairing-engine.js?v=1.0"></script>
-  <script src="font-pairing.js?v=3.0"></script>
+  <script src="/fonts.js?v=2.3"></script>
+  <script src="/curated-pairings.js?v=1.0"></script>
+  <script src="/pairing-engine.js?v=1.0"></script>
+  <script src="/font-pairing.js?v=3.0"></script>
   <!-- INTERACTIVE SPECIMEN HERO LETTER ANIMATION & CURSOR GLOW -->
   <script>
     document.addEventListener("DOMContentLoaded", () => {
