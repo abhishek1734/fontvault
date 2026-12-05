@@ -27,10 +27,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="/style.css?v=15.0">
-  <link rel="stylesheet" href="/v2-theme.css?v=2.0">
+  <link rel="stylesheet" href="/v2-theme.css?v=2.1">
   <script src="/seo.js?v=1.0"></script>
   <script src="/analytics.js?v=1.0"></script>
-  <script src="/blog-data.js?v=1.0"></script>
+  <script src="/blog-data.js?v=2.0"></script>
   <script src="/sfx.js?v=1.0"></script>
   <script src="/shared.js?v=5.29"></script>
   <script>
@@ -202,7 +202,7 @@
 
     <div class="blog-header">
       <h1 style="font-family: var(--font-display); font-size: 3.5rem; line-height: 1.1; margin-bottom: 1rem;">FontVault Blog</h1>
-      <p style="color: #666; font-size: 1.1rem; max-width: 600px;">Typography wisdom, layout guidelines, legibility tips, and practical font pairing strategies.</p>
+      <p style="color: #666; font-size: 1.1rem; max-width: 600px;">Latest published typography articles and design notes from FontVault on Substack.</p>
     </div>
 
     <div class="blog-grid" id="blog-posts-grid">
@@ -264,67 +264,29 @@
         document.getElementById('breadcrumbs-injection-point').innerHTML = window.FontVaultSEO.renderBreadcrumbs(crumbs);
       }
 
-      // Render Blog Cards (static + live published Substack feed via /api/blogs)
+      // Render only latest Substack posts (seeded + live RSS feed via /api/blogs)
       const grid = document.getElementById('blog-posts-grid');
       const headerSubtitle = document.querySelector('.blog-header p');
 
-      function renderBlogList(postsList) {
-        const sorted = [...postsList].sort((a, b) => new Date(b.datePublished || 0) - new Date(a.datePublished || 0));
+      function updateBlogList(postsList) {
+        const count = Array.isArray(postsList) ? postsList.length : 0;
         if (headerSubtitle) {
-          headerSubtitle.textContent = `Showing ${sorted.length} published typography articles, guides, and FontVault notes.`;
+          const noun = count === 1 ? 'post' : 'posts';
+          headerSubtitle.textContent = `Showing ${count} latest published ${noun} from FontVault on Substack.`;
         }
-        grid.innerHTML = sorted.map(post => {
-          const coverHtml = post.coverImage
-            ? `<div style="margin:-0.5rem -0.5rem 1.25rem; border-radius:12px; overflow:hidden; aspect-ratio:16/9; background:var(--fp-canvas, #F4F4F5);">
-                 <img src="${post.coverImage}" alt="${post.title.replace(/"/g, '&quot;')}" loading="lazy" style="width:100%; height:100%; object-fit:cover; display:block;">
-               </div>`
-            : "";
-          const badge = post.source === "substack" ? `<span style="background:#FEF3C7; color:#92400E; padding:2px 8px; border-radius:9999px; font-weight:600; font-size:0.7rem;">PUBLISHED</span>` : "";
-          return `
-            <article class="blog-card">
-              <div>
-                ${coverHtml}
-                <div class="blog-meta" style="align-items:center; flex-wrap:wrap; gap:0.65rem;">
-                  ${badge}
-                  <span>${post.category || "Article"}</span>
-                  <span>&middot;</span>
-                  <span>${post.datePublished || ""}</span>
-                  <span>&middot;</span>
-                  <span>${post.readTime || "5 min"} Read</span>
-                </div>
-                <h2 style="font-family: var(--fp-font-ui, var(--font-display)); font-size: 1.55rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; margin-bottom: 0.75rem;">
-                  <a href="/blog-post.html?slug=${encodeURIComponent(post.slug)}" style="text-decoration: none; color: inherit;">${post.title}</a>
-                </h2>
-                <p style="color: var(--fp-muted, #64748B); font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.5rem;">${post.description || ""}</p>
-              </div>
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-top:1rem; border-top:1px solid var(--fp-border-soft, rgba(226,232,240,0.7));">
-                <span style="font-size:0.82rem; color:var(--fp-subtle, #64748B);">By ${post.author || "FontVault"}</span>
-                <a href="/blog-post.html?slug=${encodeURIComponent(post.slug)}" class="btn-text" style="font-family: var(--fp-font-ui); font-size: 0.85rem; font-weight: 600; text-decoration: none; color: var(--fp-ink, #020817);">Read article &rarr;</a>
-              </div>
-            </article>
-          `;
-        }).join('');
+        if (window.renderSubstackPostCards) {
+          window.renderSubstackPostCards(grid, postsList);
+        }
       }
 
-      const initialPosts = Array.isArray(window.blogPosts) ? window.blogPosts : Object.values(blogData || {});
-      renderBlogList(initialPosts);
+      const seededPosts = Array.isArray(window.blogPosts) ? window.blogPosts : [];
+      updateBlogList(seededPosts);
 
-      // Hydrate dynamically from Substack RSS (/api/blogs) so newly published articles appear automatically
-      fetch('/api/blogs')
-        .then(r => r.ok ? r.json() : null)
-        .then(payload => {
-          if (!payload || !Array.isArray(payload.posts) || payload.posts.length === 0) return;
-          const bySlug = new Map();
-          payload.posts.forEach(p => {
-            bySlug.set(p.slug, p);
-            if (window.blogData) window.blogData[p.slug] = p;
-          });
-          initialPosts.forEach(p => {
-            if (!bySlug.has(p.slug)) bySlug.set(p.slug, p);
-          });
-          renderBlogList(Array.from(bySlug.values()));
-        })
-        .catch(() => {});
+      if (window.fetchLatestSubstackPosts) {
+        window.fetchLatestSubstackPosts()
+          .then(latestPosts => updateBlogList(latestPosts))
+          .catch(() => {});
+      }
     });
   </script>
 </body>

@@ -34,7 +34,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400..700&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@400;500;600&family=Cinzel:wght@500;600&family=Lato:wght@400;700&family=Outfit:wght@400;500;600&family=Syne:wght@600;700&family=Lora:ital,wght@0,400;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="/style.css?v=17.0">
-  <link rel="stylesheet" href="/v2-theme.css?v=2.0">
+  <link rel="stylesheet" href="/v2-theme.css?v=2.3">
   <script src="/seo.js?v=1.0"></script>
   <script src="/analytics.js?v=1.0"></script>
   <script>
@@ -853,6 +853,19 @@
       </div>
     </div>
   </section>
+  <!-- LATEST SUBSTACK POSTS SECTION -->
+  <section class="latest-posts-section" id="latest-posts-section" aria-label="Latest Substack Posts">
+    <div class="latest-posts-container">
+      <div class="latest-posts-head">
+        <div>
+          <span class="latest-posts-kicker">FROM SUBSTACK</span>
+          <h2 class="latest-posts-title">Latest from FontVault</h2>
+        </div>
+        <a href="/blog.html" class="latest-posts-all-link">View all posts &rarr;</a>
+      </div>
+      <div class="latest-posts-grid" id="latest-posts"></div>
+    </div>
+  </section>
   <!-- NEWSLETTER SECTION (Substack Embed) -->
   <section class="newsletter-section" id="newsletter-section" aria-label="FontVault Newsletter">
     <div class="newsletter-container">
@@ -1003,12 +1016,28 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="fonts.js?v=6.6"></script>
+  <script src="/blog-data.js?v=2.0"></script>
   <script src="/sfx.js?v=1.0"></script>
   <script src="shared.js?v=6.6"></script>
   <script src="app.js?v=17.0"></script>
-  <!-- SCROLL TO TOP SCRIPT -->
+  <!-- LATEST SUBSTACK POSTS & SCROLL TO TOP -->
   <script>
     document.addEventListener("DOMContentLoaded", () => {
+      const latestGrid = document.getElementById("latest-posts");
+      if (latestGrid && window.renderSubstackPostCards) {
+        const seeded = Array.isArray(window.blogPosts) ? window.blogPosts.slice(0, 3) : [];
+        window.renderSubstackPostCards(latestGrid, seeded);
+        if (window.fetchLatestSubstackPosts) {
+          window.fetchLatestSubstackPosts(3)
+            .then(posts => {
+              if (posts && posts.length > 0) {
+                window.renderSubstackPostCards(latestGrid, posts);
+              }
+            })
+            .catch(() => {});
+        }
+      }
+
       const scrollToTopBtn = document.getElementById("scroll-to-top-btn");
       if (scrollToTopBtn) {
         window.addEventListener("scroll", () => {
