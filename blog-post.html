@@ -253,7 +253,7 @@
   </footer>
 
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       // Dark toggle setup
       const toggle = document.getElementById('dark-toggle');
       if (toggle) {
@@ -267,84 +267,127 @@
       // Resolve Post Slug
       const urlParams = new URLSearchParams(window.location.search);
       const rawSlug = window.location.pathname.includes("/blog/") ? window.location.pathname.split("/blog/")[1].replace(/\/+$/, "") : "";
-      let postSlug = urlParams.get('slug') || urlParams.get('post') || rawSlug || "guide-to-font-pairing";
+      let postSlug = urlParams.get('slug') || urlParams.get('post') || rawSlug || "5-font-pairings-that-make-your-website";
 
-      const post = blogData[postSlug] || (postSlug === "pairing-serif-sans-guide" ? blogData["guide-to-font-pairing"] : null);
-      if (!post) {
-        document.getElementById('post-root').innerHTML = `<div style="text-align:center; padding: 4rem;"><h2>Post Not Found</h2><a href="/blog.html">Back to Blog</a></div>`;
-        return;
+      function renderPost(post) {
+        if (!post) {
+          document.getElementById('post-root').innerHTML = `<div style="text-align:center; padding: 4rem;"><h2>Post Not Found</h2><a href="/blog.html">Back to Blog</a></div>`;
+          return;
+        }
+
+        if (window.FontVaultSEO) {
+          const canonical = `${window.FontVaultSEO.CANONICAL_HOST}/blog/${post.slug || postSlug}`;
+          window.FontVaultSEO.updateMetadata(post.title + " | FontVault Blog", post.description, canonical, "article");
+
+          const breadcrumbSchema = {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": `${window.FontVaultSEO.CANONICAL_HOST}/` },
+              { "@type": "ListItem", "position": 2, "name": "Blog", "item": `${window.FontVaultSEO.CANONICAL_HOST}/blog.html` },
+              { "@type": "ListItem", "position": 3, "name": post.title, "item": canonical }
+            ]
+          };
+
+          const articleSchema = {
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            "headline": post.title,
+            "description": post.description,
+            "author": { "@type": "Person", "name": post.author || "FontVault" },
+            "datePublished": post.datePublished,
+            "dateModified": post.dateModified || post.datePublished,
+            "mainEntityOfPage": canonical,
+            "image": post.coverImage || `${window.FontVaultSEO.CANONICAL_HOST}/assets/branding.png`
+          };
+
+          window.FontVaultSEO.injectSchema(breadcrumbSchema, "breadcrumb-schema");
+          window.FontVaultSEO.injectSchema(articleSchema, "article-schema");
+
+          const crumbs = [
+            { name: "Home", url: "/" },
+            { name: "Blog", url: "/blog.html" },
+            { name: post.title, url: `/blog/${post.slug || postSlug}` }
+          ];
+          document.getElementById('breadcrumbs-injection-point').innerHTML = window.FontVaultSEO.renderBreadcrumbs(crumbs);
+        }
+
+        const coverHtml = post.coverImage
+          ? `<div style="margin:0 0 2rem; border-radius:16px; overflow:hidden; max-height:460px;">
+               <img src="${post.coverImage}" alt="${post.title.replace(/"/g, '&quot;')}" style="width:100%; height:auto; max-height:460px; object-fit:cover; display:block;">
+             </div>`
+          : "";
+
+        const bodyHtml = post.htmlContent
+          ? post.htmlContent
+          : `<p>${post.content}</p><p>Practical typography matters. When designing web layouts, testing fonts on live mockups before implementation saves hours of guesswork. In future articles, we will explore other open-source typefaces in depth.</p>`;
+
+        const substackBtn = post.externalUrl
+          ? `<a href="${post.externalUrl}" target="_blank" rel="noopener noreferrer" class="share-btn" style="text-decoration:none; color:inherit;">Substack &nearr;</a>`
+          : "";
+
+        document.getElementById('post-root').innerHTML = `
+          <header class="post-header">
+            <div class="post-meta">
+              <span>${post.category || "Article"}</span>
+              <span>&middot;</span>
+              <span>Published: ${post.datePublished}</span>
+              <span>&middot;</span>
+              <span>${post.readTime || "5 min"} Read</span>
+            </div>
+            <h1 style="font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 3.5rem); line-height: 1.1; margin-bottom: 1.5rem;">${post.title}</h1>
+            <p style="color: #666; font-size: 1.1rem; line-height: 1.6; font-style: italic;">${post.description || ""}</p>
+          </header>
+
+          <section class="post-body">
+            ${coverHtml}
+            ${bodyHtml}
+          </section>
+
+          <div class="share-container">
+            <span style="font-size:0.85rem; color:#666;">Written by <strong>${post.author || "FontVault"}</strong></span>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              ${substackBtn}
+              <button class="share-btn" id="btn-share-copy">Copy Link</button>
+              <button class="share-btn" id="btn-share-x">Share on X</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("btn-share-copy")?.addEventListener("click", () => {
+          navigator.clipboard.writeText(window.location.href).then(() => {
+            window.FontVaultSFX?.play("copy");
+            if (window.showToast) window.showToast("Link copied to clipboard!");
+            else alert("Link copied to clipboard!");
+          });
+        });
+        document.getElementById("btn-share-x")?.addEventListener("click", () => {
+          window.FontVaultSFX?.play("open");
+          window.open("https://twitter.com/intent/tweet?url=" + encodeURIComponent(window.location.href) + "&text=" + encodeURIComponent(post.title || ""), "_blank");
+        });
       }
 
-      // Render Dynamic SEO
-      if (window.FontVaultSEO) {
-        const canonical = `${window.FontVaultSEO.CANONICAL_HOST}/blog/${postSlug}`;
-        window.FontVaultSEO.updateMetadata(post.title + " | FontVault Blog", post.description, canonical, "article");
+      let post = (window.blogData && (window.blogData[postSlug] || (postSlug === "pairing-serif-sans-guide" ? window.blogData["guide-to-font-pairing"] : null))) || null;
+      if (post) renderPost(post);
 
-        // Schemas
-        const breadcrumbSchema = {
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Home", "item": `${window.FontVaultSEO.CANONICAL_HOST}/` },
-            { "@type": "ListItem", "position": 2, "name": "Blog", "item": `${window.FontVaultSEO.CANONICAL_HOST}/blog.html` },
-            { "@type": "ListItem", "position": 3, "name": post.title, "item": canonical }
-          ]
-        };
-
-        const articleSchema = {
-          "@context": "https://schema.org",
-          "@type": "BlogPosting",
-          "headline": post.title,
-          "description": post.description,
-          "author": {
-            "@type": "Person",
-            "name": post.author
-          },
-          "datePublished": post.datePublished,
-          "dateModified": post.dateModified || post.datePublished,
-          "mainEntityOfPage": canonical,
-          "image": `${window.FontVaultSEO.CANONICAL_HOST}/assets/branding.png`
-        };
-
-        window.FontVaultSEO.injectSchema(breadcrumbSchema, "breadcrumb-schema");
-        window.FontVaultSEO.injectSchema(articleSchema, "article-schema");
-
-        // Visual crumbs
-        const crumbs = [
-          { name: "Home", url: "/" },
-          { name: "Blog", url: "/blog.html" },
-          { name: post.title, url: `/blog/${postSlug}` }
-        ];
-        document.getElementById('breadcrumbs-injection-point').innerHTML = window.FontVaultSEO.renderBreadcrumbs(crumbs);
+      // Enrich / resolve live published Substack article content from /api/blogs
+      try {
+        const res = await fetch('/api/blogs');
+        if (res.ok) {
+          const payload = await res.json();
+          const liveMatch = (payload.posts || []).find(p => p.slug === postSlug);
+          if (liveMatch) {
+            post = liveMatch;
+            renderPost(post);
+          } else if (!post) {
+            renderPost(null);
+          }
+        } else if (!post) {
+          renderPost(null);
+        }
+      } catch (e) {
+        if (!post) renderPost(null);
       }
-
-      // Render Layout
-      document.getElementById('post-root').innerHTML = `
-        <header class="post-header">
-          <div class="post-meta">
-            <span>${post.category}</span>
-            <span>&middot;</span>
-            <span>Published: ${post.datePublished}</span>
-            <span>&middot;</span>
-            <span>${post.readTime} Read</span>
-          </div>
-          <h1 style="font-family: var(--font-display); font-size: clamp(2.2rem, 5vw, 3.5rem); line-height: 1.1; margin-bottom: 1.5rem;">${post.title}</h1>
-          <p style="color: #666; font-size: 1.1rem; line-height: 1.6; font-style: italic;">${post.description}</p>
-        </header>
-
-        <section class="post-body">
-          <p>${post.content}</p>
-          <p>Practical typography matters. When designing web layouts, testing fonts on live mockups before implementation saves hours of guesswork. In future articles, we will explore other open-source typefaces in depth.</p>
-        </section>
-
-        <div class="share-container">
-          <span style="font-size:0.85rem; color:#666;">Written by <strong>${post.author}</strong></span>
-          <div style="display:flex; gap:0.5rem;">
-            <button class="share-btn" onclick="navigator.clipboard.writeText(window.location.href).then(() => { window.FontVaultSFX?.play('copy'); window.showToast ? window.showToast('Link copied to clipboard!') : alert('Link copied to clipboard!'); });">Copy Link</button>
-            <button class="share-btn" onclick="window.FontVaultSFX?.play('open'); window.open('https://twitter.com/intent/tweet?url='+encodeURIComponent(window.location.href)+'&text='+encodeURI('${post.title}'), '_blank')">Share on X</button>
-          </div>
-        </div>
-      `;
     });
   </script>
 </body>

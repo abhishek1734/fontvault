@@ -2,6 +2,21 @@
 // Static blog posts database for dynamic routing and sitemap generation
 const blogPosts = [
   {
+    slug: "5-font-pairings-that-make-your-website",
+    title: "5 Font Pairings That Make Your Website Look Expensive (Google Fonts Edition)",
+    description: "A curated selection of typefaces for your next design project.",
+    author: "Abhishek",
+    datePublished: "2026-11-21",
+    dateModified: "2026-11-21",
+    category: "Journal",
+    tags: ["Font Pairing", "Google Fonts", "Published"],
+    coverImage: "https://substack-post-media.s3.amazonaws.com/public/images/91ac66f0-48c4-40b8-9446-0f8e8bc4d9fb_1448x1086.png",
+    externalUrl: "https://fontvault.substack.com/p/5-font-pairings-that-make-your-website",
+    source: "substack",
+    content: "Five proven Google Fonts heading and body pairings: Instrument Serif + DM Sans, Space Grotesk + Inter, Cormorant Garamond + Manrope, Syne + Work Sans, and Fraunces + Plus Jakarta Sans.",
+    readTime: "7 min"
+  },
+  {
     slug: "best-fonts-for-ui-design",
     title: "Best Fonts for Modern UI Design in 2026",
     description: "Explore the most readable, accessible, and high-performance typefaces for web and mobile user interfaces, with pairing suggestions.",

@@ -114,7 +114,10 @@ body.font-details-page *::after {
 /* ==========================================================================
    HEADER / NAVIGATION (Fontpair 68-76px clean surface bar)
    ========================================================================== */
-header#navbar {
+header#navbar,
+header#navbar.collapsed,
+header#navbar.scrolled,
+header#navbar.navbar-scrolled {
   position: sticky !important;
   top: 0 !important;
   left: 0 !important;
@@ -127,7 +130,8 @@ header#navbar {
   margin: 0 !important;
   background-color: var(--fp-surface) !important;
   background: var(--fp-surface) !important;
-  border-bottom: 1px solid var(--fp-border-soft) !important;
+  border: none !important;
+  border-bottom: none !important;
   color: var(--fp-ink) !important;
   display: flex !important;
   align-items: center !important;
@@ -1785,6 +1789,40 @@ article header.post-header {
 
 .post-container .post-body {
   color: var(--fp-ink) !important;
+}
+
+.post-container .post-body h2,
+.post-container .post-body h3 {
+  font-family: var(--fp-font-ui) !important;
+  color: var(--fp-ink) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.025em !important;
+  margin-top: 2.25rem !important;
+  margin-bottom: 0.85rem !important;
+}
+
+.post-container .post-body figure,
+.post-container .post-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  margin: 1.5rem 0;
+}
+
+.post-container .post-body a {
+  color: #1D4ED8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.post-container .post-body ul,
+.post-container .post-body ol {
+  padding-left: 1.5rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.post-container .post-body li {
+  margin-bottom: 0.5rem;
 }
 
 .blog-card,
