@@ -257,6 +257,12 @@ function loadExternalFont(font) {
     }
   }
 
+  if (!link.href) {
+    return;
+  }
+  if (document.querySelector(`link[href="${link.href}"]`)) {
+    return;
+  }
   document.head.appendChild(link);
 }
 

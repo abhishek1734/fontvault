@@ -747,9 +747,14 @@ function setupFilters() {
 // ─────────────────────────────────────────────────
 //  MOCKUP HTML
 // ─────────────────────────────────────────────────
+function getSafeFontFamily(font) {
+  const raw = font?.cssFamily || `'${font?.name || "Inter"}'`;
+  return String(raw).replace(/"/g, "'");
+}
+
 function getMockupHTML(font) {
   loadExternalFont(font);
-  const fam = font.cssFamily || `'${font.name}'`;
+  const fam = getSafeFontFamily(font);
   const titleText = globalPreviewText || font.name;
   const designerText = font.designer || font.foundry || 'Independent';
 
@@ -846,7 +851,7 @@ function appendFontCard(font, delay, index) {
   card.style.animationDelay = `${delay * 0.04}s`;
 
   loadExternalFont(font);
-  const fam = font.cssFamily || `'${font.name}'`;
+  const fam = getSafeFontFamily(font);
   const titleText = globalPreviewText || font.name;
   const inFavorites = window.favoritesSet.has(font.id);
   const currentGlobalSize = document.getElementById("font-size-slider")?.value || 120;
@@ -1355,7 +1360,7 @@ function renderTrending() {
 
   trending.forEach((font, i) => {
     loadExternalFont(font);
-    const fam = font.cssFamily || `'${font.name}'`;
+    const fam = getSafeFontFamily(font);
     const providerLabel = { google:"GOOGLE FONTS", fontshare:"FONTSHARE", dafont:"DAFONT", adobe:"ADOBE FONTS" }[font.provider] || font.provider.toUpperCase();
 
     const card = document.createElement("div");
@@ -1476,7 +1481,7 @@ function renderCompareOverlay() {
     const font = fontsData.find(f => f.id === id);
     if (!font) return;
     loadExternalFont(font);
-    const fam = font.cssFamily || `'${font.name}'`;
+    const fam = getSafeFontFamily(font);
     const providerLabel = { google:"GOOGLE FONTS", fontshare:"FONTSHARE", dafont:"DAFONT", adobe:"ADOBE FONTS" }[font.provider] || font.provider.toUpperCase();
 
     const col = document.createElement("div");
