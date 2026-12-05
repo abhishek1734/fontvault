@@ -1076,3 +1076,96 @@ window.toggleFavorite = function(fontId, btnElement) {
     runInit();
   }
 })();
+
+// ─────────────────────────────────────────────────
+//  FRAMER-STYLE SCROLL REVEAL ENGINE (GPU Transform/Opacity)
+// ─────────────────────────────────────────────────
+(function initFramerMotionReveals() {
+  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (prefersReduced || typeof IntersectionObserver === "undefined") return;
+
+  document.documentElement.classList.add("fv-motion-ready");
+
+  const REVEAL_SELECTOR = [
+    ".popular-pairings-section .fp-section-head",
+    ".fp-specimen-card",
+    ".why-exists-section .benefit-card",
+    ".faq-info-col",
+    ".faq-accordion-container",
+    ".latest-posts-head",
+    "#latest-posts .blog-card",
+    ".newsletter-card",
+    "footer .footer-content",
+    ".collection-specimen-card",
+    "#blog-posts-grid .blog-card",
+    ".post-body"
+  ].join(", ");
+
+  const io = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting && entry.boundingClientRect.top > (window.innerHeight || 900)) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    });
+  }, { root: null, rootMargin: "0px 0px 40px 0px", threshold: 0.01 });
+
+  function observeFramerReveals(root = document) {
+    const targets = Array.from(root.querySelectorAll(REVEAL_SELECTOR));
+    const vh = window.innerHeight || 900;
+    let staggerIdx = 0;
+
+    targets.forEach(el => {
+      if (el.dataset.fvObserved) return;
+      el.dataset.fvObserved = "1";
+      el.classList.add("fv-reveal");
+
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh * 0.96) {
+        el.classList.add("is-visible");
+      } else {
+        el.style.setProperty("--fv-stagger", `${(staggerIdx % 3) * 40}ms`);
+        staggerIdx++;
+        io.observe(el);
+      }
+    });
+  }
+
+  window.observeFramerReveals = observeFramerReveals;
+
+  // Lightweight smooth page transition on same-origin navigation clicks
+  window.addEventListener("pageshow", () => {
+    document.documentElement.classList.remove("fv-page-leaving");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest("a[href]");
+    if (!link) return;
+    const rawHref = link.getAttribute("href");
+    if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:")) return;
+    if (link.target && link.target !== "_self") return;
+    let dest;
+    try { dest = new URL(link.href, window.location.href); } catch { return; }
+    if (dest.origin !== window.location.origin) return;
+    if (dest.pathname === window.location.pathname && dest.search === window.location.search) return;
+
+    e.preventDefault();
+    document.documentElement.classList.add("fv-page-leaving");
+    setTimeout(() => { window.location.href = dest.href; }, 110);
+  });
+
+  const boot = () => {
+    observeFramerReveals(document);
+    ["latest-posts", "blog-posts-grid", "collections-grid"].forEach(id => {
+      const container = document.getElementById(id);
+      if (!container) return;
+      new MutationObserver(() => observeFramerReveals(container)).observe(container, { childList: true });
+    });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot, { once: true });
+  } else {
+    boot();
+  }
+})();
