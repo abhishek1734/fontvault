@@ -589,12 +589,12 @@ header#navbar .hamburger-line {
 }
 
 /* Outer Left / Right wings (center 660px remains completely unobstructed) */
-.lab-specimen-card.pos-1 { top: 2%; left: 1.5%; transform: rotate(-6deg); }
-.lab-specimen-card.pos-2 { top: 36%; left: 5.5%; transform: rotate(7deg); }
-.lab-specimen-card.pos-3 { top: 2%; right: 1.5%; transform: rotate(6deg); }
-.lab-specimen-card.pos-4 { top: 36%; right: 5.5%; transform: rotate(-7deg); }
-.lab-specimen-card.pos-5 { top: auto; bottom: 2%; left: 1.5%; transform: rotate(-7deg); width: 132px; height: 132px; }
-.lab-specimen-card.pos-6 { top: auto; bottom: 2%; right: 1.5%; transform: rotate(7deg); width: 132px; height: 132px; }
+.lab-specimen-card.pos-1 { --fv-rot: -6deg; top: 2%; left: 1.5%; transform: rotate(var(--fv-rot)); }
+.lab-specimen-card.pos-2 { --fv-rot: 7deg; top: 36%; left: 5.5%; transform: rotate(var(--fv-rot)); }
+.lab-specimen-card.pos-3 { --fv-rot: 6deg; top: 2%; right: 1.5%; transform: rotate(var(--fv-rot)); }
+.lab-specimen-card.pos-4 { --fv-rot: -7deg; top: 36%; right: 5.5%; transform: rotate(var(--fv-rot)); }
+.lab-specimen-card.pos-5 { --fv-rot: -7deg; top: auto; bottom: 2%; left: 1.5%; transform: rotate(var(--fv-rot)); width: 132px; height: 132px; }
+.lab-specimen-card.pos-6 { --fv-rot: 7deg; top: auto; bottom: 2%; right: 1.5%; transform: rotate(var(--fv-rot)); width: 132px; height: 132px; }
 .lab-specimen-card.pos-5 .lab-specimen-glyph,
 .lab-specimen-card.pos-6 .lab-specimen-glyph { font-size: 48px; }
 
@@ -2255,6 +2255,160 @@ main#main-content.collections-main,
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+
+  .fv-reveal,
+  html.fv-motion-ready .fv-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   FRAMER MOTION, VIEW TRANSITIONS & SMOOTH SCROLL SYSTEM
+   Strictly GPU-composited (transform + opacity only) with reduced-motion guard
+   ========================================================================== */
+
+:root {
+  --fv-ease-framer: cubic-bezier(0.22, 1, 0.36, 1);
+  --fv-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
+}
+
+/* Cross-Page Entrance & Exit Transitions (Universal, Zero InvalidStateError) */
+@keyframes fvPageIn {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .collections-main,
+  .blog-container,
+  .post-container,
+  .font-page-main,
+  main.fp-main {
+    animation: fvPageIn 280ms var(--fv-ease-framer) backwards;
+  }
+
+  main,
+  .hero {
+    transition: opacity 120ms var(--fv-ease-framer), transform 120ms var(--fv-ease-framer);
+  }
+
+  html.fv-page-leaving main,
+  html.fv-page-leaving .hero {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+/* Hero Framer Entrance (LCP headline stays immediately visible at opacity: 1) */
+@keyframes fvFramerFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fvSpecimenIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.92) rotate(var(--fv-rot, 0deg));
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(var(--fv-rot, 0deg));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-subtext {
+    animation: fvFramerFadeUp 420ms var(--fv-ease-framer) 30ms backwards;
+  }
+
+  .hero-ctas-row {
+    animation: fvFramerFadeUp 440ms var(--fv-ease-framer) 75ms backwards;
+  }
+
+  .hero-search-form {
+    animation: fvFramerFadeUp 460ms var(--fv-ease-framer) 120ms backwards;
+  }
+
+  .collections-header,
+  .blog-header,
+  .post-header {
+    animation: fvFramerFadeUp 360ms var(--fv-ease-framer) backwards;
+  }
+}
+
+@media (min-width: 1261px) and (prefers-reduced-motion: no-preference) {
+  .lab-specimen-card { animation: fvSpecimenIn 520ms var(--fv-spring) backwards; }
+  .lab-specimen-card.pos-1 { animation-delay: 30ms; }
+  .lab-specimen-card.pos-3 { animation-delay: 65ms; }
+  .lab-specimen-card.pos-2 { animation-delay: 100ms; }
+  .lab-specimen-card.pos-4 { animation-delay: 135ms; }
+  .lab-specimen-card.pos-5 { animation-delay: 170ms; }
+  .lab-specimen-card.pos-6 { animation-delay: 205ms; }
+}
+
+/* Scroll-Triggered Stagger Reveals (progressive enhancement via html.fv-motion-ready) */
+html.fv-motion-ready .fv-reveal {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0) scale(0.985);
+  transition: opacity 380ms var(--fv-ease-framer), transform 380ms var(--fv-ease-framer);
+  transition-delay: var(--fv-stagger, 0ms);
+  will-change: transform, opacity;
+}
+
+html.fv-motion-ready .fv-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+}
+
+/* Smooth .font-card scroll reveal alignment with Framer easing */
+#font-grid.masonry-grid .font-card.in-view,
+#font-grid.masonry-grid.layout-grid-active .font-card.in-view {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 380ms var(--fv-ease-framer), transform 380ms var(--fv-ease-framer), border-color 200ms ease !important;
+}
+
+#font-grid.masonry-grid .font-card.in-view:hover,
+#font-grid.masonry-grid.layout-grid-active .font-card.in-view:hover {
+  transform: translateY(-3px) !important;
+  transition: transform 220ms var(--fv-ease-framer), border-color 180ms ease !important;
+}
+
+/* Tactile Framer Micro-Interactions */
+:where(
+  .fp-btn-primary,
+  .fp-btn-secondary,
+  .nav-pill-btn,
+  .cat-pill,
+  .hero-search-submit,
+  .col-tab,
+  .latest-posts-all-link,
+  .share-btn,
+  .newsletter-facade-btn
+):active {
+  transform: scale(0.97) !important;
+  transition-duration: 90ms !important;
+}
+
+/* Subtle Spring Modal Transitions */
+.auth-modal,
+.newsletter-modal {
+  transition: transform 320ms var(--fv-ease-framer), opacity 240ms var(--fv-ease-framer) !important;
 }
 
 /* ==========================================================================

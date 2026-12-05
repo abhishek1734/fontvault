@@ -845,12 +845,11 @@ const fontPreloadObserver = new IntersectionObserver((entries, observer) => {
 
 const cardObserver = new IntersectionObserver((entries, observer) => {
   entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('in-view');
-      observer.unobserve(entry.target);
-    }
+    if (!entry.isIntersecting && entry.boundingClientRect.top > (window.innerHeight || 900)) return;
+    entry.target.classList.add('in-view');
+    observer.unobserve(entry.target);
   });
-}, { root: null, rootMargin: '50px', threshold: 0.1 });
+}, { root: null, rootMargin: '80px 0px', threshold: 0.01 });
 
 function appendFontCard(font, delay, index) {
   const providerLabel = { google:"GOOGLE FONTS", fontshare:"FONTSHARE", dafont:"DAFONT", adobe:"ADOBE FONTS" }[font.provider] || font.provider.toUpperCase();
@@ -859,7 +858,7 @@ function appendFontCard(font, delay, index) {
   const card = document.createElement("div");
   card.className = "font-card";
   card.setAttribute("aria-label", `${font.name}, ${font.style}, ${font.availability}`);
-  card.style.animationDelay = `${delay * 0.04}s`;
+  card.style.transitionDelay = `${(delay % 3) * 45}ms`;
 
   cardFontMap.set(card, font);
   fontPreloadObserver.observe(card);

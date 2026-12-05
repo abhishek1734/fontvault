@@ -1,8 +1,3 @@
-/* --- NATIVE PAGE TRANSITIONS --- */
-@view-transition {
-  navigation: auto;
-}
-
 /* --- DESIGN SYSTEM TOKENS --- */
 :root {
   --pure-white: #0B0B0B;
