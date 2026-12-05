@@ -76,8 +76,8 @@
     return audioCtx;
   }
 
-  // Eagerly initialize & attempt resume immediately on page load (works immediately when browser allows Sound autoplay)
-  ensureAudioContext();
+  // Lazily initialize audio context & Web Audio module on first user gesture
+  // (avoids unnecessary CPU/module overhead before user interaction)
 
   function initPlayer() {
     if (loadPromise) return loadPromise;
@@ -122,11 +122,8 @@
   }
 
   ["pointerdown", "pointerup", "mousedown", "click", "keydown", "touchstart"].forEach((evt) => {
-    window.addEventListener(evt, unlockFromGesture, { capture: true, passive: true });
+    window.addEventListener(evt, unlockFromGesture, { capture: true, passive: true, once: true });
   });
-
-  // Preload local Web Audio synthesis module immediately
-  initPlayer();
 
   function canPlayNow(allowGestureUnlock) {
     if (!player) return false;

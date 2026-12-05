@@ -48,12 +48,11 @@
     scriptEl.textContent = JSON.stringify(schemaObj, null, 2);
   }
 
-  // Preconnect links for performance optimization
+  // Preconnect links for performance optimization (keep <= 4 critical origins)
   function addPreconnectHeaders() {
     const domains = [
       "https://fonts.googleapis.com",
-      "https://fonts.gstatic.com",
-      "https://alvarlzjtdmkvbxehppt.supabase.co"
+      "https://fonts.gstatic.com"
     ];
     domains.forEach(d => {
       if (!document.querySelector(`link[href="${d}"][rel="preconnect"]`)) {

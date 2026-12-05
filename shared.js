@@ -96,10 +96,10 @@ window.openContactSupport = function(e) {
 //  so admin-uploaded fonts appear everywhere.
 // ─────────────────────────────────────────────────
 async function loadCustomFontsFromSupabase() {
-  // Fallback credentials — config.js may not be deployed (gitignored)
-  const url = window.SUPABASE_URL || "https://alvarlzjtdmkvbxehppt.supabase.co";
-  const key = window.SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFsdmFybHpqdGRta3ZieGVocHB0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI3MjA3MDIsImV4cCI6MjA5ODI5NjcwMn0.kopGopXghwNdHM6cawDhpjrYui0MzqpAROsYHHMZEeE";
+  const url = window.SUPABASE_URL;
+  const key = window.SUPABASE_ANON_KEY;
 
+  if (!url || !key || url.includes("alvarlzjtdmkvbxehppt.supabase.co")) return;
   if (!window.supabase) return;
 
   try {
@@ -1015,32 +1015,49 @@ window.toggleFavorite = function(fontId, btnElement) {
   }
 };
 
-// Navbar scroll effect
+// Navbar scroll effect (batched to prevent forced reflow)
 (function setupNavbarScroll() {
   const navbar = document.getElementById("navbar");
   if (!navbar) return;
-  
-  const handleScroll = () => {
-    // Height collapse globally on scroll
-    navbar.classList.toggle("collapsed", window.scrollY > 80);
 
+  let cachedHeroHeight = 300;
+  let scrollRafId = null;
+
+  const measureHeroHeight = () => {
     const hero = document.querySelector(".hero, .fp-hero-section");
-    if (!hero) {
-      navbar.classList.add("navbar-scrolled");
-      return;
-    }
-    const heroHeight = hero.offsetHeight || 300;
-    if (window.scrollY > Math.max(80, heroHeight - 80)) {
-      navbar.classList.add("navbar-scrolled");
-    } else {
-      navbar.classList.remove("navbar-scrolled");
-    }
+    cachedHeroHeight = hero ? (hero.offsetHeight || 300) : 0;
   };
-  
-  window.addEventListener("scroll", handleScroll);
-  window.addEventListener("resize", handleScroll);
-  document.addEventListener("DOMContentLoaded", handleScroll);
-  setTimeout(handleScroll, 50);
+
+  const applyScrollClasses = () => {
+    scrollRafId = null;
+    const y = window.scrollY || window.pageYOffset || 0;
+    const shouldCollapse = y > 80;
+    const shouldMarkScrolled = cachedHeroHeight === 0 || y > Math.max(80, cachedHeroHeight - 80);
+
+    navbar.classList.toggle("collapsed", shouldCollapse);
+    navbar.classList.toggle("navbar-scrolled", shouldMarkScrolled);
+  };
+
+  const scheduleUpdate = () => {
+    if (scrollRafId !== null) return;
+    scrollRafId = requestAnimationFrame(applyScrollClasses);
+  };
+
+  const onResize = () => {
+    if (scrollRafId !== null) cancelAnimationFrame(scrollRafId);
+    scrollRafId = requestAnimationFrame(() => {
+      measureHeroHeight();
+      applyScrollClasses();
+    });
+  };
+
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", onResize, { passive: true });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", onResize, { once: true });
+  } else {
+    onResize();
+  }
 })();
 
 // Automatically initialize dynamic navbar and listeners on load

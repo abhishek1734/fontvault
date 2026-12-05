@@ -5,8 +5,9 @@
   // Google Analytics 4 ID Placeholder
   const GA_MEASUREMENT_ID = "G-XXXXXXXXXX"; 
 
-  // Load GA4 script tag dynamically
+  // Load GA4 script tag dynamically when configured
   function loadGoogleAnalytics() {
+    if (!GA_MEASUREMENT_ID || GA_MEASUREMENT_ID === "G-XXXXXXXXXX") return;
     if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
       console.log("[Analytics] Dev Mode: Skipping Google Analytics loading.");
       return;
@@ -25,13 +26,14 @@
     console.log("[Analytics] Google Analytics loaded successfully.");
   }
 
-  // Load Microsoft Clarity dynamically
+  // Load Microsoft Clarity dynamically when configured
   function loadClarity() {
+    const CLARITY_PROJECT_ID = "clarity_placeholder_id";
+    if (!CLARITY_PROJECT_ID || CLARITY_PROJECT_ID === "clarity_placeholder_id") return;
     if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
       console.log("[Analytics] Dev Mode: Skipping Microsoft Clarity loading.");
       return;
     }
-    const CLARITY_PROJECT_ID = "clarity_placeholder_id";
     (function(c,l,a,r,i,t,y){
         c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
         t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
