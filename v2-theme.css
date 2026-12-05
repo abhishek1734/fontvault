@@ -9,7 +9,7 @@
   --fp-surface: #FFFFFF;
   --fp-ink: #020817;
   --fp-muted: #344256;
-  --fp-subtle: #64748B;
+  --fp-subtle: #475569;
   --fp-border: #E2E8F0;
   --fp-border-soft: rgba(226, 232, 240, 0.7);
   --fp-gold: #FFC107;
@@ -39,7 +39,7 @@
   --near-black: #020817;
   --text-primary: #020817;
   --text-secondary: #344256;
-  --text-muted: #64748B;
+  --text-muted: #475569;
   --bg-color: #FAFAFA;
   --bg-card: #FFFFFF;
   --signal-red: #020817;
@@ -451,6 +451,11 @@ header#navbar .hamburger-line {
   border: 1px solid var(--fp-border-soft) !important;
   border-radius: var(--fp-radius-md) !important;
   color: var(--fp-ink) !important;
+  transition: transform 180ms ease, opacity 180ms ease !important;
+}
+
+.mega-category-card .mega-sample-glyph {
+  transition: transform 180ms ease, opacity 180ms ease !important;
 }
 
 .mega-category-card:hover,
@@ -579,7 +584,7 @@ header#navbar .hamburger-line {
   font-family: var(--fp-font-ui);
   font-size: 11px;
   font-weight: 500;
-  opacity: 0.88;
+  opacity: 1;
   letter-spacing: 0.01em;
 }
 
@@ -872,8 +877,8 @@ header#navbar .hamburger-line {
 }
 
 .fp-specimen-card-cta {
-  opacity: 0.72;
-  font-weight: 500;
+  opacity: 1;
+  font-weight: 600;
   transition: opacity 150ms ease, transform 150ms ease;
 }
 
@@ -1283,7 +1288,7 @@ header#navbar ~ #main-content #font-library-section .sticky-font-controls.is-sti
   font-family: var(--fp-font-ui) !important;
   font-size: 12.5px !important;
   font-weight: 600 !important;
-  opacity: 0.72 !important;
+  opacity: 0.92 !important;
 }
 
 #font-grid.masonry-grid.layout-grid-active .font-card:hover .grid-card-cta {
@@ -1304,7 +1309,7 @@ header#navbar ~ #main-content #font-library-section .sticky-font-controls.is-sti
   border-radius: var(--fp-radius-pill) !important;
   border-color: var(--fp-border) !important;
   color: var(--fp-muted) !important;
-  opacity: 0.85 !important;
+  opacity: 1 !important;
 }
 
 .compare-add-btn,
@@ -1402,13 +1407,37 @@ footer .logo-img-dark {
   padding-bottom: 40px !important;
 }
 
+.footer-links h3,
 .footer-links h4,
+.footer-newsletter h3,
 .footer-newsletter h4 {
-  color: rgba(255, 255, 255, 0.6) !important;
+  color: rgba(255, 255, 255, 0.78) !important;
   font-family: var(--fp-font-ui) !important;
   font-size: 12px !important;
   font-weight: 600 !important;
   letter-spacing: 0.06em !important;
+}
+
+.newsletter-form {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+.newsletter-form input {
+  min-height: 44px !important;
+  padding: 10px 14px !important;
+  font-size: 14px !important;
+}
+
+.newsletter-form button {
+  min-width: 44px !important;
+  min-height: 44px !important;
+  padding: 0 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
 }
 
 .footer-branding p,
@@ -2447,5 +2476,131 @@ html[data-theme="dark"] .blog-published-badge {
   .blog-grid[data-post-count="1"],
   .blog-grid[data-post-count="2"] {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   PAGESPEED ACCESSIBILITY, GPU ANIMATION & NEWSLETTER FACADE OVERRIDES
+   ========================================================================== */
+
+/* High-contrast accessible colors across badges, counts, labels, and specimen cards */
+.cat-pill-count,
+.dropdown-label-prefix,
+.trending-new-rank,
+.trending-new-foundry,
+.trending-new-specimen em,
+.grid-card-rank,
+.grid-card-foundry {
+  color: var(--fp-subtle) !important;
+  opacity: 1 !important;
+}
+
+.cat-pill.active .cat-pill-count {
+  color: #FFFFFF !important;
+  background: rgba(255, 255, 255, 0.22) !important;
+  opacity: 1 !important;
+}
+
+[data-theme="dark"] .cat-pill.active .cat-pill-count {
+  color: var(--fp-gold-ink) !important;
+  background: rgba(24, 24, 27, 0.16) !important;
+}
+
+.newsletter-accent {
+  color: #0F766E !important;
+}
+
+[data-theme="dark"] .newsletter-accent {
+  color: #FCD34D !important;
+}
+
+/* GPU-composited pulse animation (no box-shadow paint) */
+@keyframes pulseLiveDot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.45;
+  }
+}
+
+.trending-live-dot,
+.newsletter-badge-dot {
+  box-shadow: none !important;
+  will-change: transform, opacity;
+  animation: pulseLiveDot 2s ease-in-out infinite !important;
+}
+
+/* Lightweight Substack Newsletter Facade */
+.newsletter-embed-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.newsletter-facade-form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 500px;
+}
+
+.newsletter-facade-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 48px;
+  padding: 0 18px;
+  border-radius: var(--fp-radius-pill);
+  border: 1px solid var(--fp-border);
+  background: var(--fp-canvas);
+  color: var(--fp-ink);
+  font-family: var(--fp-font-ui);
+  font-size: 15px;
+}
+
+.newsletter-facade-input::placeholder {
+  color: var(--fp-subtle);
+  opacity: 1;
+}
+
+.newsletter-facade-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 0 24px !important;
+  font-size: 15px !important;
+}
+
+.newsletter-facade-toggle {
+  background: none;
+  border: none;
+  padding: 8px 12px;
+  min-height: 36px;
+  color: var(--fp-subtle);
+  font-family: var(--fp-font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.newsletter-facade-toggle:hover {
+  color: var(--fp-ink);
+}
+
+@media (max-width: 560px) {
+  .newsletter-facade-form {
+    flex-direction: column;
+  }
+
+  .newsletter-facade-input,
+  .newsletter-facade-btn {
+    width: 100%;
   }
 }

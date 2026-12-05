@@ -14,8 +14,7 @@ const trendingFontIds = [
   "playfair-display", "merriweather", "nunito", "rubik", "work-sans"
 ];
 
-// Pre-load all fonts
-fontsData.forEach(f => loadExternalFont(f));
+// Fonts load on demand via IntersectionObserver as cards approach the viewport
 
 // ─────────────────────────────────────────────────
 //  FILTER CONFIG & STATE
@@ -832,6 +831,18 @@ function getFilteredFonts() {
 // ─────────────────────────────────────────────────
 //  FONT CARD & SCROLL ANIMATION
 // ─────────────────────────────────────────────────
+// Preload card font CSS right before entering the viewport to avoid eager off-screen font requests
+const cardFontMap = new WeakMap();
+const fontPreloadObserver = new IntersectionObserver((entries, observer) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const font = cardFontMap.get(entry.target);
+      if (font) loadExternalFont(font);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { root: null, rootMargin: '360px 0px', threshold: 0 });
+
 const cardObserver = new IntersectionObserver((entries, observer) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
@@ -850,7 +861,8 @@ function appendFontCard(font, delay, index) {
   card.setAttribute("aria-label", `${font.name}, ${font.style}, ${font.availability}`);
   card.style.animationDelay = `${delay * 0.04}s`;
 
-  loadExternalFont(font);
+  cardFontMap.set(card, font);
+  fontPreloadObserver.observe(card);
   const fam = getSafeFontFamily(font);
   const titleText = globalPreviewText || font.name;
   const inFavorites = window.favoritesSet.has(font.id);
@@ -860,7 +872,7 @@ function appendFontCard(font, delay, index) {
   card.innerHTML = `
     <!-- GRID VIEW SPECIFIC HEADER (Shown only in grid layout active) -->
     <div class="grid-card-header" style="display: none; justify-content: space-between; align-items: center; width: 100%;">
-      <span class="grid-card-rank" style="font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--text-secondary); opacity: 0.6; letter-spacing: 0.08em;">${rankStr}</span>
+      <span class="grid-card-rank" style="font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--fp-subtle, #475569); letter-spacing: 0.08em;">${rankStr}</span>
       <div style="display: flex; align-items: center; gap: 10px;">
         <span class="grid-card-badge ${font.availability.toLowerCase().includes('free') ? 'free' : ''}">${font.availability}</span>
         <button class="favorite-add-btn ${inFavorites ? 'active' : ''}" title="${inFavorites ? 'Remove from Vault' : 'Save to Vault'}" data-id="${font.id}" onclick="event.stopPropagation(); toggleFavorite('${font.id}', this)" style="background:none; border:none; cursor:pointer; color:${inFavorites ? 'var(--signal-red)' : 'var(--text-secondary)'}; padding:0; display:flex; align-items:center; transition: color 0.2s;">
@@ -877,11 +889,11 @@ function appendFontCard(font, delay, index) {
       <div class="card-meta-right">
         <!-- Card-specific size slider -->
         <div class="card-size-slider-wrap" style="display: flex; align-items: center; gap: 0.4rem; margin-right: 1.2rem; font-family: var(--font-mono); font-size: 0.65rem;" onclick="event.stopPropagation();">
-          <span style="opacity: 0.6;">SIZE</span>
+          <span style="color: var(--fp-subtle, #475569);">SIZE</span>
           <input type="range" class="card-size-slider" min="20" max="200" value="${currentGlobalSize}" style="width: 60px; cursor: pointer; height: 3px; accent-color: var(--signal-red);" oninput="updateCardFontSize(this, '${font.id}')">
           <div style="display: flex; align-items: center; gap: 0.15rem;">
             <input type="number" class="card-size-input" value="${currentGlobalSize}" min="20" max="200" style="width: 30px; background: transparent; border: none; border-bottom: 1px dashed var(--border-grey); color: inherit; font-family: var(--font-mono); font-size: 0.65rem; text-align: right;" oninput="updateCardFontSizeFromInput(this, '${font.id}')" onblur="finalizeCardFontSizeFromInput(this, '${font.id}')" onchange="finalizeCardFontSizeFromInput(this, '${font.id}')">
-            <span style="opacity: 0.6;">px</span>
+            <span style="color: var(--fp-subtle, #475569);">px</span>
             <span class="card-size-reset size-reset-btn" style="margin-left: 0.3rem; display: none;" onclick="resetCardFontSize(this, '${font.id}')">Reset</span>
           </div>
         </div>
@@ -909,7 +921,7 @@ function appendFontCard(font, delay, index) {
 
     <!-- Bottom Row: Foundry and View Family (List View) -->
     <div class="card-footer-row">
-      <span class="foundry-label">by ${font.foundry || font.designer || 'Independent'} &middot; <span style="opacity:0.6;font-family:var(--font-mono);">${providerLabel}</span></span>
+      <span class="foundry-label">by ${font.foundry || font.designer || 'Independent'} &middot; <span style="color: var(--fp-subtle, #475569); font-family:var(--font-mono);">${providerLabel}</span></span>
       <div class="card-footer-right" style="display:flex; align-items:center; gap:1rem;">
         ${(font.provider === 'custom' && font.id.startsWith('preview-')) ? `
           <button class="custom-font-delete-btn" title="Remove preview font" onclick="event.stopPropagation(); removeCustomFont('${font.id}')" style="background:none; border:none; cursor:pointer; color:var(--signal-red); font-family:var(--font-mono); font-size:10px; font-weight:700;">
@@ -936,9 +948,9 @@ function appendFontCard(font, delay, index) {
     <!-- GRID VIEW SPECIFIC FOOTER (Shown only in grid layout active) -->
     <div class="grid-card-footer" style="display: none; width: 100%; flex-direction: column; gap: 4px;">
       <p class="grid-card-name" style="font-family:${fam},var(--font-display); font-size: 14px; font-weight: 600; color: var(--near-black); margin-bottom: 2px;">${font.name}</p>
-      <p class="grid-card-foundry" style="font-size: 11px; color: var(--text-secondary); opacity: 0.7; margin-bottom: 10px;">by ${font.foundry || font.designer || 'Independent'}</p>
+      <p class="grid-card-foundry" style="font-size: 11px; color: var(--fp-subtle, #475569); margin-bottom: 10px;">by ${font.foundry || font.designer || 'Independent'}</p>
       <div class="grid-card-tags-row" style="display: flex; gap: 5px; flex-wrap: wrap;">
-        ${(font.tags || []).map(t => `<span class="grid-card-tag" style="font-family: var(--font-mono); font-size: 9px; text-transform: uppercase; color: var(--text-secondary); opacity: 0.75; background: var(--trending-tag-bg); border: 0.5px solid var(--trending-tag-border); padding: 2px 8px; border-radius: 20px; letter-spacing: 0.04em;">${t}</span>`).join('')}
+        ${(font.tags || []).map(t => `<span class="grid-card-tag" style="font-family: var(--font-mono); font-size: 9px; text-transform: uppercase; color: var(--fp-muted, #344256); background: var(--trending-tag-bg); border: 0.5px solid var(--trending-tag-border); padding: 2px 8px; border-radius: 20px; letter-spacing: 0.04em;">${t}</span>`).join('')}
       </div>
     </div>
     <!-- Hover CTA (Grid view only) -->
@@ -1008,14 +1020,15 @@ function appendFontCard(font, delay, index) {
 // ─────────────────────────────────────────────────
 //  SUPABASE CLIENT
 // ─────────────────────────────────────────────────
-// Fallback credentials in case config.js is gitignored and not deployed
-window.SUPABASE_URL = window.SUPABASE_URL || "https://alvarlzjtdmkvbxehppt.supabase.co";
-window.SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFsdmFybHpqdGRta3ZieGVocHB0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI3MjA3MDIsImV4cCI6MjA5ODI5NjcwMn0.kopGopXghwNdHM6cawDhpjrYui0MzqpAROsYHHMZEeE";
-
 let supabaseClient = null;
 function getSupabase() {
-  if (!supabaseClient && window.supabase && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) {
-    supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+  const url = window.SUPABASE_URL;
+  const key = window.SUPABASE_ANON_KEY;
+  if (!url || !key || url.includes("alvarlzjtdmkvbxehppt.supabase.co")) {
+    return null;
+  }
+  if (!supabaseClient && window.supabase) {
+    supabaseClient = window.supabase.createClient(url, key);
   }
   return supabaseClient;
 }
@@ -1263,11 +1276,11 @@ function appendUploaderCard() {
 // ─────────────────────────────────────────────────
 //  GRID RENDER
 // ─────────────────────────────────────────────────
-let currentRenderLimit = 30;
+let currentRenderLimit = 18;
 
 function renderGrid(resetLimit = true) {
   el.fontGrid.innerHTML = "";
-  if (resetLimit) currentRenderLimit = 30;
+  if (resetLimit) currentRenderLimit = 18;
   
   const filtered = getFilteredFonts();
 
@@ -1331,7 +1344,7 @@ function updateLoadMoreBtn(totalFiltered, currentLimit) {
     btn.style.display = "block";
     btn.textContent = "Load More Fonts";
     btn.addEventListener("click", () => {
-      currentRenderLimit += 30;
+      currentRenderLimit += 24;
       renderGrid(false);
       window.FontVaultSFX?.play("progress-step");
     });
@@ -1359,7 +1372,6 @@ function renderTrending() {
     .filter(Boolean);
 
   trending.forEach((font, i) => {
-    loadExternalFont(font);
     const fam = getSafeFontFamily(font);
     const providerLabel = { google:"GOOGLE FONTS", fontshare:"FONTSHARE", dafont:"DAFONT", adobe:"ADOBE FONTS" }[font.provider] || font.provider.toUpperCase();
 
@@ -1376,6 +1388,15 @@ function renderTrending() {
     card.dataset.id = font.id; // Store ID for delegation
     strip.appendChild(card);
   });
+
+  // Preload trending fonts once the marquee nears the viewport
+  const trendingObserver = new IntersectionObserver((entries, observer) => {
+    if (entries.some(e => e.isIntersecting)) {
+      trending.forEach(loadExternalFont);
+      observer.disconnect();
+    }
+  }, { root: null, rootMargin: '360px 0px', threshold: 0 });
+  trendingObserver.observe(strip);
 
   // Duplicate the entire inner HTML to create a seamless infinite loop
   strip.innerHTML += strip.innerHTML;
@@ -1743,6 +1764,10 @@ function setupEventListeners() {
 
   window.openNewsletterModal = function() {
     if (!newsletterOverlay) return;
+    const modalIframe = newsletterOverlay.querySelector('iframe[data-src]');
+    if (modalIframe && !modalIframe.getAttribute('src')) {
+      modalIframe.setAttribute('src', modalIframe.dataset.src);
+    }
     newsletterOverlay.classList.add("visible");
     newsletterOverlay.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
@@ -2396,6 +2421,22 @@ async function init() {
 function setupTrendingNew() {
   const grid = document.querySelector(".trending-new-grid");
   if (grid) {
+    // Preload fonts for trending cards as the section nears the viewport
+    const newTrendingObserver = new IntersectionObserver((entries, observer) => {
+      if (entries.some(e => e.isIntersecting)) {
+        const seenIds = new Set();
+        grid.querySelectorAll(".trending-new-card[data-id]").forEach(c => {
+          const id = c.dataset.id;
+          if (!id || seenIds.has(id)) return;
+          seenIds.add(id);
+          const fObj = fontsData.find(f => f.id === id);
+          if (fObj) loadExternalFont(fObj);
+        });
+        observer.disconnect();
+      }
+    }, { root: null, rootMargin: '360px 0px', threshold: 0 });
+    newTrendingObserver.observe(grid);
+
     // Duplicate innerHTML to create a seamless infinite marquee scroll loop
     grid.innerHTML += grid.innerHTML;
 
