@@ -5,7 +5,7 @@
 
 :root {
   /* Verified Fontpair Palette Tokens */
-  --fp-canvas: #FAFAFA;
+  --fp-canvas: #FFFFFF;
   --fp-surface: #FFFFFF;
   --fp-ink: #020817;
   --fp-muted: #344256;
@@ -31,7 +31,7 @@
 
   /* Legacy Variable Bridges (for existing page stylesheets) */
   --pure-white: #FFFFFF;
-  --off-white: #FAFAFA;
+  --off-white: #FFFFFF;
   --card-bg: #FFFFFF;
   --surface-dark: #F1F5F9;
   --border-grey: #E2E8F0;
@@ -40,7 +40,7 @@
   --text-primary: #020817;
   --text-secondary: #344256;
   --text-muted: #475569;
-  --bg-color: #FAFAFA;
+  --bg-color: #FFFFFF;
   --bg-card: #FFFFFF;
   --signal-red: #020817;
   --accent-color: #020817;
@@ -3210,7 +3210,7 @@ html[data-theme="dark"] .blog-published-badge {
 .filter-dropdown-btn:hover,
 .filter-dropdown-btn:focus-visible {
   color: var(--fp-ink) !important;
-  background-color: var(--fp-canvas) !important;
+  background-color: #F8FAFC !important;
   border-color: #94A3B8 !important;
 }
 
