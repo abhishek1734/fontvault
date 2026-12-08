@@ -2508,7 +2508,7 @@ function initPremiumInteractions(font) {
     const relatedFonts = [...moodMatches, ...otherMatches].slice(0, 8);
     
     carouselTrack.innerHTML = relatedFonts.map(rf => `
-      <div class="carousel-card" onclick="window.location.href='font.html?id=${rf.id}'">
+      <div class="carousel-card" role="link" tabindex="0" data-font-id="${rf.id}" onclick="window.navigateToFontDetails ? window.navigateToFontDetails('${rf.id}') : (window.location.href='/fonts/${rf.id}')">
         <div>
           <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase;">${rf.style}</span>
           <h4 style="font-family: ${rf.cssFamily || `'${rf.name}'`}, serif; font-size: 1.6rem; font-weight: 500; margin: 0.5rem 0 0;">${rf.name}</h4>

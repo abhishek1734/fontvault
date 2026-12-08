@@ -1139,7 +1139,7 @@ function appendFontCard(font, delay, index) {
           </button>
         ` : ''}
         ${actionBtnHtml}
-        <a class="view-family-hover-btn" href="/fonts/${font.id}" target="_blank">
+        <a class="view-family-hover-btn" href="/fonts/${font.id}" data-font-id="${font.id}" data-font-name="${font.name.replace(/"/g,'&quot;')}">
           VIEW FAMILY
         </a>
       </div>
@@ -1851,7 +1851,11 @@ function renderCompareOverlay() {
 //  DETAIL PANEL REDIRECT
 // ─────────────────────────────────────────────────
 function openDetailPanel(font) {
-  window.location.href = `/font.html?id=${font.id}`;
+  if (typeof window.navigateToFontDetails === "function") {
+    window.navigateToFontDetails(font);
+  } else {
+    window.location.href = `/fonts/${encodeURIComponent(font.id)}`;
+  }
 }
 
 
@@ -1925,6 +1929,7 @@ function setupEventListeners() {
 
     heroSearchInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
+        if (e.defaultPrevented) return;
         e.preventDefault();
         performSearchQuery(heroSearchInput.value, true);
       }
@@ -2338,8 +2343,11 @@ function setupEventListeners() {
 
 
 
-  // Dark mode toggle
-  el.darkToggle?.addEventListener("click", toggleDarkMode);
+  // Dark mode toggle (guard against double-binding with shared.js)
+  if (el.darkToggle && !el.darkToggle.dataset.fvBound) {
+    el.darkToggle.dataset.fvBound = "1";
+    el.darkToggle.addEventListener("click", toggleDarkMode);
+  }
 
   // Keyboard: Escape closes all modals/panels
   document.addEventListener("keydown", e => {
@@ -2803,8 +2811,10 @@ function setupTrendingNew() {
       }
       if (font) {
         openDetailPanel(font);
+      } else if (typeof window.navigateToFontDetails === "function") {
+        window.navigateToFontDetails(fontId);
       } else {
-        window.location.href = `font.html?id=${encodeURIComponent(fontId)}`;
+        window.location.href = `/fonts/${encodeURIComponent(fontId)}`;
       }
     });
   }
@@ -2821,7 +2831,11 @@ function setupTrendingNew() {
         e.preventDefault();
         const fontId = card.dataset.id;
         if (fontId) {
-          window.location.href = `font.html?id=${encodeURIComponent(fontId)}`;
+          if (typeof window.navigateToFontDetails === "function") {
+            window.navigateToFontDetails(fontId);
+          } else {
+            window.location.href = `/fonts/${encodeURIComponent(fontId)}`;
+          }
         }
       }
     });

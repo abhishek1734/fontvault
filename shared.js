@@ -413,7 +413,10 @@ function setupSharedEventListeners() {
   sharedEventListenersSetup = true;
 
   const darkToggle = document.getElementById("dark-toggle");
-  if (darkToggle) darkToggle.addEventListener("click", toggleDarkMode);
+  if (darkToggle && !darkToggle.dataset.fvBound) {
+    darkToggle.dataset.fvBound = "1";
+    darkToggle.addEventListener("click", toggleDarkMode);
+  }
 
   // Logo home click
   const logos = document.querySelectorAll(".logo");
@@ -457,297 +460,8 @@ function setupSharedEventListeners() {
     });
   }
 
-  // Search input & dropdown logic
-  const searchInput = document.getElementById("search-input");
-  const searchContainer = document.getElementById("search-container");
-  const searchDropdown = document.getElementById("search-dropdown");
-  const searchDropdownList = document.getElementById("search-dropdown-list");
-  const searchDropdownFooter = document.getElementById("search-dropdown-footer");
-  const searchDropdownTerm = document.getElementById("search-dropdown-term");
-  const searchClearBtn = document.getElementById("search-clear-btn");
-
-  if (searchInput && searchDropdown) {
-    function saveRecentSearch(query) {
-      if (!query) return;
-      try {
-        const saved = localStorage.getItem("fontvault-recent-searches");
-        let searches = saved ? JSON.parse(saved) : [];
-        searches = searches.filter(s => s.toLowerCase() !== query.toLowerCase());
-        searches.unshift(query);
-        if (searches.length > 5) {
-          searches.pop();
-        }
-        localStorage.setItem("fontvault-recent-searches", JSON.stringify(searches));
-      } catch (e) {
-        console.error("Failed to save recent search:", e);
-      }
-    }
-
-    window.deleteRecentSearch = function(query) {
-      try {
-        const saved = localStorage.getItem("fontvault-recent-searches");
-        if (saved) {
-          let searches = JSON.parse(saved);
-          searches = searches.filter(s => s !== query);
-          localStorage.setItem("fontvault-recent-searches", JSON.stringify(searches));
-        }
-      } catch (e) {
-        console.error("Failed to delete recent search:", e);
-      }
-      renderRecentSearches();
-    };
-
-    function renderRecentSearches() {
-      try {
-        const saved = localStorage.getItem("fontvault-recent-searches");
-        const searches = saved ? JSON.parse(saved) : [];
-        
-        if (searches.length === 0) {
-          searchDropdown.classList.remove("visible");
-          return;
-        }
-
-        if (searchDropdownFooter) {
-          searchDropdownFooter.style.display = "none";
-        }
-
-        searchDropdownList.innerHTML = `
-          <div style="padding: 0.5rem 1rem; font-size: 0.7rem; text-transform: uppercase; color: #888; font-family: var(--font-mono); font-weight: 700; border-bottom: 1px solid var(--border-grey); display: flex; justify-content: space-between; align-items: center;">
-            <span>Recent Searches</span>
-            <button id="clear-recent-searches-btn" style="background: none; border: none; color: var(--signal-red); font-size: 0.7rem; cursor: pointer; text-transform: uppercase; font-weight: 700;">Clear All</button>
-          </div>
-          ${searches.map(query => `
-            <div class="search-dropdown-recent-item" data-query="${query}" style="display: flex; align-items: center; justify-content: space-between; color: var(--near-black);">
-              <div style="display: flex; align-items: center; gap: 0.75rem; width: 100%;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #888; flex-shrink: 0;">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${query}</span>
-              </div>
-              <button class="delete-recent-search-btn" data-query="${query}" style="background: none; border: none; color: #888; font-size: 1rem; cursor: pointer; padding: 0.25rem;" onclick="event.stopPropagation(); deleteRecentSearch('${query}')">✕</button>
-            </div>
-          `).join("")}
-        `;
-
-        searchDropdownList.querySelectorAll(".search-dropdown-recent-item").forEach(item => {
-          item.addEventListener("click", (e) => {
-            if (e.target.closest(".delete-recent-search-btn")) return;
-            const q = item.dataset.query;
-            searchInput.value = q;
-            searchDropdown.classList.remove("visible");
-            if (searchClearBtn) searchClearBtn.classList.add("visible");
-
-            if (window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/')) {
-              if (typeof renderGrid === "function" && typeof window.searchQuery !== "undefined") {
-                window.searchQuery = q;
-                renderGrid();
-                const gridSection = document.getElementById("font-grid");
-                if (gridSection) {
-                  gridSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-              }
-            } else {
-              window.location.href = `/index.html?search=${encodeURIComponent(q)}&scroll=true`;
-            }
-          });
-        });
-
-        const clearBtn = document.getElementById("clear-recent-searches-btn");
-        if (clearBtn) {
-          clearBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            localStorage.removeItem("fontvault-recent-searches");
-            searchDropdown.classList.remove("visible");
-          });
-        }
-
-        searchDropdown.classList.add("visible");
-      } catch (e) {
-        console.error("Error rendering recent searches:", e);
-      }
-    }
-
-    function renderSearchDropdown(query) {
-      if (!query) {
-        renderRecentSearches();
-        return;
-      }
-  
-      if (searchDropdownFooter) {
-        searchDropdownFooter.style.display = "";
-      }
-
-      const q = query.toLowerCase();
-      const fontList = typeof fontsData !== "undefined" ? fontsData : [];
-      const matches = fontList.filter(font => {
-        const tagsStr = Array.isArray(font.tags) ? font.tags.join(' ') : (font.tags || '');
-        return [font.name, font.designer, font.foundry, font.style, font.provider, font.mood, font.useCase, tagsStr]
-          .some(v => v && String(v).toLowerCase().includes(q));
-      }).slice(0, 5); // top 5 results
-  
-      if (matches.length === 0) {
-        searchDropdownList.innerHTML = `<div class="search-dropdown-item" style="cursor:default;color:#888;">No fonts found matching "${query}"</div>`;
-      } else {
-        searchDropdownList.innerHTML = matches.map(font => {
-          if (typeof loadExternalFont === "function") loadExternalFont(font);
-          const fam = font.cssFamily || `'${font.name}'`;
-          const providerLabel = { google:"Google Fonts", fontshare:"Fontshare", dafont:"Dafont", adobe:"Adobe Fonts" }[font.provider] || font.provider || "Font";
-          return `
-            <div class="search-dropdown-item" data-id="${font.id}">
-              <div class="search-dropdown-item-left">
-                <span class="search-dropdown-name" style="font-family:${fam},sans-serif;">${font.name}</span>
-                <span class="search-dropdown-meta">${font.style || 'Sans-Serif'} &middot; ${font.designer || font.foundry || 'Unknown Designer'}</span>
-              </div>
-              <span class="search-dropdown-provider">${providerLabel}</span>
-            </div>
-          `;
-        }).join("");
-  
-        // Add click to dropdown items
-        searchDropdownList.querySelectorAll(".search-dropdown-item").forEach(item => {
-          item.addEventListener("click", () => {
-            const fontList = typeof fontsData !== "undefined" ? fontsData : [];
-            const font = fontList.find(f => f.id === item.dataset.id);
-            const query = searchInput.value.trim();
-            saveRecentSearch(query);
-            if (window.FontVaultAnalytics) {
-              window.FontVaultAnalytics.trackSearch(query, 1);
-            }
-            if (font) window.location.href = `/fonts/${font.id}`;
-            searchDropdown.classList.remove("visible");
-          });
-        });
-      }
-  
-      if (searchDropdownTerm) searchDropdownTerm.textContent = query;
-      searchDropdown.classList.add("visible");
-    }
-  
-    searchInput.addEventListener("input", e => {
-      const query = e.target.value.trim();
-      renderSearchDropdown(query);
-      
-      if (query) searchClearBtn?.classList.add("visible");
-      else searchClearBtn?.classList.remove("visible");
-  
-      if (typeof renderGrid === "function" && typeof window.searchQuery !== "undefined") {
-        window.searchQuery = query;
-        renderGrid();
-      }
-    });
-
-    let activeDropdownIndex = -1;
-
-    searchInput.addEventListener("keydown", e => {
-      const items = searchDropdownList ? Array.from(searchDropdownList.querySelectorAll(".search-dropdown-item, .search-dropdown-recent-item")) : [];
-
-      if (e.key === "Escape") {
-        searchDropdown.classList.remove("visible");
-        activeDropdownIndex = -1;
-        return;
-      }
-
-      if (e.key === "ArrowDown" && items.length > 0) {
-        e.preventDefault();
-        activeDropdownIndex = (activeDropdownIndex + 1) % items.length;
-        items.forEach((it, idx) => it.classList.toggle("dropdown-keyboard-active", idx === activeDropdownIndex));
-        if (items[activeDropdownIndex]) {
-          items[activeDropdownIndex].scrollIntoView({ block: "nearest" });
-        }
-        return;
-      }
-
-      if (e.key === "ArrowUp" && items.length > 0) {
-        e.preventDefault();
-        activeDropdownIndex = (activeDropdownIndex - 1 + items.length) % items.length;
-        items.forEach((it, idx) => it.classList.toggle("dropdown-keyboard-active", idx === activeDropdownIndex));
-        if (items[activeDropdownIndex]) {
-          items[activeDropdownIndex].scrollIntoView({ block: "nearest" });
-        }
-        return;
-      }
-
-      if (e.key === "Enter") {
-        if (activeDropdownIndex >= 0 && items[activeDropdownIndex]) {
-          e.preventDefault();
-          items[activeDropdownIndex].click();
-          activeDropdownIndex = -1;
-          return;
-        }
-
-        const query = searchInput.value.trim();
-        saveRecentSearch(query);
-        
-        if (window.FontVaultAnalytics) {
-          const matchesCount = typeof fontsData !== "undefined" ? fontsData.filter(font => {
-            const tagsStr = Array.isArray(font.tags) ? font.tags.join(' ') : (font.tags || '');
-            return [font.name, font.designer, font.foundry, font.style, font.provider, font.mood, font.useCase, tagsStr]
-              .some(v => v && String(v).toLowerCase().includes(query.toLowerCase()));
-          }).length : 0;
-          window.FontVaultAnalytics.trackSearch(query, matchesCount);
-        }
-
-        e.preventDefault();
-        searchDropdown.classList.remove("visible");
-        activeDropdownIndex = -1;
-        if (window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/')) {
-          const gridSection = document.getElementById("font-grid");
-          if (gridSection) {
-            gridSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        } else {
-          window.location.href = `/index.html?search=${encodeURIComponent(query)}&scroll=true`;
-        }
-      }
-    });
-  
-    searchInput.addEventListener("focus", () => {
-      const q = searchInput.value.trim();
-      if (q) {
-        renderSearchDropdown(q);
-      } else {
-        renderRecentSearches();
-      }
-    });
-
-    searchInput.addEventListener("click", () => {
-      const q = searchInput.value.trim();
-      if (!q) {
-        renderRecentSearches();
-      }
-    });
-  
-    searchClearBtn?.addEventListener("click", () => {
-      searchInput.value = "";
-      searchClearBtn.classList.remove("visible");
-      searchDropdown.classList.remove("visible");
-      if (typeof renderGrid === "function" && typeof window.searchQuery !== "undefined") {
-        window.searchQuery = "";
-        renderGrid();
-      }
-      searchInput.focus();
-    });
-  
-    // Footer click to scroll down to full results (only on index)
-    searchDropdownFooter?.addEventListener("click", () => {
-      const query = searchInput.value.trim();
-      saveRecentSearch(query);
-      searchDropdown.classList.remove("visible");
-      if (window.location.pathname.includes('font.html')) {
-        window.location.href = `/index.html?search=${encodeURIComponent(query)}`;
-      } else {
-        document.getElementById("main-content")?.scrollIntoView({ behavior: "smooth" });
-      }
-    });
-  
-    // Hide dropdown when clicking outside
-    document.addEventListener("click", e => {
-      if (searchContainer && !searchContainer.contains(e.target)) {
-        searchDropdown?.classList.remove("visible");
-      }
-    });
-  }
+  // Bind Hero & Navbar live font auto-suggest
+  bindSharedSearchAndSuggestions();
 
   // Auth modal handlers
   const authTabBtns = document.querySelectorAll(".auth-tab");
@@ -993,6 +707,479 @@ function setupSharedEventListeners() {
   }
 }
 
+function fvEscapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const _fvSuggestCache = new Map();
+function getLocalFontSuggestions(query, limit = 6) {
+  const q = (query || '').trim().toLowerCase();
+  if (!q) return [];
+  const fontList = typeof fontsData !== 'undefined' && Array.isArray(fontsData) ? fontsData : [];
+  const prefixMatches = [];
+  const otherMatches = [];
+  const seen = new Set();
+
+  for (const font of fontList) {
+    if (!font || !font.id || seen.has(font.id)) continue;
+    const nameL = (font.name || '').toLowerCase();
+    const tagsStr = Array.isArray(font.tags) ? font.tags.join(' ') : (font.tags || '');
+    const isHit = [font.name, font.designer, font.foundry, font.style, font.provider, font.primarySourceId, font.mood, font.useCase, tagsStr]
+      .some(v => v && String(v).toLowerCase().includes(q));
+    if (!isHit) continue;
+    seen.add(font.id);
+    if (nameL.startsWith(q)) {
+      prefixMatches.push(font);
+    } else {
+      otherMatches.push(font);
+    }
+  }
+  return [...prefixMatches, ...otherMatches].slice(0, limit);
+}
+
+async function fetchFontSuggestionsFromApi(query, limit = 6, signal) {
+  const clean = (query || '').trim();
+  if (!clean) return [];
+  const key = `${clean.toLowerCase()}::${limit}`;
+  if (_fvSuggestCache.has(key)) return _fvSuggestCache.get(key);
+
+  const res = await fetch(`/api/fonts?q=${encodeURIComponent(clean)}&limit=${limit}&page=1`, { signal });
+  if (!res.ok) return [];
+  const data = await res.json();
+  const list = Array.isArray(data.items) ? data.items : (Array.isArray(data.fonts) ? data.fonts : []);
+  if (_fvSuggestCache.size >= 50) {
+    const firstKey = _fvSuggestCache.keys().next().value;
+    _fvSuggestCache.delete(firstKey);
+  }
+  _fvSuggestCache.set(key, list);
+  return list;
+}
+
+function getOrCreateFontLoaderOverlay() {
+  let overlay = document.getElementById('fv-font-loader-overlay');
+  if (overlay) return overlay;
+
+  overlay = document.createElement('div');
+  overlay.id = 'fv-font-loader-overlay';
+  overlay.className = 'fv-font-loader-overlay';
+  overlay.setAttribute('aria-hidden', 'true');
+  overlay.innerHTML = `
+    <div class="fv-font-loader-progress"></div>
+    <div class="fv-font-loader-stage">
+      <span class="fv-font-loader-kicker">Loading Specimen</span>
+      <div class="fv-font-loader-title" id="fv-loader-font-name">FontVault</div>
+      <div class="fv-font-loader-meta" id="fv-loader-font-meta">Preparing glyphs, metrics &amp; variable axes</div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  return overlay;
+}
+
+window.navigateToFontDetails = function(fontOrId, explicitDestUrl) {
+  const isObj = fontOrId && typeof fontOrId === 'object';
+  const fontId = isObj ? fontOrId.id : String(fontOrId || '').trim();
+  if (!fontId) return;
+
+  let fontMeta = isObj ? fontOrId : null;
+  if (!fontMeta && typeof fontsData !== 'undefined' && Array.isArray(fontsData)) {
+    fontMeta = fontsData.find(f => f.id === fontId) || null;
+  }
+
+  const destUrl = explicitDestUrl || `/fonts/${encodeURIComponent(fontId)}`;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.location.href = destUrl;
+    return;
+  }
+
+  if (!document.querySelector(`link[rel="prefetch"][href="${destUrl}"]`)) {
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.href = destUrl;
+    document.head.appendChild(link);
+  }
+
+  const overlay = getOrCreateFontLoaderOverlay();
+  const titleEl = document.getElementById('fv-loader-font-name');
+  const metaEl = document.getElementById('fv-loader-font-meta');
+
+  if (fontMeta) {
+    if (typeof loadExternalFont === 'function' && fontMeta.previewAllowed !== false) {
+      loadExternalFont(fontMeta);
+    }
+    if (titleEl) {
+      titleEl.textContent = fontMeta.name || fontId;
+      titleEl.style.fontFamily = (fontMeta.previewAllowed !== false && fontMeta.cssFamily)
+        ? `${fontMeta.cssFamily}, var(--fp-font-ui)`
+        : 'var(--fp-font-ui)';
+    }
+    if (metaEl) {
+      const src = window.getFontSourceLabel
+        ? window.getFontSourceLabel(fontMeta.primarySourceId || fontMeta.provider)
+        : (fontMeta.provider || 'Specimen');
+      const creator = fontMeta.foundry || fontMeta.designer || src;
+      metaEl.textContent = creator !== src ? `${creator} · ${src}` : `${src} · Opening specimen`;
+    }
+  } else {
+    if (titleEl) {
+      titleEl.textContent = fontId.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      titleEl.style.fontFamily = 'var(--fp-font-ui)';
+    }
+    if (metaEl) metaEl.textContent = 'Preparing glyphs, metrics & variable axes';
+  }
+
+  window.FontVaultSFX?.play('select');
+  overlay.setAttribute('aria-hidden', 'false');
+  overlay.classList.remove('is-leaving');
+  void overlay.offsetWidth;
+  overlay.classList.add('is-active');
+
+  setTimeout(() => {
+    window.location.href = destUrl;
+  }, 320);
+};
+
+// Shared Search Auto-Suggest Binder (Navbar Search & Hero Search)
+function mountSearchAutoSuggest({ inputEl, containerEl, dropdownEl, listEl, footerEl, termEl, clearBtnEl, onFooterSubmit }) {
+  if (!inputEl || !dropdownEl || !listEl) return;
+
+  let activeIdx = -1;
+  let debounceTimer = null;
+  let activeAbort = null;
+  let latestToken = 0;
+
+  function saveRecentSearch(query) {
+    if (!query) return;
+    try {
+      const saved = localStorage.getItem('fontvault-recent-searches');
+      let searches = saved ? JSON.parse(saved) : [];
+      searches = searches.filter(s => s.toLowerCase() !== query.toLowerCase());
+      searches.unshift(query);
+      if (searches.length > 5) searches.pop();
+      localStorage.setItem('fontvault-recent-searches', JSON.stringify(searches));
+    } catch (e) {
+      console.error('Failed to save recent search:', e);
+    }
+  }
+
+  function renderRecent() {
+    try {
+      const saved = localStorage.getItem('fontvault-recent-searches');
+      const searches = saved ? JSON.parse(saved) : [];
+      if (searches.length === 0) {
+        dropdownEl.classList.remove('visible');
+        return;
+      }
+      if (footerEl) footerEl.style.display = 'none';
+      activeIdx = -1;
+
+      listEl.innerHTML = `
+        <div class="search-dropdown-section-hdr" style="padding: 0.5rem 1rem; font-size: 0.7rem; text-transform: uppercase; color: var(--fp-subtle, #888); font-family: var(--font-mono); font-weight: 700; border-bottom: 1px solid var(--fp-border-soft, var(--border-grey)); display: flex; justify-content: space-between; align-items: center;">
+          <span>Recent Searches</span>
+          <button type="button" class="clear-recent-searches-btn" style="background: none; border: none; color: var(--signal-red, #dc2626); font-size: 0.7rem; cursor: pointer; text-transform: uppercase; font-weight: 700;">Clear All</button>
+        </div>
+        ${searches.map(q => `
+          <div class="search-dropdown-recent-item" data-query="${fvEscapeHtml(q)}" role="option" style="display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 0.75rem; min-width: 0; flex: 1;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--fp-subtle, #888); flex-shrink: 0;">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${fvEscapeHtml(q)}</span>
+            </div>
+            <button type="button" class="delete-recent-search-btn" data-query="${fvEscapeHtml(q)}" aria-label="Remove search">&times;</button>
+          </div>
+        `).join('')}
+      `;
+
+      listEl.querySelectorAll('.search-dropdown-recent-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+          if (e.target.closest('.delete-recent-search-btn')) return;
+          const q = item.dataset.query;
+          inputEl.value = q;
+          dropdownEl.classList.remove('visible');
+          if (clearBtnEl) clearBtnEl.classList.add('visible');
+          inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+          if (typeof onFooterSubmit === 'function') onFooterSubmit(q);
+        });
+      });
+
+      listEl.querySelectorAll('.delete-recent-search-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const targetQ = btn.dataset.query;
+          try {
+            const savedList = JSON.parse(localStorage.getItem('fontvault-recent-searches') || '[]');
+            localStorage.setItem('fontvault-recent-searches', JSON.stringify(savedList.filter(s => s !== targetQ)));
+          } catch {}
+          renderRecent();
+        });
+      });
+
+      const clearAllBtn = listEl.querySelector('.clear-recent-searches-btn');
+      if (clearAllBtn) {
+        clearAllBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          localStorage.removeItem('fontvault-recent-searches');
+          dropdownEl.classList.remove('visible');
+        });
+      }
+      dropdownEl.classList.add('visible');
+    } catch (e) {
+      console.error('Error rendering recent searches:', e);
+    }
+  }
+
+  function paintMatches(query, matches, isLoadingMore) {
+    if (footerEl) footerEl.style.display = matches.length > 0 ? '' : 'none';
+    if (termEl) termEl.textContent = query;
+    activeIdx = -1;
+
+    if (matches.length === 0) {
+      listEl.innerHTML = isLoadingMore
+        ? `<div class="search-dropdown-item" style="cursor:default;color:var(--fp-subtle, #888);">Searching catalog for "${fvEscapeHtml(query)}"...</div>`
+        : `<div class="search-dropdown-item" style="cursor:default;color:var(--fp-subtle, #888);">No fonts found matching "${fvEscapeHtml(query)}"</div>`;
+      dropdownEl.classList.add('visible');
+      return;
+    }
+
+    listEl.innerHTML = matches.map(font => {
+      if (typeof loadExternalFont === 'function' && font.previewAllowed !== false) loadExternalFont(font);
+      const fam = (font.previewAllowed !== false && font.cssFamily) ? font.cssFamily : 'var(--fp-font-ui)';
+      const providerLabel = window.getFontSourceLabel
+        ? window.getFontSourceLabel(font.primarySourceId || font.provider)
+        : (font.provider || 'Font');
+      const creator = font.designer || font.foundry || 'Independent';
+      return `
+        <div class="search-dropdown-item" data-id="${fvEscapeHtml(font.id)}" role="option">
+          <div class="search-dropdown-item-left">
+            <span class="search-dropdown-name" style="font-family:${fam}, var(--fp-font-ui), sans-serif;">${fvEscapeHtml(font.name)}</span>
+            <span class="search-dropdown-meta">${fvEscapeHtml(font.style || 'Sans-Serif')} &middot; ${fvEscapeHtml(creator)}${font.isVariable ? ' &middot; Variable' : ''}</span>
+          </div>
+          <span class="search-dropdown-provider">${fvEscapeHtml(providerLabel)}</span>
+        </div>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('.search-dropdown-item[data-id]').forEach(item => {
+      item.addEventListener('click', () => {
+        const id = item.dataset.id;
+        const font = matches.find(f => f.id === id)
+          || (typeof fontsData !== 'undefined' ? fontsData.find(f => f.id === id) : null);
+        const q = inputEl.value.trim();
+        saveRecentSearch(q);
+        if (window.FontVaultAnalytics) window.FontVaultAnalytics.trackSearch(q, matches.length);
+        dropdownEl.classList.remove('visible');
+        window.navigateToFontDetails(font || id);
+      });
+    });
+
+    dropdownEl.classList.add('visible');
+  }
+
+  function updateSuggestions(query) {
+    const clean = (query || '').trim();
+    if (activeAbort) {
+      activeAbort.abort();
+      activeAbort = null;
+    }
+    clearTimeout(debounceTimer);
+
+    if (!clean) {
+      renderRecent();
+      return;
+    }
+
+    const token = ++latestToken;
+    const localMatches = getLocalFontSuggestions(clean, 6);
+    paintMatches(clean, localMatches, localMatches.length === 0);
+
+    debounceTimer = setTimeout(async () => {
+      const ctrl = new AbortController();
+      activeAbort = ctrl;
+      try {
+        const apiMatches = await fetchFontSuggestionsFromApi(clean, 6, ctrl.signal);
+        if (token !== latestToken) return;
+        const merged = [...localMatches];
+        const seen = new Set(merged.map(f => f.id));
+        apiMatches.forEach(f => {
+          if (f && f.id && !seen.has(f.id)) {
+            seen.add(f.id);
+            merged.push(f);
+            if (typeof fontsData !== 'undefined' && Array.isArray(fontsData) && !fontsData.some(x => x.id === f.id)) {
+              fontsData.push(f);
+            }
+          }
+        });
+        paintMatches(clean, merged.slice(0, 6), false);
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        if (token === latestToken && localMatches.length === 0) {
+          paintMatches(clean, [], false);
+        }
+      }
+    }, 95);
+  }
+
+  inputEl.addEventListener('input', (e) => {
+    const q = e.target.value.trim();
+    updateSuggestions(q);
+    if (clearBtnEl) clearBtnEl.classList.toggle('visible', Boolean(q));
+  });
+
+  inputEl.addEventListener('focus', () => {
+    const q = inputEl.value.trim();
+    if (q) updateSuggestions(q);
+    else renderRecent();
+  });
+
+  inputEl.addEventListener('click', () => {
+    if (!inputEl.value.trim()) renderRecent();
+  });
+
+  inputEl.addEventListener('keydown', (e) => {
+    const items = Array.from(listEl.querySelectorAll('.search-dropdown-item[data-id], .search-dropdown-recent-item'));
+    if (e.key === 'Escape') {
+      dropdownEl.classList.remove('visible');
+      activeIdx = -1;
+      return;
+    }
+    if (e.key === 'ArrowDown' && items.length > 0) {
+      e.preventDefault();
+      if (!dropdownEl.classList.contains('visible')) dropdownEl.classList.add('visible');
+      activeIdx = (activeIdx + 1) % items.length;
+      items.forEach((it, idx) => it.classList.toggle('dropdown-keyboard-active', idx === activeIdx));
+      items[activeIdx]?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (e.key === 'ArrowUp' && items.length > 0) {
+      e.preventDefault();
+      activeIdx = (activeIdx - 1 + items.length) % items.length;
+      items.forEach((it, idx) => it.classList.toggle('dropdown-keyboard-active', idx === activeIdx));
+      items[activeIdx]?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    if (e.key === 'Enter') {
+      if (activeIdx >= 0 && items[activeIdx]) {
+        e.preventDefault();
+        items[activeIdx].click();
+        activeIdx = -1;
+        return;
+      }
+      const q = inputEl.value.trim();
+      saveRecentSearch(q);
+      dropdownEl.classList.remove('visible');
+      activeIdx = -1;
+      if (typeof onFooterSubmit === 'function') {
+        e.preventDefault();
+        onFooterSubmit(q);
+      }
+    }
+  });
+
+  if (footerEl) {
+    footerEl.addEventListener('click', () => {
+      const q = inputEl.value.trim();
+      saveRecentSearch(q);
+      dropdownEl.classList.remove('visible');
+      if (typeof onFooterSubmit === 'function') onFooterSubmit(q);
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    const boundary = containerEl || inputEl.parentElement;
+    if (boundary && !boundary.contains(e.target) && !dropdownEl.contains(e.target)) {
+      dropdownEl.classList.remove('visible');
+      activeIdx = -1;
+    }
+  });
+}
+
+let _fvSearchSuggestBound = false;
+function bindSharedSearchAndSuggestions() {
+  if (_fvSearchSuggestBound) return;
+  _fvSearchSuggestBound = true;
+
+  const handleGlobalSearchSubmit = (q) => {
+    const isHome = window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/');
+    if (isHome) {
+      if (typeof renderGrid === 'function' && typeof window.searchQuery !== 'undefined') {
+        window.searchQuery = q;
+        renderGrid(true);
+      }
+      const gridSection = document.getElementById("font-library-section") || document.getElementById("font-grid") || document.getElementById("main-content");
+      if (gridSection) gridSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.location.href = `/index.html?search=${encodeURIComponent(q)}&scroll=true`;
+    }
+  };
+
+  // Navbar search auto-suggest
+  const searchInput = document.getElementById("search-input");
+  const searchContainer = document.getElementById("search-container");
+  const searchDropdown = document.getElementById("search-dropdown");
+  const searchDropdownList = document.getElementById("search-dropdown-list");
+  const searchDropdownFooter = document.getElementById("search-dropdown-footer");
+  const searchDropdownTerm = document.getElementById("search-dropdown-term");
+  const searchClearBtn = document.getElementById("search-clear-btn");
+
+  if (searchInput && searchDropdown && searchDropdownList) {
+    mountSearchAutoSuggest({
+      inputEl: searchInput,
+      containerEl: searchContainer,
+      dropdownEl: searchDropdown,
+      listEl: searchDropdownList,
+      footerEl: searchDropdownFooter,
+      termEl: searchDropdownTerm,
+      clearBtnEl: searchClearBtn,
+      onFooterSubmit: handleGlobalSearchSubmit
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.trim();
+      if (typeof renderGrid === "function" && typeof window.searchQuery !== "undefined") {
+        window.searchQuery = q;
+        renderGrid();
+      }
+    });
+
+    searchClearBtn?.addEventListener("click", () => {
+      searchInput.value = "";
+      searchClearBtn.classList.remove("visible");
+      searchDropdown.classList.remove("visible");
+      if (typeof renderGrid === "function" && typeof window.searchQuery !== "undefined") {
+        window.searchQuery = "";
+        renderGrid();
+      }
+      searchInput.focus();
+    });
+  }
+
+  // Hero search auto-suggest (on homepage)
+  const heroSearchInput = document.getElementById("hero-search-input");
+  const heroSearchForm = document.getElementById("hero-search-form");
+  const heroSearchDropdown = document.getElementById("hero-search-dropdown");
+  const heroSearchList = document.getElementById("hero-search-dropdown-list");
+  const heroSearchFooter = document.getElementById("hero-search-dropdown-footer");
+  const heroSearchTerm = document.getElementById("hero-search-dropdown-term");
+
+  if (heroSearchInput && heroSearchDropdown && heroSearchList) {
+    mountSearchAutoSuggest({
+      inputEl: heroSearchInput,
+      containerEl: heroSearchForm,
+      dropdownEl: heroSearchDropdown,
+      listEl: heroSearchList,
+      footerEl: heroSearchFooter,
+      termEl: heroSearchTerm,
+      onFooterSubmit: handleGlobalSearchSubmit
+    });
+  }
+}
+
 // Global Favorites Logic
 window.favoritesSet = new Set(JSON.parse(localStorage.getItem('fontvault-favorites') || '[]'));
 window.toggleFavorite = function(fontId, btnElement) {
@@ -1154,10 +1341,39 @@ window.toggleFavorite = function(fontId, btnElement) {
 
   window.observeFramerReveals = observeFramerReveals;
 
-  // Lightweight smooth page transition on same-origin navigation clicks
+  // Call shared search auto-suggest binding
+  if (typeof bindSharedSearchAndSuggestions === "function") {
+    bindSharedSearchAndSuggestions();
+  }
+
+  // Smooth page transitions + Font Detail Loader on same-origin navigation clicks
   window.addEventListener("pageshow", () => {
     document.documentElement.classList.remove("fv-page-leaving");
+    const loader = document.getElementById("fv-font-loader-overlay");
+    if (loader) {
+      loader.classList.remove("is-active");
+      loader.setAttribute("aria-hidden", "true");
+    }
   });
+
+  function extractFontTarget(linkEl, dest) {
+    if (dest.origin !== window.location.origin) return null;
+    if (dest.pathname.startsWith("/fonts/") && dest.pathname.length > "/fonts/".length) {
+      const id = decodeURIComponent(dest.pathname.slice("/fonts/".length).split("/")[0]);
+      if (!id) return null;
+      const labelEl = linkEl.querySelector(".lab-specimen-name, .collection-specimen-name, .font-card-name");
+      const nameHint = linkEl.dataset.fontName || (labelEl ? labelEl.textContent.trim() : "");
+      return { fontId: id, nameHint, destUrl: dest.href };
+    }
+    if (dest.pathname.endsWith("/font.html") || dest.pathname === "/font.html") {
+      const id = dest.searchParams.get("id");
+      if (!id) return null;
+      const labelEl = linkEl.querySelector(".lab-specimen-name, .collection-specimen-name, .font-card-name");
+      const nameHint = linkEl.dataset.fontName || (labelEl ? labelEl.textContent.trim() : "");
+      return { fontId: id, nameHint, destUrl: dest.href };
+    }
+    return null;
+  }
 
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -1170,6 +1386,16 @@ window.toggleFavorite = function(fontId, btnElement) {
     try { dest = new URL(link.href, window.location.href); } catch { return; }
     if (dest.origin !== window.location.origin) return;
     if (dest.pathname === window.location.pathname && dest.search === window.location.search) return;
+
+    const fontTarget = extractFontTarget(link, dest);
+    if (fontTarget) {
+      e.preventDefault();
+      const matched = typeof fontsData !== "undefined" && Array.isArray(fontsData)
+        ? fontsData.find(f => f.id === fontTarget.fontId)
+        : null;
+      window.navigateToFontDetails(matched || { id: fontTarget.fontId, name: fontTarget.nameHint || undefined }, fontTarget.destUrl);
+      return;
+    }
 
     e.preventDefault();
     document.documentElement.classList.add("fv-page-leaving");

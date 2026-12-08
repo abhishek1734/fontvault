@@ -35,7 +35,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400..700&family=Instrument+Serif:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@400;500;600&family=Cinzel:wght@500;600&family=Lato:wght@400;700&family=Outfit:wght@400;500;600&family=Syne:wght@600;700&family=Lora:ital,wght@0,400;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="/style.css?v=17.3">
-  <link rel="stylesheet" href="/v2-theme.css?v=3.2">
+  <link rel="stylesheet" href="/v2-theme.css?v=3.7">
   <script defer src="/seo.js?v=1.1"></script>
   <script defer src="/analytics.js?v=1.1"></script>
   <script>
@@ -290,7 +290,7 @@
 
         <div class="hero-ctas-row">
           <a href="#font-library-section" class="fp-btn-primary">Browse Fonts</a>
-          <a href="/font-pairing.html" class="fp-btn-secondary">Pair Fonts &rarr;</a>
+          <a href="/collections.html" class="fp-btn-secondary">Browse Collections &rarr;</a>
         </div>
 
         <!-- Centered Hero Search Bar -->
@@ -300,9 +300,16 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="text" id="hero-search-input" class="hero-search-input" placeholder="Search fonts by name, style, or category..." autocomplete="off" aria-label="Search fonts by name, style, or category">
+            <input type="text" id="hero-search-input" class="hero-search-input" placeholder="Search fonts by name, style, or category..." autocomplete="off" aria-label="Search fonts by name, style, or category" aria-autocomplete="list" aria-controls="hero-search-dropdown">
           </div>
           <button type="submit" id="hero-search-btn" class="hero-search-submit">Search</button>
+
+          <div class="hero-search-dropdown search-dropdown" id="hero-search-dropdown" role="listbox" aria-label="Font suggestions">
+            <div class="search-dropdown-list" id="hero-search-dropdown-list"></div>
+            <div class="search-dropdown-footer" id="hero-search-dropdown-footer">
+              See all results for "<span id="hero-search-dropdown-term"></span>" &rarr;
+            </div>
+          </div>
         </form>
       </div>
     </div>
@@ -1058,8 +1065,8 @@
   <script defer src="fonts.js?v=6.9"></script>
   <script defer src="/blog-data.js?v=2.0"></script>
   <script defer src="/sfx.js?v=1.1"></script>
-  <script defer src="shared.js?v=7.0"></script>
-  <script defer src="app.js?v=17.5"></script>
+  <script defer src="shared.js?v=7.3"></script>
+  <script defer src="app.js?v=17.6"></script>
   <!-- LATEST SUBSTACK POSTS & SCROLL TO TOP -->
   <script>
     document.addEventListener("DOMContentLoaded", () => {

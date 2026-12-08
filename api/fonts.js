@@ -114,7 +114,8 @@ module.exports = async function handler(req, res) {
   }
 
   // Filter pipeline
-  const q = query.q ? String(query.q).toLowerCase().trim() : '';
+  const rawSearch = query.q || query.search;
+  const q = rawSearch ? String(rawSearch).toLowerCase().trim() : '';
   const sources = query.source
     ? String(query.source).split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
     : [];
