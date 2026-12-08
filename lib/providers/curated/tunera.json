@@ -1,0 +1,98 @@
+[
+  {
+    "name": "Ampoule",
+    "slug": "ampoule",
+    "foundry": "Tunera Type Foundry",
+    "designers": ["Tunera Type Foundry"],
+    "category": "Display",
+    "license": "OFL-1.1",
+    "weights": [400],
+    "externalUrl": "https://www.tunera.xyz/fonts/ampoule/",
+    "description": "Experimental open-source display typeface published by Tunera Type Foundry under SIL OFL 1.1.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Manosque",
+    "slug": "manosque",
+    "foundry": "Tunera Type Foundry",
+    "designers": ["Tunera Type Foundry"],
+    "category": "Display",
+    "license": "OFL-1.1",
+    "weights": [400],
+    "externalUrl": "https://www.tunera.xyz/fonts/manosque/",
+    "description": "Concept-driven display typeface distributed under SIL OFL 1.1 on tunera.xyz.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Teranoptia",
+    "slug": "teranoptia",
+    "foundry": "Tunera Type Foundry",
+    "designers": ["Ariel Martín Pérez"],
+    "category": "Display",
+    "license": "OFL-1.1",
+    "weights": [400],
+    "externalUrl": "https://www.tunera.xyz/fonts/teranoptia/",
+    "description": "Fictional creature-inspired display typeface published under SIL OFL 1.1.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Piscolabis",
+    "slug": "piscolabis",
+    "foundry": "Tunera Type Foundry",
+    "designers": ["Tunera Type Foundry"],
+    "category": "Display",
+    "license": "OFL-1.1",
+    "weights": [400],
+    "externalUrl": "https://www.tunera.xyz/fonts/piscolabis/",
+    "description": "Playful open-source display typeface from Tunera Type Foundry.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Paysage",
+    "slug": "paysage",
+    "foundry": "Tunera Type Foundry",
+    "designers": ["Tunera Type Foundry"],
+    "category": "Serif",
+    "license": "OFL-1.1",
+    "weights": [400],
+    "externalUrl": "https://www.tunera.xyz/fonts/paysage/",
+    "description": "Editorial typeface published under SIL OFL 1.1 on tunera.xyz.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Luperca",
+    "slug": "luperca",
+    "foundry": "Tunera Type Foundry",
+    "designers": ["Tunera Type Foundry"],
+    "category": "Display",
+    "license": "OFL-1.1",
+    "weights": [400],
+    "externalUrl": "https://www.tunera.xyz/fonts/luperca/",
+    "description": "Concept display typeface released under SIL OFL 1.1 by Tunera.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Canarina",
+    "slug": "canarina",
+    "foundry": "Tunera Type Foundry",
+    "designers": ["Tunera Type Foundry"],
+    "category": "Display",
+    "license": "OFL-1.1",
+    "weights": [400],
+    "externalUrl": "https://www.tunera.xyz/fonts/canarina/",
+    "description": "Expressive open-source display family on tunera.xyz under SIL OFL 1.1.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Azabache",
+    "slug": "azabache",
+    "foundry": "Tunera Type Foundry",
+    "designers": ["Tunera Type Foundry"],
+    "category": "Display",
+    "license": "OFL-1.1",
+    "weights": [400],
+    "externalUrl": "https://www.tunera.xyz/fonts/azabache/",
+    "description": "Open-source typeface distributed by Tunera Type Foundry under SIL OFL 1.1.",
+    "previewAllowed": false
+  }
+]

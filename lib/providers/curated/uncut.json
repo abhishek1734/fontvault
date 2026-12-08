@@ -1,0 +1,79 @@
+[
+  {
+    "name": "Uncut Sans",
+    "slug": "uncut-sans",
+    "foundry": "UNCUT / Kasper Nordkvist",
+    "designers": ["Kasper Nordkvist"],
+    "category": "Sans-Serif",
+    "license": "OFL-1.1",
+    "isVariable": true,
+    "weights": [400, 500, 600, 700],
+    "externalUrl": "https://uncut.wtf/sans-serif/uncut-sans",
+    "description": "Soft, slightly quirky contemporary sans-serif created for UNCUT.wtf.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Apfel Grotezk",
+    "slug": "apfel-grotezk",
+    "foundry": "Collletttivo",
+    "designers": ["Luigi Gorlero"],
+    "category": "Sans-Serif",
+    "license": "OFL-1.1",
+    "weights": [400, 500, 700],
+    "externalUrl": "https://uncut.wtf/sans-serif/apfel-grotezk",
+    "description": "Distinctive grotesk sans-serif typeface distributed on UNCUT.wtf.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Fraunces",
+    "slug": "fraunces",
+    "foundry": "Undercase Type",
+    "designers": ["Phaedra Charles", "Flavia Zimbardi"],
+    "category": "Serif",
+    "license": "OFL-1.1",
+    "isVariable": true,
+    "weights": [100, 200, 300, 400, 500, 600, 700, 800, 900],
+    "externalUrl": "https://uncut.wtf/serif/fraunces",
+    "description": "Transitional soft-serif variable display typeface with optical size, softness, and wonk axes.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Instrument Serif",
+    "slug": "instrument-serif",
+    "foundry": "Instrument",
+    "designers": ["Rodrigo Fuenzalida", "Jordan Egstad"],
+    "category": "Serif",
+    "license": "OFL-1.1",
+    "weights": [400],
+    "hasItalic": true,
+    "externalUrl": "https://uncut.wtf/serif/instrument-serif",
+    "description": "Sharp, high-contrast condensed editorial serif featured on UNCUT.wtf.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Fragment Mono",
+    "slug": "fragment-mono",
+    "foundry": "Wei Huang",
+    "designers": ["Wei Huang"],
+    "category": "Monospace",
+    "license": "OFL-1.1",
+    "weights": [400],
+    "hasItalic": true,
+    "externalUrl": "https://uncut.wtf/monospace/fragment-mono",
+    "description": "Clean monospaced typeface inspired by mid-century Swiss grotesque.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Martian Mono",
+    "slug": "martian-mono",
+    "foundry": "Evil Martians",
+    "designers": ["Roman Shamin"],
+    "category": "Monospace",
+    "license": "OFL-1.1",
+    "isVariable": true,
+    "weights": [100, 200, 300, 400, 500, 600, 700, 800],
+    "externalUrl": "https://uncut.wtf/monospace/martian-mono",
+    "description": "Space-efficient variable monospace typeface built for technical UI and code.",
+    "previewAllowed": false
+  }
+]

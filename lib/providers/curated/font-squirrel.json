@@ -1,0 +1,110 @@
+[
+  {
+    "name": "Open Sans",
+    "slug": "open-sans",
+    "foundry": "Steve Matteson",
+    "designers": ["Steve Matteson"],
+    "category": "Sans-Serif",
+    "license": "OFL-1.1",
+    "weights": [300, 400, 500, 600, 700, 800],
+    "externalUrl": "https://www.fontsquirrel.com/fonts/open-sans",
+    "description": "Humanist sans-serif distributed commercial-free on Font Squirrel.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Roboto",
+    "slug": "roboto",
+    "foundry": "Christian Robertson",
+    "designers": ["Christian Robertson"],
+    "category": "Sans-Serif",
+    "license": "Apache-2.0",
+    "weights": [100, 300, 400, 500, 700, 900],
+    "externalUrl": "https://www.fontsquirrel.com/fonts/roboto",
+    "description": "Neo-grotesque workhorse listed on Font Squirrel under Apache 2.0.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Montserrat",
+    "slug": "montserrat",
+    "foundry": "Julieta Ulanovsky",
+    "designers": ["Julieta Ulanovsky"],
+    "category": "Sans-Serif",
+    "license": "OFL-1.1",
+    "weights": [100, 200, 300, 400, 500, 600, 700, 800, 900],
+    "externalUrl": "https://www.fontsquirrel.com/fonts/montserrat",
+    "description": "Urban geometric sans listed on Font Squirrel.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Lato",
+    "slug": "lato",
+    "foundry": "tyPoland",
+    "designers": ["Łukasz Dziedzic"],
+    "category": "Sans-Serif",
+    "license": "OFL-1.1",
+    "weights": [100, 300, 400, 700, 900],
+    "externalUrl": "https://www.fontsquirrel.com/fonts/lato",
+    "description": "Warm humanist sans listed on Font Squirrel under OFL.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Oswald",
+    "slug": "oswald",
+    "foundry": "Vernon Adams",
+    "designers": ["Vernon Adams"],
+    "category": "Display",
+    "license": "OFL-1.1",
+    "weights": [200, 300, 400, 500, 600, 700],
+    "externalUrl": "https://www.fontsquirrel.com/fonts/oswald",
+    "description": "Condensed Gothic display sans available on Font Squirrel.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Raleway",
+    "slug": "raleway",
+    "foundry": "The League of Moveable Type",
+    "designers": ["Matt McInerney"],
+    "category": "Sans-Serif",
+    "license": "OFL-1.1",
+    "weights": [100, 200, 300, 400, 500, 600, 700, 800, 900],
+    "externalUrl": "https://www.fontsquirrel.com/fonts/raleway",
+    "description": "Elegant display sans listed on Font Squirrel.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Fira Sans",
+    "slug": "fira-sans",
+    "foundry": "Carrois Apostrophe",
+    "designers": ["Erik Spiekermann", "Ralph du Carrois"],
+    "category": "Sans-Serif",
+    "license": "OFL-1.1",
+    "weights": [100, 200, 300, 400, 500, 600, 700, 800, 900],
+    "externalUrl": "https://www.fontsquirrel.com/fonts/fira-sans",
+    "description": "Mozilla system humanist sans distributed on Font Squirrel.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Aleo",
+    "slug": "aleo",
+    "foundry": "Alessio Laiso",
+    "designers": ["Alessio Laiso"],
+    "category": "Serif",
+    "license": "OFL-1.1",
+    "weights": [300, 400, 700],
+    "externalUrl": "https://www.fontsquirrel.com/fonts/aleo",
+    "description": "Contemporary slab serif available commercial-free via Font Squirrel.",
+    "previewAllowed": false
+  },
+  {
+    "name": "League Gothic",
+    "slug": "league-gothic",
+    "foundry": "The League of Moveable Type",
+    "designers": ["Caroline Hadilaksono", "Micah Rich", "Tyler Finck"],
+    "category": "Display",
+    "license": "OFL-1.1",
+    "weights": [400],
+    "externalUrl": "https://www.fontsquirrel.com/fonts/league-gothic",
+    "description": "Condensed headline gothic available on Font Squirrel.",
+    "previewAllowed": false
+  }
+]

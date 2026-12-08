@@ -1,0 +1,38 @@
+[
+  {
+    "name": "Cantarell",
+    "slug": "cantarell",
+    "foundry": "Dave Crossland / GNOME",
+    "designers": ["Dave Crossland"],
+    "category": "Sans-Serif",
+    "license": "OFL-1.1",
+    "weights": [400, 700],
+    "externalUrl": "https://fontlibrary.org/en/font/cantarell",
+    "description": "Humanist UI sans-serif hosted on Font Library under SIL OFL 1.1.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Manix Sans HL",
+    "slug": "manix-sans-hl",
+    "foundry": "Font Library Community",
+    "designers": [],
+    "category": "Sans-Serif",
+    "license": "OFL-1.1",
+    "weights": [400],
+    "externalUrl": "https://fontlibrary.org/en/catalogue?license=ofl",
+    "description": "Open-source sans derivative listed on Font Library under SIL OFL.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Average Mono",
+    "slug": "average-mono",
+    "foundry": "Eduardo Tunni",
+    "designers": ["Eduardo Tunni"],
+    "category": "Monospace",
+    "license": "OFL-1.1",
+    "weights": [400, 700],
+    "externalUrl": "https://fontlibrary.org/en/catalogue?license=ofl",
+    "description": "Clean open-source monospaced family cataloged on Font Library.",
+    "previewAllowed": false
+  }
+]

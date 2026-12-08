@@ -229,14 +229,59 @@ async function fetchFromFontshare(family) {
   }
 }
 
+const fs = require('fs');
+const path = require('path');
+
+let _catalogCache = null;
+function getCatalogFonts() {
+  if (_catalogCache) return _catalogCache;
+  try {
+    const p = path.join(process.cwd(), 'data', 'catalog-index.json');
+    if (fs.existsSync(p)) {
+      _catalogCache = JSON.parse(fs.readFileSync(p, 'utf8')).fonts || [];
+      return _catalogCache;
+    }
+  } catch (_) {}
+  _catalogCache = [];
+  return _catalogCache;
+}
+
+function findCatalogFont(queryId, queryFamily) {
+  const fonts = getCatalogFonts();
+  if (queryId) {
+    const cleanId = String(queryId).toLowerCase().trim();
+    const byId = fonts.find(f => f.canonicalId === cleanId || f.slug === cleanId);
+    if (byId) return byId;
+  }
+  if (queryFamily) {
+    const cleanFam = String(queryFamily).toLowerCase().trim();
+    const byName = fonts.find(f => f.name.toLowerCase() === cleanFam);
+    if (byName) return byName;
+  }
+  return null;
+}
+
 module.exports = async (req, res) => {
-  const { family, url, filename } = req.query;
+  const { family, id, url, filename } = req.query;
 
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   try {
+    // ── License & Redistribution Gate ────────────────────────────
+    if (id || family) {
+      const record = findCatalogFont(id, family);
+      if (record && record.proxyAllowed !== true) {
+        const officialSrc = (record.sources || []).find(s => s.externalUrl) || {};
+        return res.status(403).json({
+          error: `Direct download/proxying is not authorized under ${record.license?.label || 'this font license'}.`,
+          license: record.license?.spdx || 'Restricted',
+          officialUrl: officialSrc.externalUrl || null
+        });
+      }
+    }
+
     // ── Path A: Font family name → ZIP bundle ────────────────────
     if (family) {
       const cleanFamily = family.trim();
@@ -244,7 +289,7 @@ module.exports = async (req, res) => {
 
       console.log(`[download] Generating ZIP bundle for font family: "${cleanFamily}"`);
 
-      // 1. Try Google's official JSON manifest endpoint (works for Google Fonts + open-source Adobe Fonts)
+      // 1. Try Google's official JSON manifest endpoint (only verified open-source Google Fonts)
       const manifestEntries = await fetchFromManifest(cleanFamily);
       if (manifestEntries && manifestEntries.length > 0) {
         console.log(`[download] Manifest success: found ${manifestEntries.length} files`);

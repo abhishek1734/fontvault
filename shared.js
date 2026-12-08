@@ -148,11 +148,88 @@ async function loadCustomFontsFromSupabase() {
   }
 }
 
+window.FONTVAULT_LIBRARIES = [
+  { id: 'google-fonts', name: 'Google Fonts' },
+  { id: 'fontshare', name: 'Fontshare' },
+  { id: 'adobe-fonts', name: 'Adobe Fonts' },
+  { id: 'velvetyne', name: 'Velvetyne' },
+  { id: 'collletttivo', name: 'Collletttivo' },
+  { id: 'league-of-moveable-type', name: 'The League of Moveable Type' },
+  { id: 'uncut', name: 'UNCUT' },
+  { id: 'open-foundry', name: 'Open Foundry' },
+  { id: 'free-faces', name: 'Free Faces' },
+  { id: 'font-squirrel', name: 'Font Squirrel' },
+  { id: 'fonts-arena', name: 'Fonts Arena' },
+  { id: 'fontsource', name: 'Fontsource' },
+  { id: 'bunny-fonts', name: 'Bunny Fonts' },
+  { id: 'use-and-modify', name: 'Use & Modify' },
+  { id: 'omnibus-type', name: 'Omnibus-Type' },
+  { id: 'indestructible-type', name: 'Indestructible Type' },
+  { id: 'tunera', name: 'Tunera Type Foundry' },
+  { id: 'font-library', name: 'Font Library' }
+];
+
+window.FONTVAULT_LICENSE_FILTERS = [
+  { id: 'OFL-1.1', name: 'SIL OFL 1.1' },
+  { id: 'ITF-FFL', name: 'ITF Free License' },
+  { id: 'Apache-2.0', name: 'Apache 2.0' },
+  { id: 'MIT', name: 'MIT License' },
+  { id: 'Adobe-CC', name: 'Adobe Creative Cloud' },
+  { id: 'Personal-Only', name: 'Personal Use Only' },
+  { id: 'Unverified', name: 'Unverified' }
+];
+
+window.getFontSourceLabel = function(sourceId) {
+  if (!sourceId) return 'INDEPENDENT';
+  const legacyMap = {
+    google: 'GOOGLE FONTS',
+    fontshare: 'FONTSHARE',
+    adobe: 'ADOBE FONTS',
+    custom: 'LOCAL ASSET'
+  };
+  if (legacyMap[sourceId]) return legacyMap[sourceId];
+  const found = window.FONTVAULT_LIBRARIES.find(l => l.id === sourceId);
+  return found ? found.name.toUpperCase() : String(sourceId).replace(/-/g, ' ').toUpperCase();
+};
+
 function loadExternalFont(font) {
-  const linkId = `font-face-${font.id}`;
+  if (!font) return;
+  // Strictly skip unauthorized or unverified live font loading
+  if (font.previewAllowed === false) return;
+
+  const linkId = `font-face-${font.id || font.canonicalId}`;
   if (document.getElementById(linkId)) return;
 
-  // Custom Hosted Fonts Support
+  // 1. Unified multi-source preview descriptor
+  const p = font.preview || (Array.isArray(font.sources) && font.sources.find(s => s.previewAllowed && s.preview)?.preview);
+  if (p) {
+    if ((p.mode === 'fontface-cdn' || p.mode === 'local-asset') && p.url) {
+      const style = document.createElement("style");
+      style.id = linkId;
+      const fmt = p.format || (p.url.endsWith('.ttf') ? 'truetype' : p.url.endsWith('.otf') ? 'opentype' : 'woff2');
+      style.textContent = `
+        @font-face {
+          font-family: '${p.fontFamily || font.name}';
+          src: url('${p.url}') format('${fmt}');
+          font-display: swap;
+          font-weight: 100 900;
+        }
+      `;
+      document.head.appendChild(style);
+      return;
+    }
+    if (p.stylesheetUrl) {
+      if (document.querySelector(`link[href="${p.stylesheetUrl}"]`)) return;
+      const link = document.createElement('link');
+      link.id = linkId;
+      link.rel = 'stylesheet';
+      link.href = p.stylesheetUrl;
+      document.head.appendChild(link);
+      return;
+    }
+  }
+
+  // 2. Custom Local Bundled Fonts Support
   if (font.localUrl) {
     const style = document.createElement("style");
     style.id = linkId;
@@ -163,7 +240,7 @@ function loadExternalFont(font) {
       else if (font.localUrl.endsWith('.woff')) format = 'woff';
     }
 
-    style.innerHTML = `
+    style.textContent = `
       @font-face {
         font-family: '${font.name}';
         src: url('${font.localUrl}') format('${format}');
@@ -178,83 +255,28 @@ function loadExternalFont(font) {
   link.id = linkId;
   link.rel = 'stylesheet';
 
-  if (font.provider === "google") {
+  if (font.provider === "google" || font.primarySourceId === "google-fonts") {
     const n = font.name.replace(/\s+/g, '+');
-    if (font.variants && Array.isArray(font.variants)) {
-      const wghts = new Set();
-      let hasItalic = false;
-      let hasNormal = false;
-      
-      font.variants.forEach(v => {
-        if (v.includes('italic')) hasItalic = true;
-        else hasNormal = true;
-        
-        const num = v.match(/\d+/);
-        if (num) {
-          wghts.add(num[0]);
-        } else if (v === 'regular') {
-          wghts.add('400');
-        }
-      });
-      
-      if (wghts.size === 0) wghts.add('400');
-      const sortedWghts = Array.from(wghts).sort((a,b) => parseInt(a) - parseInt(b));
-      
-      if (hasItalic && hasNormal) {
-        const pairs = [];
-        sortedWghts.forEach(w => {
-          const wStr = w === '400' ? 'regular' : w;
-          if (font.variants.includes(wStr) || font.variants.includes(w)) {
-            pairs.push(`0,${w}`);
-          }
-          if (font.variants.includes(`${w}italic`) || (w === '400' && font.variants.includes('italic'))) {
-            pairs.push(`1,${w}`);
-          }
-        });
-        pairs.sort((a,b) => {
-          const [italA, wA] = a.split(',').map(Number);
-          const [italB, wB] = b.split(',').map(Number);
-          if (italA !== italB) return italA - italB;
-          return wA - wB;
-        });
-        link.href = `https://fonts.googleapis.com/css2?family=${n}:ital,wght@${pairs.join(';')}&display=swap`;
-      } else if (hasItalic) {
-        link.href = `https://fonts.googleapis.com/css2?family=${n}:ital,wght@1,${sortedWghts.join(';')}&display=swap`;
-      } else {
-        link.href = `https://fonts.googleapis.com/css2?family=${n}:wght@${sortedWghts.join(';')}&display=swap`;
-      }
+    if (font.isVariable && Array.isArray(font.weights) && font.weights.length > 1) {
+      const minW = font.weights[0];
+      const maxW = font.weights[font.weights.length - 1];
+      link.href = font.hasItalic
+        ? `https://fonts.googleapis.com/css2?family=${n}:ital,wght@0,${minW}..${maxW};1,${minW}..${maxW}&display=swap`
+        : `https://fonts.googleapis.com/css2?family=${n}:wght@${minW}..${maxW}&display=swap`;
+    } else if (font.weights && Array.isArray(font.weights)) {
+      const sorted = Array.from(new Set(font.weights)).sort((a, b) => a - b);
+      link.href = `https://fonts.googleapis.com/css2?family=${n}:wght@${sorted.join(';')}&display=swap`;
     } else {
       link.href = `https://fonts.googleapis.com/css2?family=${n}:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap`;
     }
-  } else if (font.provider === "fontshare") {
-    const slug = font.name.toLowerCase().replace(/\s+/g, '-');
-    link.href = `https://api.fontshare.com/v2/css?f=${slug}@100,200,300,400,500,600,700,800,900&display=swap`;
-  } else if (font.provider === "dafont") {
-    const fallbackMap = {
-      "lemon-milk":     "Montserrat",
-      "coolvetica":     "Rubik",
-      "shoreline-script":"Great Vibes",
-      "old-london":     "UnifrakturMaguntia",
-      "freshman":       "Barlow Condensed",
-      "capture-it":     "Special Elite",
-      "milkshake":      "Pacifico",
-      "edo-sz":         "Black Han Sans",
-      "badaboom-pro":   "Boogaloo"
-    };
-    const fallback = fallbackMap[font.id] || "Playfair Display";
-    const n = fallback.replace(/\s+/g, '+');
-    link.href = `https://fonts.googleapis.com/css2?family=${n}&display=swap`;
-    font.cssFamily = `'${fallback}', cursive`;
-  } else if (font.provider === "adobe") {
-    const savedKit = localStorage.getItem('fontvault-adobe-kit-id');
-    const kitId = font.adobeKitId || savedKit;
-    if (font.adobeCssUrl) {
-      link.href = font.adobeCssUrl;
-    } else if (kitId) {
-      link.href = kitId.startsWith('http') ? kitId : `https://use.typekit.net/${kitId}.css`;
-    } else {
-      link.href = `https://use.typekit.net/${font.id}.css`;
-    }
+  } else if (font.provider === "fontshare" || font.primarySourceId === "fontshare") {
+    const slug = font.slug || font.name.toLowerCase().replace(/\s+/g, '-');
+    link.href = `https://api.fontshare.com/v2/css?f[]=${slug}@100,200,300,400,500,600,700,800,900&display=swap`;
+  } else if (font.provider === "bunny-fonts" || font.primarySourceId === "bunny-fonts") {
+    const slug = font.slug || font.name.toLowerCase().replace(/\s+/g, '-');
+    link.href = `https://fonts.bunny.net/css?family=${encodeURIComponent(slug)}:400,700&display=swap`;
+  } else if ((font.provider === "adobe" || font.primarySourceId === "adobe-fonts") && font.adobeCssUrl) {
+    link.href = font.adobeCssUrl;
   }
 
   if (!link.href) {

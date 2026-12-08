@@ -1,0 +1,40 @@
+[
+  {
+    "name": "Instrument Serif",
+    "slug": "instrument-serif",
+    "foundry": "Instrument",
+    "designers": ["Rodrigo Fuenzalida", "Jordan Egstad"],
+    "category": "Serif",
+    "license": "OFL-1.1",
+    "weights": [400],
+    "hasItalic": true,
+    "externalUrl": "https://www.freefaces.gallery/typefaces/instrument-serif",
+    "description": "Featured on Free Faces Gallery under Serif.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Clash Display",
+    "slug": "clash-display",
+    "foundry": "Indian Type Foundry",
+    "designers": ["Indian Type Foundry"],
+    "category": "Display",
+    "license": "ITF-FFL",
+    "weights": [200, 300, 400, 500, 600, 700],
+    "externalUrl": "https://www.freefaces.gallery/typefaces/clash-display",
+    "description": "Featured on Free Faces Gallery under Display.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Free Faces Curated Reference",
+    "slug": "freefaces-verify-notice",
+    "foundry": "Independent Foundries (Free Faces Directory)",
+    "designers": [],
+    "category": "Display",
+    "license": "Unverified",
+    "weights": [400],
+    "externalUrl": "https://www.freefaces.gallery/",
+    "description": "Free Faces curates mixed-license typefaces from external foundries. Verify individual commercial/web terms at the official source before production use.",
+    "previewAllowed": false,
+    "downloadAllowed": false
+  }
+]

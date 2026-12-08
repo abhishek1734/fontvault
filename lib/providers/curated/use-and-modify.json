@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Space Mono",
+    "slug": "space-mono",
+    "foundry": "Colophon Foundry",
+    "designers": ["Colophon Foundry"],
+    "category": "Monospace",
+    "license": "OFL-1.1",
+    "weights": [400, 700],
+    "externalUrl": "https://usemodify.com/fonts/space-mono/",
+    "description": "Libre monospace family featured on Use & Modify.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Inconsolata",
+    "slug": "inconsolata",
+    "foundry": "Raph Levien",
+    "designers": ["Raph Levien"],
+    "category": "Monospace",
+    "license": "OFL-1.1",
+    "isVariable": true,
+    "weights": [200, 300, 400, 500, 600, 700, 800, 900],
+    "externalUrl": "https://usemodify.com/fonts/inconsolata/",
+    "description": "Classic open-source programmer monospace listed on Use & Modify.",
+    "previewAllowed": false
+  }
+]

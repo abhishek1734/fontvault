@@ -3193,3 +3193,61 @@ html[data-theme="dark"] .blog-published-badge {
     width: 100%;
   }
 }
+
+/* ============================================================
+   V2 MULTI-SOURCE FILTER CONTRAST & STATE GUARANTEES
+   ============================================================ */
+.filter-dropdown-btn {
+  position: relative !important;
+  z-index: 2 !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  color: var(--fp-ink) !important;
+  background-color: var(--fp-surface) !important;
+  border: 1px solid var(--fp-border) !important;
+}
+
+.filter-dropdown-btn:hover,
+.filter-dropdown-btn:focus-visible {
+  color: var(--fp-ink) !important;
+  background-color: var(--fp-canvas) !important;
+  border-color: #94A3B8 !important;
+}
+
+.dropdown-label-prefix {
+  color: var(--fp-subtle) !important;
+  opacity: 0.78 !important;
+}
+
+.dropdown-selected-val {
+  color: var(--fp-ink) !important;
+  opacity: 1 !important;
+}
+
+.filter-toggle-pill.active,
+.filter-toggle-pill.active:hover,
+.filter-toggle-pill.active:focus-visible {
+  background-color: var(--fp-zinc-950) !important;
+  color: #FFFFFF !important;
+  border-color: var(--fp-zinc-950) !important;
+}
+
+[data-theme="dark"] .filter-dropdown-btn {
+  color: var(--fp-ink) !important;
+  background-color: var(--fp-surface) !important;
+  border-color: var(--fp-border) !important;
+}
+
+[data-theme="dark"] .filter-dropdown-btn:hover,
+[data-theme="dark"] .filter-dropdown-btn:focus-visible {
+  color: var(--fp-ink) !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .filter-toggle-pill.active,
+[data-theme="dark"] .filter-toggle-pill.active:hover {
+  background-color: var(--fp-gold) !important;
+  color: var(--fp-gold-ink) !important;
+  border-color: var(--fp-gold) !important;
+}
+
