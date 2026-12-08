@@ -343,7 +343,7 @@ function getWhereItBelongs(font) {
       ],
       scales: [
         { label: 'Display & Editorial Titles', val: '38px — 96px (Reveals nuanced stroke modulation and elegant serifs)' },
-        { label: 'Section Decks & Decks', val: '20px — 28px (Clear hierarchy with dignified typographic cadence)' },
+        { label: 'Section Headings & Decks', val: '20px — 28px (Clear hierarchy with dignified typographic cadence)' },
         { label: 'Long-Form Body Copy', val: '15px — 18px (Gentle baseline anchoring for relaxed, prolonged reading sessions)' }
       ],
       readability: [
@@ -499,6 +499,9 @@ const FD_ICONS = {
   compass: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
   download: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
   heart: `<svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+  copy: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+  share: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
+  compare: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>`,
   arrowDown: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>`,
   check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`
 };
@@ -570,17 +573,97 @@ function getContextualCTA(font) {
   };
 }
 
+function formatLanguagesDisplay(languages) {
+  const rawList = Array.isArray(languages) && languages.length ? languages : ['Latin'];
+  const mapLabels = {
+    'latin': 'Latin',
+    'latin-ext': 'Latin Extended',
+    'cyrillic': 'Cyrillic',
+    'cyrillic-ext': 'Cyrillic Extended',
+    'greek': 'Greek',
+    'greek-ext': 'Greek Extended',
+    'vietnamese': 'Vietnamese',
+    'arabic': 'Arabic',
+    'hebrew': 'Hebrew',
+    'devanagari': 'Devanagari',
+    'japanese': 'Japanese',
+    'korean': 'Korean'
+  };
+  const seen = new Set();
+  const formatted = [];
+  rawList.forEach(item => {
+    const raw = String(item || '').trim();
+    if (!raw) return;
+    const key = raw.toLowerCase();
+    const nice = mapLabels[key] || raw.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    const niceKey = nice.toLowerCase();
+    if (!seen.has(niceKey)) {
+      seen.add(niceKey);
+      formatted.push(nice);
+    }
+  });
+  return formatted.length ? formatted : ['Latin'];
+}
+
+function getVariableAxes(font) {
+  const axisLabels = {
+    wdth: 'Variable Width',
+    opsz: 'Optical Size',
+    slnt: 'Slant',
+    SOFT: 'Softness',
+    WONK: 'Wonky Terminals',
+    CASL: 'Casual Axis',
+    CRSV: 'Cursive Axis',
+    GRAD: 'Grade',
+    MONO: 'Monospace'
+  };
+  const isVar = Boolean(font.isVariable || (font.name || '').toLowerCase().includes('variable') || (Array.isArray(font.axes) && font.axes.length));
+  if (!isVar) return [];
+
+  if (Array.isArray(font.axes) && font.axes.length > 0) {
+    return font.axes
+      .filter(ax => ax && ax.tag && ax.tag !== 'wght' && ax.tag !== 'ital')
+      .map(ax => {
+        const min = Number(ax.min ?? 0);
+        const max = Number(ax.max ?? 100);
+        const span = max - min;
+        const step = Number.isInteger(min) && Number.isInteger(max) && span >= 10 ? 1 : 0.1;
+        const defVal = ax.default !== undefined ? Number(ax.default) : Number(((min + max) / 2).toFixed(1));
+        return {
+          tag: ax.tag,
+          name: axisLabels[ax.tag] || ax.name || ax.tag.toUpperCase(),
+          min,
+          max,
+          step,
+          default: defVal
+        };
+      });
+  }
+
+  return [
+    { tag: 'wdth', name: 'Variable Width', min: 50, max: 150, step: 1, default: 100 },
+    { tag: 'opsz', name: 'Optical Size', min: 6, max: 72, step: 1, default: 14 }
+  ];
+}
+
 function renderFontDetails(font) {
   const root = document.getElementById('font-detail-root');
+  // Clean up any previously mounted drawer/backdrop on body before re-rendering
+  document.getElementById('mobile-drawer-backdrop')?.remove();
+  document.getElementById('mobile-typography-drawer')?.remove();
   const canPreview = font.previewAllowed !== false;
   const fam = canPreview ? (font.cssFamily || `'${font.name}'`) : 'var(--font-display)';
   const sourceList = Array.isArray(font.sources) && font.sources.length
     ? font.sources
     : [{ sourceId: font.primarySourceId || font.provider || 'custom', sourceName: (window.getFontSourceLabel ? window.getFontSourceLabel(font.primarySourceId || font.provider) : font.provider), externalUrl: font.downloadUrl || '' }];
   const lic = font.license || {};
-  
+  const licenseDisplay = lic.label || lic.spdx || font.price || 'Open License';
+  const formattedLangs = formatLanguagesDisplay(font.languages);
+  const variableAxes = getVariableAxes(font);
+
   const weights = getFontWeights(font);
   const defaultWeight = weights.includes(400) ? 400 : weights[0];
+  const stylesCount = font.stylesCount && font.stylesCount >= weights.length ? font.stylesCount : weights.length;
   
   const cta = getContextualCTA(font);
   const personality = getTypographicPersonality(font);
@@ -664,13 +747,13 @@ function renderFontDetails(font) {
     <div class="noise-overlay"></div>
 
     <!-- 1. EDITORIAL SPECIMEN HERO -->
-    <section class="hero-section" id="hero" style="padding-top: 4rem;">
+    <section class="hero-section" id="hero">
       <div class="container hero-wrapper">
-        <div class="hero-foundry-wrapper" style="display: flex; justify-content: center; margin-bottom: 0.75rem;">
+        <div class="hero-foundry-wrapper">
           <span class="hero-foundry-badge">Curated Typography Index &middot; ${font.style || font.category || 'Serif'}</span>
         </div>
 
-        <div class="hero-font-title-wrapper" style="margin-top: 1.5rem;">
+        <div class="hero-font-title-wrapper">
           <h1 class="hero-font-title" style="font-family: ${fam}, serif;">${font.name}</h1>
         </div>
 
@@ -682,10 +765,10 @@ function renderFontDetails(font) {
           <span class="hero-tag-pill">${font.style || font.category || 'Serif'}</span>
           <span class="hero-tag-pill">${font.mood || 'Refined'}</span>
           <span class="hero-tag-pill">${cta.badge}</span>
-          <span class="hero-tag-pill">${weights.length} Weights</span>
-          ${font.isVariable || font.name.toLowerCase().includes('variable') ? '<span class="hero-tag-pill accent-tag">Variable</span>' : ''}
+          <span class="hero-tag-pill">${weights.length} ${weights.length === 1 ? 'Weight' : 'Weights'}${stylesCount > weights.length ? ` &middot; ${stylesCount} Styles` : ''}</span>
+          ${font.isVariable || font.name.toLowerCase().includes('variable') || variableAxes.length ? '<span class="hero-tag-pill accent-tag">Variable</span>' : ''}
         </div>
-        ${!canPreview ? `<p style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--signal-red, #eb4432); margin-top: 0.75rem;">Live webfont preview disabled for this entry to respect ${cta.badge} restrictions. Inspect specimen at official source.</p>` : ''}
+        ${!canPreview ? `<p style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--signal-red, #eb4432); margin-top: 0.5rem;">Live webfont preview disabled for this entry to respect ${cta.badge} restrictions. Inspect specimen at official source.</p>` : ''}
 
         <p class="hero-font-description">
           ${editorialDesc}
@@ -693,21 +776,30 @@ function renderFontDetails(font) {
 
         <!-- Direct Editorial CTAs -->
         <div class="hero-actions-row">
-          <button class="cta-btn cta-secondary" onclick="document.getElementById('playground').scrollIntoView({ behavior: 'smooth' })">
+          <button type="button" class="cta-btn cta-secondary" onclick="document.getElementById('playground').scrollIntoView({ behavior: 'smooth' })">
             ${FD_ICONS.compass} Explore Specimen
           </button>
-          <button class="cta-btn cta-primary" id="btn-hero-download">
+          <button type="button" class="cta-btn cta-primary" id="btn-hero-download">
             ${FD_ICONS.download} ${cta.label}
           </button>
-          <button class="hero-fav-btn" id="btn-hero-favorite" onclick="toggleFavoriteState('${font.id}', this)" title="Save to Vault" aria-label="Save to Vault">
+          <button type="button" class="hero-fav-btn" id="btn-hero-favorite" onclick="toggleFavoriteState('${font.id}', this)" title="Save to Vault" aria-label="Save to Vault">
             ${FD_ICONS.heart}
+          </button>
+          <button type="button" class="hero-fav-btn" id="btn-hero-copy-css" title="Copy CSS snippet" aria-label="Copy CSS snippet">
+            ${FD_ICONS.copy}
+          </button>
+          <button type="button" class="hero-fav-btn" id="btn-hero-share" title="Share font link" aria-label="Share font link">
+            ${FD_ICONS.share}
+          </button>
+          <button type="button" class="hero-fav-btn" id="btn-hero-compare" title="Compare typeface" aria-label="Compare typeface">
+            ${FD_ICONS.compare}
           </button>
         </div>
 
         <!-- Scroll down indicator -->
-        <div class="hero-scroll-indicator" style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem; margin-top: 4.5rem; cursor: pointer; animation: fade-in-indicator 1.5s ease-out;" onclick="document.getElementById('playground').scrollIntoView({ behavior: 'smooth' })">
-          <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.15em;">Scroll Down</span>
-          <span style="color: var(--accent-color); display: inline-flex; animation: arrow-bounce 2s infinite;">${FD_ICONS.arrowDown}</span>
+        <div class="hero-scroll-indicator" onclick="document.getElementById('playground').scrollIntoView({ behavior: 'smooth' })">
+          <span class="hero-scroll-label">Scroll Down</span>
+          <span class="hero-scroll-arrow">${FD_ICONS.arrowDown}</span>
         </div>
       </div>
     </section>
@@ -715,57 +807,63 @@ function renderFontDetails(font) {
     <!-- 2. THE SPECIMEN (Interactive Playground) -->
     <section class="playground-section" id="playground">
       <div class="container">
-        <h2 style="font-family: var(--font-display); font-size: 2.8rem; font-weight: 700; margin: 0 0 1rem 0; letter-spacing: -0.02em;">The Specimen</h2>
-        <p style="color: var(--text-secondary); margin: 0 0 2.5rem 0; font-size: 1.1rem; max-width: 650px;">An interactive testing canvas. Tune scale, weight distribution, letter spacing, and surface contrast.</p>
+        <div class="section-heading-row">
+          <div>
+            <h2 class="section-title-display">The Specimen</h2>
+            <p class="section-subtitle-lead">An interactive testing canvas. Tune scale, weight distribution, letter spacing, and surface contrast.</p>
+          </div>
+        </div>
 
         <div class="playground-grid">
-          <!-- Left: Big Specimen Preview -->
-          <div class="playground-canvas" id="p-canvas" style="background-color: var(--card-bg-subtle);">
-            <div class="playground-canvas-header">
-              <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;" id="p-canvas-label">Active specs</span>
-              <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em;" id="p-canvas-font-name">${font.name}</span>
+          <!-- Left Column: Big Specimen Preview + Pangrams + Mobile Quick Bar -->
+          <div class="playground-left-col">
+            <div class="playground-canvas" id="p-canvas" style="background-color: var(--card-bg-subtle);">
+              <div class="playground-canvas-header">
+                <span class="playground-meta-tag" id="p-canvas-label">Active specs</span>
+                <span class="playground-meta-tag" id="p-canvas-font-name">${font.name}</span>
+              </div>
+              <div class="playground-editable-text" id="p-editable-text" contenteditable="true" spellcheck="false" data-placeholder="Type something worth reading..." style="font-family: ${fam}, serif; font-weight: ${defaultWeight};">Type something worth reading...</div>
             </div>
-            <div class="playground-editable-text" id="p-editable-text" contenteditable="true" spellcheck="false" data-placeholder="Type something worth reading..." style="font-family: ${fam}, serif; font-weight: ${defaultWeight};">Type something worth reading...</div>
+
+            <!-- Pangram & Quotes Quick Selector Bar -->
+            <div class="pangram-selector-bar">
+              <span class="pangram-bar-label">Pangrams &amp; Quotes:</span>
+              <div class="pangram-pills-list" id="pangram-pills-container">
+                <button type="button" class="pangram-pill active" data-text="Type something worth reading...">Worth reading</button>
+                <button type="button" class="pangram-pill" data-text="A quick movement of the hands, and the letters took flight across the page.">The quick movement</button>
+                <button type="button" class="pangram-pill" data-text="Typography is the craft of endowing human language with durable visual form.">Craft of language</button>
+                <button type="button" class="pangram-pill" data-text="Sphinx of black quartz, judge my vow.">Sphinx of quartz</button>
+                <button type="button" class="pangram-pill" data-text="Handgloves &amp; Hamburgevons 123">Hamburgevons</button>
+              </div>
+            </div>
+
+            <!-- Mobile Quick Specimen Toolbar (<= 900px) -->
+            <div class="mobile-quick-toolbar" id="mobile-quick-toolbar">
+              <div class="quick-size-control">
+                <span class="quick-size-label">Size</span>
+                <button type="button" class="quick-step-btn" id="btn-quick-size-dec" aria-label="Decrease size">&minus;</button>
+                <span class="quick-size-val" id="mobile-val-size">64px</span>
+                <button type="button" class="quick-step-btn" id="btn-quick-size-inc" aria-label="Increase size">&plus;</button>
+              </div>
+              <div class="quick-align-toggles" id="mobile-quick-align">
+                <button type="button" class="quick-align-btn active" data-align="left" title="Align Left">
+                  <i data-lucide="align-left" style="width:15px;height:15px;"></i>
+                </button>
+                <button type="button" class="quick-align-btn" data-align="center" title="Align Center">
+                  <i data-lucide="align-center" style="width:15px;height:15px;"></i>
+                </button>
+                <button type="button" class="quick-align-btn" data-align="right" title="Align Right">
+                  <i data-lucide="align-right" style="width:15px;height:15px;"></i>
+                </button>
+              </div>
+              <button type="button" class="mobile-drawer-trigger-btn" id="btn-open-mobile-drawer" aria-label="Open font controls">
+                <i data-lucide="sliders" style="width:14px;height:14px;"></i>
+                <span>Controls</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Pangram & Quotes Quick Selector Bar -->
-          <div class="pangram-selector-bar">
-            <span class="pangram-bar-label">Pangrams &amp; Quotes:</span>
-            <div class="pangram-pills-list" id="pangram-pills-container">
-              <button type="button" class="pangram-pill active" data-text="Type something worth reading...">Worth reading</button>
-              <button type="button" class="pangram-pill" data-text="A quick movement of the hands, and the letters took flight across the page.">The quick movement</button>
-              <button type="button" class="pangram-pill" data-text="Typography is the craft of endowing human language with durable visual form.">Craft of language</button>
-              <button type="button" class="pangram-pill" data-text="Sphinx of black quartz, judge my vow.">Sphinx of quartz</button>
-              <button type="button" class="pangram-pill" data-text="Handgloves &amp; Hamburgevons 123">Hamburgevons</button>
-            </div>
-          </div>
-
-          <!-- Mobile Quick Specimen Toolbar (<= 768px) -->
-          <div class="mobile-quick-toolbar" id="mobile-quick-toolbar">
-            <div class="quick-size-control">
-              <span class="quick-size-label">Size</span>
-              <button type="button" class="quick-step-btn" id="btn-quick-size-dec" aria-label="Decrease size">&minus;</button>
-              <span class="quick-size-val" id="mobile-val-size">64px</span>
-              <button type="button" class="quick-step-btn" id="btn-quick-size-inc" aria-label="Increase size">&plus;</button>
-            </div>
-            <div class="quick-align-toggles" id="mobile-quick-align">
-              <button type="button" class="quick-align-btn active" data-align="left" title="Align Left">
-                <i data-lucide="align-left" style="width:15px;height:15px;"></i>
-              </button>
-              <button type="button" class="quick-align-btn" data-align="center" title="Align Center">
-                <i data-lucide="align-center" style="width:15px;height:15px;"></i>
-              </button>
-              <button type="button" class="quick-align-btn" data-align="right" title="Align Right">
-                <i data-lucide="align-right" style="width:15px;height:15px;"></i>
-              </button>
-            </div>
-            <button type="button" class="mobile-drawer-trigger-btn" id="btn-open-mobile-drawer" aria-label="Open font controls">
-              <i data-lucide="sliders" style="width:14px;height:14px;"></i>
-              <span>Controls</span>
-            </button>
-          </div>
-
-          <!-- Right: Controls -->
+          <!-- Right Column: Controls Studio -->
           <div class="playground-controls" id="playground-controls">
             <div class="playground-controls-header">
               <div class="controls-header-badge">
@@ -789,7 +887,7 @@ function renderFontDetails(font) {
                 <span class="control-label">Optical Weight</span>
                 <span class="control-value" id="val-weight">${defaultWeight}</span>
               </div>
-              <input type="range" class="custom-range" id="slider-weight" min="100" max="900" step="100" value="${defaultWeight}">
+              <input type="range" class="custom-range" id="slider-weight" min="${Math.min(100, ...weights)}" max="${Math.max(900, ...weights)}" step="100" value="${defaultWeight}">
             </div>
 
             <!-- Letter Spacing -->
@@ -810,32 +908,25 @@ function renderFontDetails(font) {
               <input type="range" class="custom-range" id="slider-leading" min="0.8" max="2.5" step="0.1" value="1.2">
             </div>
 
-            <!-- Variable axes if available (Weight, Width, Optical Size) -->
-            ${font.isVariable || font.name.toLowerCase().includes('variable') ? `
+            <!-- Dynamic Variable Axes -->
+            ${variableAxes.map(ax => `
               <div class="control-group">
                 <div class="control-header">
-                  <span class="control-label" style="color: var(--accent-color);">Variable Width</span>
-                  <span class="control-value" id="val-var-width">100</span>
+                  <span class="control-label var-axis-label">${ax.name}</span>
+                  <span class="control-value var-axis-val" data-axis-val="${ax.tag}">${ax.default}</span>
                 </div>
-                <input type="range" class="custom-range" id="slider-var-width" min="50" max="150" value="100">
+                <input type="range" class="custom-range var-axis-slider" data-axis="${ax.tag}" data-default="${ax.default}" min="${ax.min}" max="${ax.max}" step="${ax.step}" value="${ax.default}">
               </div>
-              <div class="control-group">
-                <div class="control-header">
-                  <span class="control-label" style="color: var(--accent-color);">Optical Size</span>
-                  <span class="control-value" id="val-var-opsz">14</span>
-                </div>
-                <input type="range" class="custom-range" id="slider-var-opsz" min="6" max="72" value="14">
-              </div>
-            ` : ""}
+            `).join('')}
 
             <!-- Alignment -->
             <div class="control-group">
               <span class="control-label">Alignment</span>
               <div class="segmented-control" id="seg-alignment">
-                <button class="segment-btn active" data-align="left">Left</button>
-                <button class="segment-btn" data-align="center">Center</button>
-                <button class="segment-btn" data-align="right">Right</button>
-                <button class="segment-btn" data-align="justify">Justify</button>
+                <button type="button" class="segment-btn active" data-align="left">Left</button>
+                <button type="button" class="segment-btn" data-align="center">Center</button>
+                <button type="button" class="segment-btn" data-align="right">Right</button>
+                <button type="button" class="segment-btn" data-align="justify">Justify</button>
               </div>
             </div>
 
@@ -843,34 +934,34 @@ function renderFontDetails(font) {
             <div class="control-group">
               <span class="control-label">Casing</span>
               <div class="segmented-control" id="seg-transform">
-                <button class="segment-btn active" data-transform="none">None</button>
-                <button class="segment-btn" data-transform="uppercase">Caps</button>
-                <button class="segment-btn" data-transform="lowercase">Lower</button>
+                <button type="button" class="segment-btn active" data-transform="none">None</button>
+                <button type="button" class="segment-btn" data-transform="uppercase">Caps</button>
+                <button type="button" class="segment-btn" data-transform="lowercase">Lower</button>
               </div>
             </div>
 
             <!-- Canvas Theme Picker -->
             <div class="control-group">
               <span class="control-label">Canvas Contrast</span>
-              <div class="color-theme-picker" id="color-theme-picker" style="display: flex; gap: 0.5rem;">
-                <div class="color-circle active" data-bg="#F9F9F9" data-text="#111" style="background-color: #F9F9F9; border: 1px solid #ddd; width: 24px; height: 24px; cursor: pointer;"></div>
-                <div class="color-circle" data-bg="#111" data-text="#FFF" style="background-color: #111; width: 24px; height: 24px; cursor: pointer;"></div>
-                <div class="color-circle" data-bg="rgba(var(--accent-rgb), 0.05)" data-text="var(--accent-color)" style="background-color: rgba(255, 59, 0, 0.2); width: 24px; height: 24px; cursor: pointer;"></div>
-                <div class="color-circle" data-bg="#090909" data-text="#34D399" style="background-color: #090909; color: #34D399; font-family: monospace; font-size: 8px; width: 24px; height: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center;">&lt;&gt;</div>
+              <div class="color-theme-picker" id="color-theme-picker" style="display: flex; gap: 0.65rem; align-items: center;">
+                <button type="button" class="color-circle active" data-bg="#F9F9F9" data-text="#111111" aria-label="Paper Light" style="background-color: #F9F9F9; border: 1px solid #d4d4d8; width: 26px; height: 26px;"></button>
+                <button type="button" class="color-circle" data-bg="#111111" data-text="#FFFFFF" aria-label="Ink Dark" style="background-color: #111111; border: 1px solid #3f3f46; width: 26px; height: 26px;"></button>
+                <button type="button" class="color-circle" data-bg="#FFF7ED" data-text="#C2410C" aria-label="Warm Accent" style="background-color: #FFEDD5; border: 1px solid #FDBA74; width: 26px; height: 26px;"></button>
+                <button type="button" class="color-circle" data-bg="#09090B" data-text="#34D399" aria-label="Terminal Dark" style="background-color: #09090B; border: 1px solid #27272A; color: #34D399; font-family: monospace; font-size: 9px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;">&lt;&gt;</button>
               </div>
             </div>
 
             <!-- Switch: Italic -->
             <div class="control-group switch-control">
-              <span class="control-label">Italic Overlay</span>
-              <div>
+              <label for="switch-italic" class="control-label" style="cursor: pointer;">Italic Overlay</label>
+              <div class="switch-wrapper">
                 <input type="checkbox" id="switch-italic" class="switch-input">
-                <label for="switch-italic" class="switch-label"></label>
+                <label for="switch-italic" class="switch-label" aria-label="Toggle italic"></label>
               </div>
             </div>
 
             <!-- Reset Button -->
-            <button class="cta-btn cta-secondary" id="btn-reset-playground" style="margin-top: 1rem; width: 100%; justify-content: center;">
+            <button type="button" class="cta-btn cta-secondary" id="btn-reset-playground" style="margin-top: 0.5rem; width: 100%; justify-content: center;">
               <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i> Reset Playground
             </button>
           </div>
@@ -907,7 +998,7 @@ function renderFontDetails(font) {
               <span class="control-label">Weight</span>
               <span class="control-value" id="drawer-val-weight">${defaultWeight}</span>
             </div>
-            <input type="range" class="custom-range drawer-slider" id="drawer-slider-weight" min="100" max="900" step="100" value="${defaultWeight}">
+            <input type="range" class="custom-range drawer-slider" id="drawer-slider-weight" min="${Math.min(100, ...weights)}" max="${Math.max(900, ...weights)}" step="100" value="${defaultWeight}">
           </div>
           <!-- Letter Spacing Slider -->
           <div class="drawer-control-group">
@@ -925,23 +1016,16 @@ function renderFontDetails(font) {
             </div>
             <input type="range" class="custom-range drawer-slider" id="drawer-slider-leading" min="0.8" max="2.5" step="0.1" value="1.2">
           </div>
-          <!-- Variable Font Sliders (if variable) -->
-          ${font.isVariable || font.name.toLowerCase().includes('variable') ? `
+          <!-- Dynamic Variable Axes Sliders -->
+          ${variableAxes.map(ax => `
             <div class="drawer-control-group">
               <div class="control-header">
-                <span class="control-label" style="color: var(--accent-color);">Variable Width</span>
-                <span class="control-value" id="drawer-val-var-width">100</span>
+                <span class="control-label var-axis-label">${ax.name}</span>
+                <span class="control-value drawer-var-axis-val" data-drawer-axis-val="${ax.tag}">${ax.default}</span>
               </div>
-              <input type="range" class="custom-range drawer-slider" id="drawer-slider-var-width" min="50" max="150" value="100">
+              <input type="range" class="custom-range drawer-slider drawer-var-axis-slider" data-drawer-axis="${ax.tag}" data-default="${ax.default}" min="${ax.min}" max="${ax.max}" step="${ax.step}" value="${ax.default}">
             </div>
-            <div class="drawer-control-group">
-              <div class="control-header">
-                <span class="control-label" style="color: var(--accent-color);">Optical Size</span>
-                <span class="control-value" id="drawer-val-var-opsz">14</span>
-              </div>
-              <input type="range" class="custom-range drawer-slider" id="drawer-slider-var-opsz" min="6" max="72" value="14">
-            </div>
-          ` : ''}
+          `).join('')}
           <!-- Alignment Segmented Control -->
           <div class="drawer-control-group">
             <span class="control-label">Alignment</span>
@@ -954,7 +1038,7 @@ function renderFontDetails(font) {
           </div>
           <!-- Text Transform -->
           <div class="drawer-control-group">
-            <span class="control-label">Text Transform</span>
+            <span class="control-label">Casing</span>
             <div class="segmented-control" id="drawer-seg-transform">
               <button type="button" class="segment-btn active" data-transform="none">None</button>
               <button type="button" class="segment-btn" data-transform="uppercase">Caps</button>
@@ -963,24 +1047,24 @@ function renderFontDetails(font) {
           </div>
           <!-- Style / Italic -->
           <div class="drawer-control-group switch-control">
-            <span class="control-label">Italic Style</span>
-            <div>
+            <label for="drawer-switch-italic" class="control-label" style="cursor: pointer;">Italic Style</label>
+            <div class="switch-wrapper">
               <input type="checkbox" id="drawer-switch-italic" class="switch-input">
-              <label for="drawer-switch-italic" class="switch-label"></label>
+              <label for="drawer-switch-italic" class="switch-label" aria-label="Toggle italic"></label>
             </div>
           </div>
           <!-- Canvas Theme Picker -->
           <div class="drawer-control-group">
             <span class="control-label">Canvas Theme</span>
-            <div class="color-theme-picker" id="drawer-theme-picker" style="display: flex; gap: 0.75rem; margin-top: 0.5rem;">
-              <div class="color-circle active" data-bg="#F9F9F9" data-text="#111" style="background-color: #F9F9F9; border: 1px solid #ddd; width: 32px; height: 32px; cursor: pointer;"></div>
-              <div class="color-circle" data-bg="#111" data-text="#FFF" style="background-color: #111; width: 32px; height: 32px; cursor: pointer;"></div>
-              <div class="color-circle" data-bg="rgba(var(--accent-rgb), 0.05)" data-text="var(--accent-color)" style="background-color: rgba(255, 59, 0, 0.2); width: 32px; height: 32px; cursor: pointer;"></div>
-              <div class="color-circle" data-bg="#090909" data-text="#34D399" style="background-color: #090909; color: #34D399; font-family: monospace; font-size: 8px; width: 32px; height: 32px; cursor: pointer; display: flex; align-items: center; justify-content: center;">&lt;&gt;</div>
+            <div class="color-theme-picker" id="drawer-theme-picker" style="display: flex; gap: 0.75rem; margin-top: 0.25rem;">
+              <button type="button" class="color-circle active" data-bg="#F9F9F9" data-text="#111111" aria-label="Paper Light" style="background-color: #F9F9F9; border: 1px solid #d4d4d8; width: 32px; height: 32px;"></button>
+              <button type="button" class="color-circle" data-bg="#111111" data-text="#FFFFFF" aria-label="Ink Dark" style="background-color: #111111; border: 1px solid #3f3f46; width: 32px; height: 32px;"></button>
+              <button type="button" class="color-circle" data-bg="#FFF7ED" data-text="#C2410C" aria-label="Warm Accent" style="background-color: #FFEDD5; border: 1px solid #FDBA74; width: 32px; height: 32px;"></button>
+              <button type="button" class="color-circle" data-bg="#09090B" data-text="#34D399" aria-label="Terminal Dark" style="background-color: #09090B; border: 1px solid #27272A; color: #34D399; font-family: monospace; font-size: 9px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;">&lt;&gt;</button>
             </div>
           </div>
           <!-- Reset Button -->
-          <button type="button" class="cta-btn cta-secondary" id="btn-drawer-reset" style="margin-top: 1.5rem; width: 100%; justify-content: center; min-height: 44px;">
+          <button type="button" class="cta-btn cta-secondary" id="btn-drawer-reset" style="margin-top: 0.75rem; width: 100%; justify-content: center; min-height: 44px;">
             <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i> Reset Controls
           </button>
         </div>
@@ -1210,23 +1294,25 @@ function renderFontDetails(font) {
           <!-- Left Panel: Sticky Large Preview -->
           <div class="glyphs-sticky-panel">
             <div class="glyph-large-card">
-              <!-- Metrics Guidelines overlay -->
-              <div class="glyph-guidelines">
-                <div class="guideline-line" id="guide-cap" style="top: 25%;"><span>Cap Height</span><span id="label-cap">700</span></div>
-                <div class="guideline-line" id="guide-x" style="top: 45%;"><span>X-Height</span><span id="label-x">480</span></div>
-                <div class="guideline-line" id="guide-base" style="top: 76%;"><span>Baseline</span><span>0</span></div>
-                <div class="guideline-line" id="guide-desc" style="top: 88%;"><span>Descender</span><span id="label-desc">-220</span></div>
+              <!-- Metric Stage isolated from metadata row -->
+              <div class="glyph-stage">
+                <div class="glyph-guidelines">
+                  <div class="guideline-line" id="guide-cap" style="top: 18%;"><span>Cap Height</span><span id="label-cap">700</span></div>
+                  <div class="guideline-line" id="guide-x" style="top: 40%;"><span>X-Height</span><span id="label-x">480</span></div>
+                  <div class="guideline-line" id="guide-base" style="top: 76%;"><span>Baseline</span><span>0</span></div>
+                  <div class="guideline-line" id="guide-desc" style="top: 90%;"><span>Descender</span><span id="label-desc">-220</span></div>
+                </div>
+                
+                <!-- Large Display Character -->
+                <div class="glyph-large-display" id="large-glyph-char" style="font-family: ${fam}, serif;">A</div>
               </div>
-              
-              <!-- Large Display Character -->
-              <div class="glyph-large-display" id="large-glyph-char" style="font-family: ${fam}, serif;">A</div>
 
               <div class="glyph-meta-row">
                 <div class="glyph-meta-text">
                   <span class="glyph-meta-name" id="glyph-char-name">Capital Letter A</span>
                   <span class="glyph-meta-unicode" id="glyph-char-unicode">U+0041</span>
                 </div>
-                <button class="cta-btn cta-secondary" style="padding: 0.5rem 1rem; font-size: 0.75rem;" id="btn-copy-glyph-unicode">
+                <button type="button" class="cta-btn cta-secondary" style="padding: 0.5rem 1rem; font-size: 0.75rem;" id="btn-copy-glyph-unicode">
                   <i data-lucide="copy" style="width: 12px; height: 12px;"></i> Copy Code
                 </button>
               </div>
@@ -1234,20 +1320,20 @@ function renderFontDetails(font) {
           </div>
 
           <!-- Right Panel: Browse characters -->
-          <div>
+          <div class="glyphs-browser-panel">
             <!-- Category Tabs -->
             <div class="glyph-category-tabs" id="glyph-tabs-container">
-              <button class="glyph-tab active" data-set="uppercase">Uppercase</button>
-              <button class="glyph-tab" data-set="lowercase">Lowercase</button>
-              <button class="glyph-tab" data-set="numbers">Numbers</button>
-              <button class="glyph-tab" data-set="symbols">Symbols</button>
-              <button class="glyph-tab" data-set="punctuation">Punctuation</button>
-              <button class="glyph-tab" data-set="latin-ext">Latin Extended</button>
+              <button type="button" class="glyph-tab active" data-set="uppercase">Uppercase</button>
+              <button type="button" class="glyph-tab" data-set="lowercase">Lowercase</button>
+              <button type="button" class="glyph-tab" data-set="numbers">Numbers</button>
+              <button type="button" class="glyph-tab" data-set="symbols">Symbols</button>
+              <button type="button" class="glyph-tab" data-set="punctuation">Punctuation</button>
+              <button type="button" class="glyph-tab" data-set="latin-ext">Latin Extended</button>
             </div>
 
             <!-- Custom Glyph Search -->
-            <div style="margin-bottom: 2rem;">
-              <input type="text" class="custom-range" id="glyph-custom-text-search" placeholder="Type custom characters to inspect..." style="padding: 0.8rem 1.5rem; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; font-size: 0.95rem; color: var(--text-primary); height: auto;">
+            <div style="margin-bottom: 1.5rem;">
+              <input type="text" class="glyph-search-input" id="glyph-custom-text-search" placeholder="Type custom characters to inspect...">
             </div>
 
             <!-- Grid container -->
@@ -1407,7 +1493,7 @@ function renderFontDetails(font) {
             <div class="detail-list-icon"><i data-lucide="award"></i></div>
             <div class="detail-list-info">
               <span class="detail-list-label">License</span>
-              <span class="detail-list-val">${font.price || 'Free'}</span>
+              <span class="detail-list-val" title="${licenseDisplay}">${licenseDisplay}</span>
             </div>
           </div>
           <!-- Card 4 -->
@@ -1415,7 +1501,7 @@ function renderFontDetails(font) {
             <div class="detail-list-icon"><i data-lucide="file-type"></i></div>
             <div class="detail-list-info">
               <span class="detail-list-label">File Size</span>
-              <span class="detail-list-val">${font.fileSize || 'N/A'}</span>
+              <span class="detail-list-val">${font.fileSize || 'Variable Webfont'}</span>
             </div>
           </div>
           <!-- Card 5 -->
@@ -1423,7 +1509,7 @@ function renderFontDetails(font) {
             <div class="detail-list-icon"><i data-lucide="layers"></i></div>
             <div class="detail-list-info">
               <span class="detail-list-label">Styles</span>
-              <span class="detail-list-val">${font.stylesCount || 1} available</span>
+              <span class="detail-list-val">${stylesCount} ${stylesCount === 1 ? 'style' : 'styles'} (${weights.length} ${weights.length === 1 ? 'weight' : 'weights'})</span>
             </div>
           </div>
           <!-- Card 6 -->
@@ -1431,7 +1517,7 @@ function renderFontDetails(font) {
             <div class="detail-list-icon"><i data-lucide="languages"></i></div>
             <div class="detail-list-info">
               <span class="detail-list-label">Languages</span>
-              <span class="detail-list-val">${font.languages ? font.languages.join(', ') : 'Latin'}</span>
+              <span class="detail-list-val" title="${formattedLangs.join(', ')}">${formattedLangs.join(', ')}</span>
             </div>
           </div>
           <!-- Card 7 -->
@@ -1439,7 +1525,7 @@ function renderFontDetails(font) {
             <div class="detail-list-icon"><i data-lucide="binary"></i></div>
             <div class="detail-list-info">
               <span class="detail-list-label">Glyphs Count</span>
-              <span class="detail-list-val">240 characters</span>
+              <span class="detail-list-val">240+ characters</span>
             </div>
           </div>
           <!-- Card 8 -->
@@ -1447,7 +1533,7 @@ function renderFontDetails(font) {
             <div class="detail-list-icon"><i data-lucide="sliders"></i></div>
             <div class="detail-list-info">
               <span class="detail-list-label">Variable Font</span>
-              <span class="detail-list-val">${font.isVariable || font.name.toLowerCase().includes('variable') ? 'Yes' : 'No'}</span>
+              <span class="detail-list-val">${font.isVariable || font.name.toLowerCase().includes('variable') || variableAxes.length ? `Yes (${variableAxes.map(a => a.tag).join(', ') || 'wght'})` : 'No (Static)'}</span>
             </div>
           </div>
         </div>
@@ -1461,20 +1547,20 @@ function renderFontDetails(font) {
                 <i data-lucide="award" class="specs-acc-icon"></i>
                 <div class="specs-acc-texts">
                   <span class="specs-acc-label">License &amp; Usage Rights</span>
-                  <span class="specs-acc-val-preview">${cta.badge} &middot; ${font.price || 'Free'}</span>
+                  <span class="specs-acc-val-preview">${licenseDisplay} &middot; ${font.price || 'Free'}</span>
                 </div>
               </div>
               <i data-lucide="chevron-down" class="specs-acc-chevron"></i>
             </button>
             <div class="specs-accordion-body">
               <div class="specs-acc-content">
-                <p class="specs-detail-lead"><strong>License Model:</strong> ${cta.badge} (${font.price || 'Free'})</p>
+                <p class="specs-detail-lead"><strong>License Model:</strong> ${licenseDisplay} (${font.price || 'Free'})</p>
                 <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">${cta.subtext}</p>
                 <ul class="specs-detail-list">
-                  <li><i data-lucide="check" style="width:14px;height:14px;color:#22c55e;"></i> Commercial projects (Web, Apps, Print)</li>
+                  <li><i data-lucide="${lic.commercialUse === false ? 'x' : 'check'}" style="width:14px;height:14px;color:${lic.commercialUse === false ? '#ef4444' : '#22c55e'};"></i> ${lic.commercialUse === false ? 'Commercial use restricted' : 'Commercial projects (Web, Apps, Print)'}</li>
                   <li><i data-lucide="check" style="width:14px;height:14px;color:#22c55e;"></i> Personal &amp; portfolio projects</li>
-                  <li><i data-lucide="check" style="width:14px;height:14px;color:#22c55e;"></i> Webfont embedding via @font-face</li>
-                  <li><i data-lucide="check" style="width:14px;height:14px;color:#22c55e;"></i> Modification &amp; self-hosting allowed</li>
+                  <li><i data-lucide="${lic.modificationAllowed ? 'check' : 'x'}" style="width:14px;height:14px;color:${lic.modificationAllowed ? '#22c55e' : '#ef4444'};"></i> ${lic.modificationAllowed ? 'Modification & customization allowed' : 'Derivative modification restricted'}</li>
+                  <li><i data-lucide="${lic.redistributionAllowed ? 'check' : 'x'}" style="width:14px;height:14px;color:${lic.redistributionAllowed ? '#22c55e' : '#ef4444'};"></i> ${lic.redistributionAllowed ? 'Open redistribution & embedding' : 'Direct external source required'}</li>
                 </ul>
               </div>
             </div>
@@ -1487,7 +1573,7 @@ function renderFontDetails(font) {
                 <i data-lucide="layers" class="specs-acc-icon"></i>
                 <div class="specs-acc-texts">
                   <span class="specs-acc-label">Available Weights &amp; Styles</span>
-                  <span class="specs-acc-val-preview">${weights.length} Weights &middot; ${font.stylesCount || weights.length} Styles</span>
+                  <span class="specs-acc-val-preview">${weights.length} Weights &middot; ${stylesCount} Styles</span>
                 </div>
               </div>
               <i data-lucide="chevron-down" class="specs-acc-chevron"></i>
@@ -1497,8 +1583,8 @@ function renderFontDetails(font) {
                 <div class="specs-weights-pill-grid">
                   ${weights.map(w => `<span class="specs-weight-pill"><strong>${w}</strong> ${getWeightLabel(w)}</span>`).join('')}
                 </div>
-                ${font.isVariable || font.name.toLowerCase().includes('variable') ? `
-                  <p class="specs-variable-badge"><i data-lucide="sliders" style="width:13px;height:13px;"></i> Continuous Variable Weight Interpolation (100–900)</p>
+                ${font.isVariable || font.name.toLowerCase().includes('variable') || variableAxes.length ? `
+                  <p class="specs-variable-badge"><i data-lucide="sliders" style="width:13px;height:13px;"></i> Continuous Variable Weight &amp; Axes (${variableAxes.map(a => a.tag).join(', ') || 'wght'})</p>
                 ` : ''}
               </div>
             </div>
@@ -1511,27 +1597,18 @@ function renderFontDetails(font) {
                 <i data-lucide="languages" class="specs-acc-icon"></i>
                 <div class="specs-acc-texts">
                   <span class="specs-acc-label">Language Support &amp; Encodings</span>
-                  <span class="specs-acc-val-preview">${(font.languages && font.languages.length) ? font.languages.join(', ') : 'Latin, Latin Extended'}</span>
+                  <span class="specs-acc-val-preview">${formattedLangs.join(', ')}</span>
                 </div>
               </div>
               <i data-lucide="chevron-down" class="specs-acc-chevron"></i>
             </button>
             <div class="specs-accordion-body">
               <div class="specs-acc-content">
-                <p class="specs-detail-lead">Extensive character set supporting global typography:</p>
+                <p class="specs-detail-lead">Supported character scripts &amp; regional coverage:</p>
                 <div class="specs-languages-tag-cloud">
+                  ${formattedLangs.map(lang => `<span class="lang-tag">${lang}</span>`).join('')}
                   <span class="lang-tag">Western European</span>
                   <span class="lang-tag">Central European</span>
-                  <span class="lang-tag">South Eastern European</span>
-                  <span class="lang-tag">Latin Extended-A</span>
-                  <span class="lang-tag">English</span>
-                  <span class="lang-tag">Spanish</span>
-                  <span class="lang-tag">French</span>
-                  <span class="lang-tag">German</span>
-                  <span class="lang-tag">Italian</span>
-                  <span class="lang-tag">Portuguese</span>
-                  <span class="lang-tag">Danish</span>
-                  <span class="lang-tag">Dutch</span>
                 </div>
               </div>
             </div>
@@ -1616,6 +1693,13 @@ function renderFontDetails(font) {
       </div>
     </section>
   `;
+
+  // Mount mobile drawer & backdrop directly on document.body so ancestor
+  // transforms/overflow-hidden inside <main>/<section> never break position:fixed
+  const backdropEl = document.getElementById('mobile-drawer-backdrop');
+  const drawerEl = document.getElementById('mobile-typography-drawer');
+  if (backdropEl) document.body.appendChild(backdropEl);
+  if (drawerEl) document.body.appendChild(drawerEl);
 }
 
 // -------------------------------------------------
@@ -1651,66 +1735,53 @@ function initPremiumInteractions(font) {
     requestAnimationFrame(raf);
   }
 
-  // --- 2. GSAP & SCROLLTRIGGER SCRUB ANIMATIONS ---
-  if (window.gsap && window.ScrollTrigger) {
-    window.gsap.registerPlugin(window.ScrollTrigger);
+  // --- 2. FRAMER-STYLE SCROLL REVEAL & HERO MICRO-INTERACTIONS ---
+  const heroItems = document.querySelectorAll("#hero .cascade-item");
+  heroItems.forEach(el => {
+    el.style.opacity = "1";
+    el.style.transform = "none";
+  });
 
-    // Immediate fade-in for hero elements on load
-    window.gsap.to("#hero .cascade-item", {
-      opacity: 1,
-      y: 0,
-      duration: 1,
-      stagger: 0.1,
-      ease: "power2.out"
+  const cascadeSections = ["#playground", "#feel", "#where", "#story", "#styles", "#specimen-showcase", "#glyphs", "#showcase", "#pairings", "#specs", "#download-banner", "#related-fonts"];
+  const allCascadeItems = [];
+  cascadeSections.forEach(sectionId => {
+    const section = document.querySelector(sectionId);
+    if (!section) return;
+    const elements = section.querySelectorAll(".cascade-item");
+    elements.forEach((el, idx) => {
+      el.style.transitionDelay = `${Math.min(idx * 45, 220)}ms`;
+      allCascadeItems.push(el);
     });
+  });
 
-    // Hero title scale down and fade out on scroll
-    window.gsap.to(".hero-font-title", {
-      scrollTrigger: {
-        trigger: "#hero",
-        start: "top top",
-        end: "bottom center",
-        scrub: true,
-      },
-      scale: 0.85,
-      opacity: 0.15,
-      ease: "power2.out",
-    });
+  if (typeof IntersectionObserver !== "undefined" && allCascadeItems.length > 0) {
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("cascade-visible");
+          revealObs.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -40px 0px", threshold: 0.05 });
 
-    // Sections fade-in cascade staggered scrub animations (scrubs both directions!)
-    const cascadeSections = ["#playground", "#feel", "#where", "#story", "#styles", "#specimen-showcase", "#glyphs", "#showcase", "#pairings", "#specs", "#download-banner", "#related-fonts"];
-    cascadeSections.forEach(sectionId => {
-      const section = document.querySelector(sectionId);
-      if (!section) return;
+    allCascadeItems.forEach(el => revealObs.observe(el));
 
-      const elements = section.querySelectorAll(".cascade-item");
-      if (elements.length === 0) return;
-
-      window.gsap.fromTo(elements, 
-        {
-          opacity: 0,
-          y: 60,
-          filter: "blur(8px)",
-          scale: 0.95
-        },
-        {
-          opacity: 1,
-          y: 0,
-          filter: "blur(0px)",
-          scale: 1,
-          duration: 1.2,
-          stagger: 0.1,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: section,
-            start: "top 80%",
-            end: "top 20%",
-            toggleActions: "play reverse play reverse",
-            scrub: 1
+    // Safety net: ensure anything currently visible or passed in viewport never stays hidden
+    const revealVisibleFallback = () => {
+      const vh = window.innerHeight || 900;
+      allCascadeItems.forEach(el => {
+        if (!el.classList.contains("cascade-visible")) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top < vh + 60) {
+            el.classList.add("cascade-visible");
           }
         }
-      );
-    });
+      });
+    };
+    window.addEventListener("scroll", revealVisibleFallback, { passive: true });
+    setTimeout(revealVisibleFallback, 120);
+  } else {
+    allCascadeItems.forEach(el => el.classList.add("cascade-visible"));
   }
 
   // --- 3. DYNAMIC SCROLL ACTIONS & STICKY Floating Action BAR ---
@@ -1780,6 +1851,9 @@ function initPremiumInteractions(font) {
   const valTracking = document.getElementById("val-tracking");
   const valLeading = document.getElementById("val-leading");
 
+  const varAxisSliders = Array.from(document.querySelectorAll(".var-axis-slider"));
+  const drawerVarAxisSliders = Array.from(document.querySelectorAll(".drawer-var-axis-slider"));
+
   // Sync Slider values in real time with transitions
   function checkPlaygroundChanges() {
     if (!sliderSize || !sliderWeight || !sliderTracking || !sliderLeading) return;
@@ -1787,44 +1861,34 @@ function initPremiumInteractions(font) {
     const isWeightChanged = Number(sliderWeight.value) !== Number(defaultWeight);
     const isTrackingChanged = Number(sliderTracking.value) !== 0;
     const isLeadingChanged = Number(sliderLeading.value) !== 1.2;
-    
-    const sliderWidth = document.getElementById("slider-var-width");
-    const sliderOpsz = document.getElementById("slider-var-opsz");
-    const isWidthChanged = sliderWidth ? Number(sliderWidth.value) !== 100 : false;
-    const isOpszChanged = sliderOpsz ? Number(sliderOpsz.value) !== 14 : false;
-    
-    const switchItalic = document.getElementById("switch-italic");
-    const isItalicChanged = switchItalic ? switchItalic.checked : false;
+    const isAnyAxisChanged = varAxisSliders.some(s => Number(s.value) !== Number(s.dataset.default ?? 0));
 
-    // Check active alignment button (default is left, which is index 0)
-    const alignBtns = document.querySelectorAll("#seg-alignment .segment-btn");
-    const isAlignChanged = alignBtns.length > 0 ? !alignBtns[0].classList.contains("active") : false;
+    const switchItalicEl = document.getElementById("switch-italic");
+    const isItalicChanged = switchItalicEl ? switchItalicEl.checked : false;
 
-    // Check active text transform button (default is none, which is index 0)
-    const transBtns = document.querySelectorAll("#seg-transform .segment-btn");
-    const isTransChanged = transBtns.length > 0 ? !transBtns[0].classList.contains("active") : false;
+    const alignBtnsList = document.querySelectorAll("#seg-alignment .segment-btn");
+    const isAlignChanged = alignBtnsList.length > 0 ? !alignBtnsList[0].classList.contains("active") : false;
 
-    // Check active theme circle (default is index 0)
-    const themeCircles = document.querySelectorAll("#color-theme-picker .color-circle");
-    const isThemeChanged = themeCircles.length > 0 ? !themeCircles[0].classList.contains("active") : false;
+    const transBtnsList = document.querySelectorAll("#seg-transform .segment-btn");
+    const isTransChanged = transBtnsList.length > 0 ? !transBtnsList[0].classList.contains("active") : false;
 
-    const hasChanges = isSizeChanged || isWeightChanged || isTrackingChanged || isLeadingChanged || isWidthChanged || isOpszChanged || isItalicChanged || isAlignChanged || isTransChanged || isThemeChanged;
+    const themeCirclesList = document.querySelectorAll("#color-theme-picker .color-circle");
+    const isThemeChanged = themeCirclesList.length > 0 ? !themeCirclesList[0].classList.contains("active") : false;
+
+    const hasChanges = isSizeChanged || isWeightChanged || isTrackingChanged || isLeadingChanged || isAnyAxisChanged || isItalicChanged || isAlignChanged || isTransChanged || isThemeChanged;
 
     const resetBtn = document.getElementById("btn-reset-playground");
     if (resetBtn) {
       if (hasChanges) {
         resetBtn.classList.remove("cta-secondary");
         resetBtn.classList.add("cta-primary");
-        resetBtn.style.backgroundColor = "var(--accent-color)";
-        resetBtn.style.borderColor = "var(--accent-color)";
-        resetBtn.style.color = "#FFFFFF";
       } else {
         resetBtn.classList.remove("cta-primary");
         resetBtn.classList.add("cta-secondary");
-        resetBtn.style.backgroundColor = "";
-        resetBtn.style.borderColor = "";
-        resetBtn.style.color = "";
       }
+      resetBtn.style.backgroundColor = "";
+      resetBtn.style.borderColor = "";
+      resetBtn.style.color = "";
     }
   }
 
@@ -1842,32 +1906,23 @@ function initPremiumInteractions(font) {
     valTracking.textContent = `${Number(tracking).toFixed(2)}em`;
     valLeading.textContent = Number(leading).toFixed(1);
 
-    // CSS variables / styles updates
     pEditableText.style.fontSize = `${size}px`;
     pEditableText.style.fontWeight = weight;
     pEditableText.style.letterSpacing = `${tracking}em`;
     pEditableText.style.lineHeight = leading;
 
-    // Optional Variable Font parameters
-    const sliderWidth = document.getElementById("slider-var-width");
-    const sliderOpsz = document.getElementById("slider-var-opsz");
-    const valWidth = document.getElementById("val-var-width");
-    const valOpsz = document.getElementById("val-var-opsz");
-
-    let varSettings = "";
-    if (sliderWidth && valWidth) {
-      valWidth.textContent = sliderWidth.value;
-      varSettings += `"wdth" ${sliderWidth.value}`;
-    }
-    if (sliderOpsz && valOpsz) {
-      valOpsz.textContent = sliderOpsz.value;
-      varSettings += varSettings ? `, "opsz" ${sliderOpsz.value}` : `"opsz" ${sliderOpsz.value}`;
-    }
-    if (varSettings) {
-      pEditableText.style.fontVariationSettings = varSettings;
-    }
+    const varParts = [];
+    varAxisSliders.forEach(sl => {
+      const tag = sl.dataset.axis;
+      const val = sl.value;
+      const valBadge = document.querySelector(`[data-axis-val="${tag}"]`);
+      if (valBadge) valBadge.textContent = val;
+      varParts.push(`"${tag}" ${val}`);
+    });
+    pEditableText.style.fontVariationSettings = varParts.length ? varParts.join(", ") : "";
 
     checkPlaygroundChanges();
+    if (typeof syncDrawerControls === "function") syncDrawerControls();
   }
 
   // --- PANGRAM QUICK SELECTION PILLS ---
@@ -1883,23 +1938,20 @@ function initPremiumInteractions(font) {
     });
   });
 
-  [sliderSize, sliderWeight, sliderTracking, sliderLeading].forEach(slider => {
+  [sliderSize, sliderWeight, sliderTracking, sliderLeading, ...varAxisSliders].forEach(slider => {
     if (slider) slider.addEventListener("input", updatePlaygroundValues);
   });
-
-  // Dynamic variable slider bindings
-  const sliderWidth = document.getElementById("slider-var-width");
-  const sliderOpsz = document.getElementById("slider-var-opsz");
-  if (sliderWidth) sliderWidth.addEventListener("input", updatePlaygroundValues);
-  if (sliderOpsz) sliderOpsz.addEventListener("input", updatePlaygroundValues);
 
   // Alignment Segmented Button binding
   const alignBtns = document.querySelectorAll("#seg-alignment .segment-btn");
   alignBtns.forEach(btn => {
     btn.addEventListener("click", () => {
-      alignBtns.forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      if (pEditableText) pEditableText.style.textAlign = btn.dataset.align;
+      const align = btn.dataset.align;
+      alignBtns.forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("#drawer-seg-alignment .segment-btn").forEach(b => b.classList.toggle("active", b.dataset.align === align));
+      document.querySelectorAll("#mobile-quick-align .quick-align-btn").forEach(b => b.classList.toggle("active", b.dataset.align === align));
+      if (pEditableText) pEditableText.style.textAlign = align;
+      checkPlaygroundChanges();
       window.FontVaultSFX?.play("select");
     });
   });
@@ -1908,9 +1960,11 @@ function initPremiumInteractions(font) {
   const transBtns = document.querySelectorAll("#seg-transform .segment-btn");
   transBtns.forEach(btn => {
     btn.addEventListener("click", () => {
-      transBtns.forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      if (pEditableText) pEditableText.style.textTransform = btn.dataset.transform;
+      const tr = btn.dataset.transform;
+      transBtns.forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("#drawer-seg-transform .segment-btn").forEach(b => b.classList.toggle("active", b.dataset.transform === tr));
+      if (pEditableText) pEditableText.style.textTransform = tr;
+      checkPlaygroundChanges();
       window.FontVaultSFX?.play("select");
     });
   });
@@ -1921,6 +1975,9 @@ function initPremiumInteractions(font) {
     circle.addEventListener("click", () => {
       themeCircles.forEach(c => c.classList.remove("active"));
       circle.classList.add("active");
+      document.querySelectorAll("#drawer-theme-picker .color-circle").forEach(dc => {
+        dc.classList.toggle("active", dc.dataset.bg === circle.dataset.bg);
+      });
       window.FontVaultSFX?.play("select");
       const canvas = document.getElementById("p-canvas");
       if (canvas) {
@@ -1931,9 +1988,10 @@ function initPremiumInteractions(font) {
         const canvasFont = document.getElementById("p-canvas-font-name");
         if (canvasLabel) canvasLabel.style.color = circle.dataset.text;
         if (canvasFont) canvasFont.style.color = circle.dataset.text;
-        if (canvasLabel) canvasLabel.style.opacity = 0.5;
-        if (canvasFont) canvasFont.style.opacity = 0.5;
+        if (canvasLabel) canvasLabel.style.opacity = 0.65;
+        if (canvasFont) canvasFont.style.opacity = 0.65;
       }
+      checkPlaygroundChanges();
     });
   });
 
@@ -1949,6 +2007,7 @@ function initPremiumInteractions(font) {
       if (drawerSwitch && drawerSwitch.checked !== switchItalic.checked) {
         drawerSwitch.checked = switchItalic.checked;
       }
+      checkPlaygroundChanges();
     });
   }
 
@@ -1961,14 +2020,8 @@ function initPremiumInteractions(font) {
   const mobileValSize = document.getElementById("mobile-val-size");
 
   function openMobileDrawer() {
-    const pgControls = document.getElementById("playground-controls");
-    if (pgControls) {
-      pgControls.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      pgControls.classList.add("highlight-pulse");
-      setTimeout(() => pgControls.classList.remove("highlight-pulse"), 1200);
-      return;
-    }
     if (mobileDrawer && mobileBackdrop) {
+      syncDrawerControls();
       mobileDrawer.classList.add("open");
       mobileBackdrop.classList.add("open");
       document.body.classList.add("drawer-modal-open");
@@ -2056,6 +2109,15 @@ function initPremiumInteractions(font) {
       drawerSliderLeading.value = sliderLeading.value;
       drawerValLeading.textContent = Number(sliderLeading.value).toFixed(1);
     }
+    drawerVarAxisSliders.forEach(dSl => {
+      const tag = dSl.dataset.drawerAxis;
+      const mainSl = varAxisSliders.find(s => s.dataset.axis === tag);
+      const dVal = document.querySelector(`[data-drawer-axis-val="${tag}"]`);
+      if (mainSl) {
+        dSl.value = mainSl.value;
+        if (dVal) dVal.textContent = mainSl.value;
+      }
+    });
   }
 
   // Forward drawer slider inputs to main sliders & update
@@ -2092,25 +2154,19 @@ function initPremiumInteractions(font) {
     });
   }
 
-  // Drawer Variable Sliders
-  const drawerSliderWidth = document.getElementById("drawer-slider-var-width");
-  const drawerValWidth = document.getElementById("drawer-val-var-width");
-  if (drawerSliderWidth && sliderWidth) {
-    drawerSliderWidth.addEventListener("input", (e) => {
-      sliderWidth.value = e.target.value;
-      updatePlaygroundValues();
-      if (drawerValWidth) drawerValWidth.textContent = e.target.value;
+  // Drawer Dynamic Variable Axis Sliders
+  drawerVarAxisSliders.forEach(dSl => {
+    dSl.addEventListener("input", (e) => {
+      const tag = dSl.dataset.drawerAxis;
+      const mainSl = varAxisSliders.find(s => s.dataset.axis === tag);
+      if (mainSl) {
+        mainSl.value = e.target.value;
+        updatePlaygroundValues();
+      }
+      const dVal = document.querySelector(`[data-drawer-axis-val="${tag}"]`);
+      if (dVal) dVal.textContent = e.target.value;
     });
-  }
-  const drawerSliderOpsz = document.getElementById("drawer-slider-var-opsz");
-  const drawerValOpsz = document.getElementById("drawer-val-var-opsz");
-  if (drawerSliderOpsz && sliderOpsz) {
-    drawerSliderOpsz.addEventListener("input", (e) => {
-      sliderOpsz.value = e.target.value;
-      updatePlaygroundValues();
-      if (drawerValOpsz) drawerValOpsz.textContent = e.target.value;
-    });
-  }
+  });
 
   // Drawer alignment buttons
   const drawerAlignBtns = document.querySelectorAll("#drawer-seg-alignment .segment-btn");
@@ -2253,24 +2309,38 @@ function initPremiumInteractions(font) {
       sliderWeight.value = defaultWeight;
       sliderTracking.value = 0;
       sliderLeading.value = 1.2;
-      if (sliderWidth) sliderWidth.value = 100;
-      if (sliderOpsz) sliderOpsz.value = 14;
+      varAxisSliders.forEach(sl => {
+        sl.value = sl.dataset.default ?? sl.defaultValue ?? 0;
+      });
+      drawerVarAxisSliders.forEach(dSl => {
+        dSl.value = dSl.dataset.default ?? dSl.defaultValue ?? 0;
+      });
 
       if (switchItalic) switchItalic.checked = false;
-      alignBtns.forEach(b => b.classList.remove("active"));
-      alignBtns[0].classList.add("active");
-      transBtns.forEach(b => b.classList.remove("active"));
-      transBtns[0].classList.add("active");
-      themeCircles.forEach(c => c.classList.remove("active"));
-      themeCircles[0].classList.add("active");
+      const drawerSwitch = document.getElementById("drawer-switch-italic");
+      if (drawerSwitch) drawerSwitch.checked = false;
+
+      alignBtns.forEach((b, idx) => b.classList.toggle("active", idx === 0));
+      drawerAlignBtns.forEach((b, idx) => b.classList.toggle("active", idx === 0));
+      quickAlignBtns.forEach((b, idx) => b.classList.toggle("active", idx === 0));
+
+      transBtns.forEach((b, idx) => b.classList.toggle("active", idx === 0));
+      drawerTransBtns.forEach((b, idx) => b.classList.toggle("active", idx === 0));
+
+      themeCircles.forEach((c, idx) => c.classList.toggle("active", idx === 0));
+      drawerThemeCircles.forEach((c, idx) => c.classList.toggle("active", idx === 0));
 
       const canvas = document.getElementById("p-canvas");
       if (canvas) {
-        canvas.style.backgroundColor = themeCircles[0].dataset.bg;
-        pEditableText.style.color = themeCircles[0].dataset.text;
+        canvas.style.backgroundColor = "";
+        pEditableText.style.color = "";
         pEditableText.style.textAlign = "left";
         pEditableText.style.textTransform = "none";
         pEditableText.style.fontStyle = "normal";
+        const canvasLabel = document.getElementById("p-canvas-label");
+        const canvasFont = document.getElementById("p-canvas-font-name");
+        if (canvasLabel) { canvasLabel.style.color = ""; canvasLabel.style.opacity = ""; }
+        if (canvasFont) { canvasFont.style.color = ""; canvasFont.style.opacity = ""; }
       }
 
       updatePlaygroundValues();
@@ -2731,7 +2801,11 @@ function initPremiumInteractions(font) {
         const cssCode = `/* CSS rules for ${font.name} */\n.heading-text {\n  font-family: ${fam}, serif;\n  font-weight: 500;\n}`;
         navigator.clipboard.writeText(cssCode).then(() => {
           window.FontVaultSFX?.play("copy");
-          alert("CSS rules copied to clipboard successfully!");
+          if (window.showToast) {
+            window.showToast(`CSS rules for ${font.name} copied!`, "success");
+          } else {
+            alert("CSS rules copied to clipboard successfully!");
+          }
         });
       });
     }
@@ -2768,7 +2842,11 @@ function initPremiumInteractions(font) {
       btn.addEventListener("click", () => {
         navigator.clipboard.writeText(window.location.href).then(() => {
           window.FontVaultSFX?.play("copy");
-          alert("Link to specimen copied to clipboard!");
+          if (window.showToast) {
+            window.showToast("Specimen link copied to clipboard!", "success");
+          } else {
+            alert("Link to specimen copied to clipboard!");
+          }
         });
       });
     }
@@ -2889,19 +2967,30 @@ function updateGlyphGuidelines(fontName) {
 }
 
 function getFontWeights(font) {
+  const weights = new Set();
+  if (Array.isArray(font.axes)) {
+    const wghtAxis = font.axes.find(a => a && a.tag === 'wght');
+    if (wghtAxis) {
+      const minW = Math.max(100, Math.ceil((Number(wghtAxis.min) || 100) / 100) * 100);
+      const maxW = Math.min(900, Math.floor((Number(wghtAxis.max) || 900) / 100) * 100);
+      for (let w = minW; w <= maxW; w += 100) {
+        weights.add(w);
+      }
+    }
+  }
   if (font.variants && Array.isArray(font.variants)) {
-    const weights = new Set();
     font.variants.forEach(v => {
-      const match = v.match(/\d+/);
+      const match = String(v).match(/\d+/);
       if (match) {
-        weights.add(parseInt(match[0], 10));
+        const w = parseInt(match[0], 10);
+        if (w >= 100 && w <= 900) weights.add(w);
       } else if (v === 'regular' || v === 'italic') {
         weights.add(400);
       }
     });
-    if (weights.size > 0) {
-      return Array.from(weights).sort((a, b) => a - b);
-    }
+  }
+  if (weights.size > 0) {
+    return Array.from(weights).sort((a, b) => a - b);
   }
   if (font.provider === 'google' || font.provider === 'fontshare' || font.provider === 'adobe') {
     if (font.stylesCount === 1) return [400];
