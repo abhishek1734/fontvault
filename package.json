@@ -1,0 +1,14 @@
+{
+  "name": "fontvault",
+  "version": "2.0.0",
+  "description": "FontVault centralized multi-source font discovery platform (zero-cost architecture)",
+  "private": true,
+  "scripts": {
+    "sync:catalog": "node scripts/sync-catalog.mjs",
+    "dev": "node scripts/dev-server.mjs",
+    "test:providers": "node scripts/test-providers.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

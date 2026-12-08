@@ -626,7 +626,7 @@
   <section class="main-container" id="font-library-section">
     <div class="explore-header-row">
       <h2 class="section-title">Explore Fonts</h2>
-      <div class="font-results-count" id="font-results-count">Showing 222 typefaces</div>
+      <div class="font-results-count" id="font-results-count">Loading verified typefaces...</div>
     </div>
 
     <!-- UNIFIED STICKY CONTROLS (Smooth Dual-Row Slots & Multi-Select) -->
@@ -646,14 +646,24 @@
       <!-- ROW 2: Multi-select Filters on left + Slot for wide preview cluster when unscrolled -->
       <div class="sticky-row-secondary" id="sticky-controls-bottom-tier">
         <div class="refinement-dropdowns">
-          <!-- Provider Dropdown (Multi-Select) -->
+          <!-- Source Library Dropdown (Multi-Select across 18 Sources) -->
           <div class="filter-dropdown-wrapper" id="provider-dropdown-wrapper">
             <button type="button" class="filter-dropdown-btn" id="provider-filter-btn" aria-haspopup="true" aria-expanded="false">
               <span class="dropdown-label-prefix">Source:</span>
-              <span class="dropdown-selected-val" id="provider-selected-val">All Providers</span>
+              <span class="dropdown-selected-val" id="provider-selected-val">All Sources</span>
               <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-            <div class="filter-dropdown-menu filter-multiselect-menu" id="provider-dropdown-menu"></div>
+            <div class="filter-dropdown-menu filter-multiselect-menu filter-scroll-menu" id="provider-dropdown-menu"></div>
+          </div>
+
+          <!-- License Dropdown (Multi-Select) -->
+          <div class="filter-dropdown-wrapper" id="license-dropdown-wrapper">
+            <button type="button" class="filter-dropdown-btn" id="license-filter-btn" aria-haspopup="true" aria-expanded="false">
+              <span class="dropdown-label-prefix">License:</span>
+              <span class="dropdown-selected-val" id="license-selected-val">All Licenses</span>
+              <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="filter-dropdown-menu filter-multiselect-menu" id="license-dropdown-menu"></div>
           </div>
 
           <!-- Mood Dropdown (Multi-Select) -->
@@ -665,6 +675,14 @@
             </button>
             <div class="filter-dropdown-menu filter-multiselect-menu" id="mood-dropdown-menu"></div>
           </div>
+
+          <!-- Quick Capability & License Toggles -->
+          <button type="button" class="filter-dropdown-btn filter-toggle-pill" id="commercial-toggle-btn" aria-pressed="false" title="Show only fonts verified free for commercial use">
+            <span>Commercial Use</span>
+          </button>
+          <button type="button" class="filter-dropdown-btn filter-toggle-pill" id="variable-toggle-btn" aria-pressed="false" title="Show only variable axis fonts">
+            <span>Variable</span>
+          </button>
 
           <!-- Active Filter Tags Strip & Clear All -->
           <div class="active-filters-strip" id="active-filters-strip">
@@ -697,6 +715,22 @@
                   <span>px</span>
                   <span id="global-size-reset" class="size-reset-btn" role="button" aria-label="Reset font size to default">Reset</span>
                 </div>
+              </div>
+              <!-- Weight Selector -->
+              <div class="toolbar-weight-wrap">
+                <span>WEIGHT</span>
+                <select id="global-weight-select" class="toolbar-weight-select" aria-label="Adjust font preview weight">
+                  <option value="default">Auto</option>
+                  <option value="100">100 Thin</option>
+                  <option value="200">200 ExtraLight</option>
+                  <option value="300">300 Light</option>
+                  <option value="400" selected>400 Regular</option>
+                  <option value="500">500 Medium</option>
+                  <option value="600">600 SemiBold</option>
+                  <option value="700">700 Bold</option>
+                  <option value="800">800 ExtraBold</option>
+                  <option value="900">900 Black</option>
+                </select>
               </div>
               <!-- View / Layout Toggle -->
               <div class="toolbar-display-wrap">

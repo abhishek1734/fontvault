@@ -1,0 +1,328 @@
+{
+  "generatedAt": "2026-12-08T16:25:38.627Z",
+  "rawEntriesCount": 6412,
+  "canonicalCount": 2373,
+  "deduplicatedCount": 4039,
+  "variableCount": 652,
+  "commercialCount": 2298,
+  "verifiedCount": 2302,
+  "libraryCounts": {
+    "google-fonts": 1961,
+    "fontshare": 100,
+    "adobe-fonts": 60,
+    "velvetyne": 16,
+    "collletttivo": 15,
+    "league-of-moveable-type": 14,
+    "uncut": 6,
+    "open-foundry": 5,
+    "free-faces": 3,
+    "font-squirrel": 9,
+    "fonts-arena": 6,
+    "fontsource": 2191,
+    "bunny-fonts": 1973,
+    "use-and-modify": 2,
+    "omnibus-type": 23,
+    "indestructible-type": 9,
+    "tunera": 8,
+    "font-library": 3,
+    "local-assets": 4
+  },
+  "licenseCounts": {
+    "OFL-1.1": 2230,
+    "ITF-FFL": 64,
+    "Unverified": 11,
+    "Adobe-CC": 60,
+    "Apache-2.0": 1,
+    "MIT": 3,
+    "Personal-Only": 4
+  },
+  "categoryCounts": {
+    "Sans-Serif": 932,
+    "Serif": 410,
+    "Monospace": 93,
+    "Display": 559,
+    "Script": 379
+  },
+  "libraries": [
+    {
+      "id": "google-fonts",
+      "name": "Google Fonts",
+      "tier": "api",
+      "homepage": "https://fonts.google.com",
+      "count": 1961
+    },
+    {
+      "id": "fontshare",
+      "name": "Fontshare",
+      "tier": "api",
+      "homepage": "https://www.fontshare.com",
+      "count": 100
+    },
+    {
+      "id": "adobe-fonts",
+      "name": "Adobe Fonts",
+      "tier": "restricted-metadata",
+      "homepage": "https://fonts.adobe.com",
+      "count": 60
+    },
+    {
+      "id": "velvetyne",
+      "name": "Velvetyne",
+      "tier": "git-repo",
+      "homepage": "https://velvetyne.fr",
+      "count": 16
+    },
+    {
+      "id": "collletttivo",
+      "name": "Collletttivo",
+      "tier": "git-repo",
+      "homepage": "https://www.collletttivo.it",
+      "count": 15
+    },
+    {
+      "id": "league-of-moveable-type",
+      "name": "The League of Moveable Type",
+      "tier": "git-repo",
+      "homepage": "https://www.theleagueofmoveabletype.com",
+      "count": 14
+    },
+    {
+      "id": "uncut",
+      "name": "UNCUT",
+      "tier": "curated",
+      "homepage": "https://uncut.wtf",
+      "count": 6
+    },
+    {
+      "id": "open-foundry",
+      "name": "Open Foundry",
+      "tier": "curated",
+      "homepage": "https://open-foundry.com",
+      "count": 5
+    },
+    {
+      "id": "free-faces",
+      "name": "Free Faces",
+      "tier": "curated",
+      "homepage": "https://www.freefaces.gallery",
+      "count": 3
+    },
+    {
+      "id": "font-squirrel",
+      "name": "Font Squirrel",
+      "tier": "api-curated",
+      "homepage": "https://www.fontsquirrel.com",
+      "count": 9
+    },
+    {
+      "id": "fonts-arena",
+      "name": "Fonts Arena",
+      "tier": "curated",
+      "homepage": "https://fontsarena.com",
+      "count": 6
+    },
+    {
+      "id": "fontsource",
+      "name": "Fontsource",
+      "tier": "api",
+      "homepage": "https://fontsource.org",
+      "count": 2191
+    },
+    {
+      "id": "bunny-fonts",
+      "name": "Bunny Fonts",
+      "tier": "api",
+      "homepage": "https://fonts.bunny.net",
+      "count": 1973
+    },
+    {
+      "id": "use-and-modify",
+      "name": "Use & Modify",
+      "tier": "curated",
+      "homepage": "https://usemodify.com",
+      "count": 2
+    },
+    {
+      "id": "omnibus-type",
+      "name": "Omnibus-Type",
+      "tier": "git-repo",
+      "homepage": "https://www.omnibus-type.com",
+      "count": 23
+    },
+    {
+      "id": "indestructible-type",
+      "name": "Indestructible Type",
+      "tier": "git-repo",
+      "homepage": "https://indestructibletype.com",
+      "count": 9
+    },
+    {
+      "id": "tunera",
+      "name": "Tunera Type Foundry",
+      "tier": "curated",
+      "homepage": "https://www.tunera.xyz",
+      "count": 8
+    },
+    {
+      "id": "font-library",
+      "name": "Font Library",
+      "tier": "curated",
+      "homepage": "https://fontlibrary.org",
+      "count": 3
+    }
+  ],
+  "adapters": [
+    {
+      "id": "google-fonts",
+      "name": "Google Fonts",
+      "tier": "api",
+      "status": "ok",
+      "rawCount": 1961,
+      "durationMs": 729
+    },
+    {
+      "id": "fontshare",
+      "name": "Fontshare",
+      "tier": "api",
+      "status": "ok",
+      "rawCount": 100,
+      "durationMs": 1534
+    },
+    {
+      "id": "adobe-fonts",
+      "name": "Adobe Fonts",
+      "tier": "restricted-metadata",
+      "status": "ok",
+      "rawCount": 60,
+      "durationMs": 11837
+    },
+    {
+      "id": "velvetyne",
+      "name": "Velvetyne",
+      "tier": "git-repo",
+      "status": "ok",
+      "rawCount": 16,
+      "durationMs": 4843
+    },
+    {
+      "id": "collletttivo",
+      "name": "Collletttivo",
+      "tier": "git-repo",
+      "status": "ok",
+      "rawCount": 15,
+      "durationMs": 16915
+    },
+    {
+      "id": "league-of-moveable-type",
+      "name": "The League of Moveable Type",
+      "tier": "git-repo",
+      "status": "ok",
+      "rawCount": 14,
+      "durationMs": 12991
+    },
+    {
+      "id": "uncut",
+      "name": "UNCUT",
+      "tier": "curated",
+      "status": "ok",
+      "rawCount": 6,
+      "durationMs": 1
+    },
+    {
+      "id": "open-foundry",
+      "name": "Open Foundry",
+      "tier": "curated",
+      "status": "ok",
+      "rawCount": 5,
+      "durationMs": 0
+    },
+    {
+      "id": "free-faces",
+      "name": "Free Faces",
+      "tier": "curated",
+      "status": "ok",
+      "rawCount": 3,
+      "durationMs": 0
+    },
+    {
+      "id": "font-squirrel",
+      "name": "Font Squirrel",
+      "tier": "api-curated",
+      "status": "ok",
+      "rawCount": 9,
+      "durationMs": 50
+    },
+    {
+      "id": "fonts-arena",
+      "name": "Fonts Arena",
+      "tier": "curated",
+      "status": "ok",
+      "rawCount": 6,
+      "durationMs": 1
+    },
+    {
+      "id": "fontsource",
+      "name": "Fontsource",
+      "tier": "api",
+      "status": "ok",
+      "rawCount": 2193,
+      "durationMs": 396
+    },
+    {
+      "id": "bunny-fonts",
+      "name": "Bunny Fonts",
+      "tier": "api",
+      "status": "ok",
+      "rawCount": 1975,
+      "durationMs": 256
+    },
+    {
+      "id": "use-and-modify",
+      "name": "Use & Modify",
+      "tier": "curated",
+      "status": "ok",
+      "rawCount": 2,
+      "durationMs": 0
+    },
+    {
+      "id": "omnibus-type",
+      "name": "Omnibus-Type",
+      "tier": "git-repo",
+      "status": "ok",
+      "rawCount": 23,
+      "durationMs": 8959
+    },
+    {
+      "id": "indestructible-type",
+      "name": "Indestructible Type",
+      "tier": "git-repo",
+      "status": "ok",
+      "rawCount": 9,
+      "durationMs": 5523
+    },
+    {
+      "id": "tunera",
+      "name": "Tunera Type Foundry",
+      "tier": "curated",
+      "status": "ok",
+      "rawCount": 8,
+      "durationMs": 1
+    },
+    {
+      "id": "font-library",
+      "name": "Font Library",
+      "tier": "curated",
+      "status": "ok",
+      "rawCount": 3,
+      "durationMs": 0
+    },
+    {
+      "id": "custom",
+      "name": "Local Assets",
+      "tier": "local",
+      "status": "ok",
+      "rawCount": 4,
+      "durationMs": 1
+    }
+  ]
+}

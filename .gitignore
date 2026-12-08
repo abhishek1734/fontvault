@@ -2,6 +2,7 @@ config.js
 __pycache__/
 *.pyc
 gemini_usage.json
+.env
 .env.local
 test_gemini.html
 test_origin.py

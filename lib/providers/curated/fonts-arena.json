@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Inter",
+    "slug": "inter",
+    "foundry": "RSMS",
+    "designers": ["Rasmus Andersson"],
+    "category": "Sans-Serif",
+    "license": "OFL-1.1",
+    "isVariable": true,
+    "externalUrl": "https://fontsarena.com/inter-by-rasmus-andersson/",
+    "description": "Curated UI sans-serif documented with commercial/OFL terms on FontsArena.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Plus Jakarta Sans",
+    "slug": "plus-jakarta-sans",
+    "foundry": "Tokotype",
+    "designers": ["Gumpita Rahayu"],
+    "category": "Sans-Serif",
+    "license": "OFL-1.1",
+    "isVariable": true,
+    "externalUrl": "https://fontsarena.com/plus-jakarta-sans-by-tokotype/",
+    "description": "Geometric sans-serif featured on FontsArena under SIL OFL.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Work Sans",
+    "slug": "work-sans",
+    "foundry": "Wei Huang",
+    "designers": ["Wei Huang"],
+    "category": "Sans-Serif",
+    "license": "OFL-1.1",
+    "isVariable": true,
+    "externalUrl": "https://fontsarena.com/work-sans-by-wei-huang/",
+    "description": "Screen-optimized grotesque featured on FontsArena.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Manrope",
+    "slug": "manrope",
+    "foundry": "Michael Sharanda",
+    "designers": ["Michael Sharanda"],
+    "category": "Sans-Serif",
+    "license": "OFL-1.1",
+    "isVariable": true,
+    "externalUrl": "https://fontsarena.com/manrope-by-mikhail-sharanda/",
+    "description": "Modern semi-condensed geometric sans featured on FontsArena.",
+    "previewAllowed": false
+  },
+  {
+    "name": "JetBrains Mono",
+    "slug": "jetbrains-mono",
+    "foundry": "JetBrains",
+    "designers": ["Philipp Nurullin"],
+    "category": "Monospace",
+    "license": "OFL-1.1",
+    "isVariable": true,
+    "externalUrl": "https://fontsarena.com/jetbrains-mono-by-jetbrains/",
+    "description": "Developer monospace with coding ligatures curated on FontsArena.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Bricolage Grotesque",
+    "slug": "bricolage-grotesque",
+    "foundry": "Ateliers Mathieu Triay",
+    "designers": ["Mathieu Triay"],
+    "category": "Display",
+    "license": "OFL-1.1",
+    "isVariable": true,
+    "externalUrl": "https://fontsarena.com/bricolage-grotesque-by-mathieu-triay/",
+    "description": "Expressive variable grotesque featured on FontsArena.",
+    "previewAllowed": false
+  }
+]

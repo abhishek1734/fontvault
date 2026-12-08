@@ -59,7 +59,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       // Non-blocking fallback
     }
 
-    const font = fontsData.find(f => f.id === fontId);
+    let font = fontsData.find(f => f.id === fontId || f.canonicalId === fontId || f.slug === fontId);
+    try {
+      const apiResp = await fetch(`/api/fonts?id=${encodeURIComponent(fontId)}`);
+      if (apiResp.ok && (apiResp.headers.get('content-type') || '').includes('json')) {
+        const apiData = await apiResp.json();
+        if (apiData.font) font = apiData.font;
+      }
+    } catch (_) { /* Fallback silently to local fontsData */ }
     if (!font) {
       root.innerHTML = `
         <div style="text-align:center; padding:10rem 2rem;">
@@ -497,67 +504,80 @@ const FD_ICONS = {
 };
 
 function getContextualCTA(font) {
-  const provider = (font.provider || '').toLowerCase();
-  const url = font.downloadUrl || '';
+  const provider = (font.primarySourceId || font.provider || '').toLowerCase();
+  const url = font.downloadUrl || (font.sources && font.sources[0]?.externalUrl) || '';
+  const lic = font.license || {};
+  const isUnverified = lic.verificationStatus === 'unverified';
+  const isAdobeFont = provider === 'adobe' || provider === 'adobe-fonts' || url.includes('fonts.adobe.com');
 
-  if (provider === 'google' || url.includes('fonts.google.com')) {
+  if (isAdobeFont) {
     return {
-      label: 'Download Font',
-      floatingLabel: 'Download',
-      subtext: 'Open Font License (OFL) · Available for 100% free commercial and personal use.',
-      badge: 'Open Font License',
-      url: url && url !== '#' ? url : `https://fonts.google.com/specimen/${encodeURIComponent(font.name)}`,
+      label: 'View on Adobe Fonts',
+      floatingLabel: 'Adobe CC',
+      subtext: 'Requires an active Adobe Creative Cloud subscription. Font binaries cannot be downloaded or redistributed.',
+      badge: lic.label || 'Creative Cloud License',
+      url: url && url !== '#' ? url : `https://fonts.adobe.com/fonts/${font.slug || font.id}`,
       icon: 'download',
-      isExternal: true
+      isExternal: true,
+      proxyAllowed: false
     };
   }
-  if (provider === 'fontshare' || url.includes('fontshare.com')) {
+  if (isUnverified || font.downloadAllowed === false) {
     return {
-      label: 'Download Font',
-      floatingLabel: 'Download',
-      subtext: 'Indian Type Foundry (ITF) Free License · 100% free for commercial use.',
-      badge: 'ITF Free License',
-      url: url && url !== '#' ? url : `https://www.fontshare.com/fonts/${font.id || font.slug || font.name.toLowerCase().replace(/\s+/g, '-')}`,
+      label: 'Visit Official Source',
+      floatingLabel: 'Source',
+      subtext: 'License unverified on index. Verify commercial & webfont permissions directly at the official source.',
+      badge: lic.label || 'Unverified License',
+      url: url && url !== '#' ? url : '#',
       icon: 'download',
-      isExternal: true
+      isExternal: true,
+      proxyAllowed: false
     };
   }
-  if (provider === 'adobe' || url.includes('fonts.adobe.com') || font.adobeKitId) {
+  if (lic.spdx === 'ITF-FFL' || provider === 'fontshare') {
     return {
       label: 'Download Font',
       floatingLabel: 'Download',
-      subtext: 'Included with Adobe Creative Cloud subscription · Web & desktop publishing rights.',
-      badge: 'Creative Cloud License',
-      url: url && url !== '#' ? url : `https://fonts.adobe.com/fonts/${font.id || font.slug || font.name.toLowerCase().replace(/\s+/g, '-')}`,
+      subtext: `${lic.label || 'Indian Type Foundry Free License'} · Commercial use allowed; binary modification/repackaging prohibited.`,
+      badge: lic.label || 'ITF Free License',
+      url: url && url !== '#' ? url : `https://www.fontshare.com/fonts/${font.slug || font.id}`,
       icon: 'download',
-      isExternal: true
+      isExternal: true,
+      proxyAllowed: Boolean(font.proxyAllowed)
     };
   }
-  if (provider === 'dafont' || url.includes('dafont.com')) {
+  if (lic.spdx === 'Personal-Only') {
     return {
-      label: 'Download Font',
-      floatingLabel: 'Download',
-      subtext: 'Author-distributed typeface · Check individual license terms for commercial usage.',
-      badge: 'Author License',
-      url: url && url !== '#' ? url : 'https://www.dafont.com/',
+      label: 'Official Page (Personal)',
+      floatingLabel: 'Personal',
+      subtext: 'Free for personal projects only. Obtain a commercial license from the foundry for client or business use.',
+      badge: 'Personal Use Only',
+      url: url && url !== '#' ? url : '#',
       icon: 'download',
-      isExternal: true
+      isExternal: true,
+      proxyAllowed: false
     };
   }
   return {
     label: 'Download Font',
     floatingLabel: 'Download',
-    subtext: 'Direct font package download with webfont and desktop distribution formats.',
-    badge: 'Direct Download',
+    subtext: `${lic.label || 'SIL Open Font License 1.1'} · Verified free for commercial and personal use.`,
+    badge: lic.label || lic.spdx || 'Open License',
     url: url || '#',
     icon: 'download',
-    isExternal: false
+    isExternal: !font.proxyAllowed,
+    proxyAllowed: Boolean(font.proxyAllowed)
   };
 }
 
 function renderFontDetails(font) {
   const root = document.getElementById('font-detail-root');
-  const fam = font.cssFamily || `'${font.name}'`;
+  const canPreview = font.previewAllowed !== false;
+  const fam = canPreview ? (font.cssFamily || `'${font.name}'`) : 'var(--font-display)';
+  const sourceList = Array.isArray(font.sources) && font.sources.length
+    ? font.sources
+    : [{ sourceId: font.primarySourceId || font.provider || 'custom', sourceName: (window.getFontSourceLabel ? window.getFontSourceLabel(font.primarySourceId || font.provider) : font.provider), externalUrl: font.downloadUrl || '' }];
+  const lic = font.license || {};
   
   const weights = getFontWeights(font);
   const defaultWeight = weights.includes(400) ? 400 : weights[0];
@@ -661,10 +681,11 @@ function renderFontDetails(font) {
         <div class="hero-tags-pill-row">
           <span class="hero-tag-pill">${font.style || font.category || 'Serif'}</span>
           <span class="hero-tag-pill">${font.mood || 'Refined'}</span>
-          <span class="hero-tag-pill">${font.price || 'Free Font'}</span>
+          <span class="hero-tag-pill">${cta.badge}</span>
           <span class="hero-tag-pill">${weights.length} Weights</span>
           ${font.isVariable || font.name.toLowerCase().includes('variable') ? '<span class="hero-tag-pill accent-tag">Variable</span>' : ''}
         </div>
+        ${!canPreview ? `<p style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--signal-red, #eb4432); margin-top: 0.75rem;">Live webfont preview disabled for this entry to respect ${cta.badge} restrictions. Inspect specimen at official source.</p>` : ''}
 
         <p class="hero-font-description">
           ${editorialDesc}
@@ -1550,9 +1571,17 @@ function renderFontDetails(font) {
       <div class="container">
         <div class="download-cta-banner cascade-item">
           <div class="mesh-glow" style="opacity: 0.1;"></div>
-          <span class="cta-banner-kicker">Curated Distribution Source</span>
+          <span class="cta-banner-kicker">Curated Distribution Source &middot; ${sourceList.length} ${sourceList.length === 1 ? 'Library' : 'Libraries'}</span>
           <h2 class="download-banner-title">Ready to build with ${font.name}?</h2>
           <p class="cta-banner-licensing-sub">${cta.subtext}</p>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:center; margin-top:1.25rem; z-index:2;">
+            <span class="hero-tag-pill">${lic.commercialUse === true ? '✓ Commercial Use' : (lic.commercialUse === false ? '✕ Non-Commercial / Sub Required' : '? Commercial Unverified')}</span>
+            <span class="hero-tag-pill">${lic.modificationAllowed ? '✓ Modification Allowed' : '✕ No Modification'}</span>
+            <span class="hero-tag-pill">${lic.redistributionAllowed ? '✓ Redistribution Allowed' : '✕ No Redistribution'}</span>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; justify-content:center; margin-top:1rem; z-index:2;">
+            ${sourceList.map(s => s.externalUrl ? `<a href="${s.externalUrl}" target="_blank" rel="noopener noreferrer" class="hero-tag-pill" style="text-decoration:none; border-color: var(--border-color);">${s.sourceName || s.sourceId} ↗</a>` : `<span class="hero-tag-pill">${s.sourceName || s.sourceId}</span>`).join('')}
+          </div>
           <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; z-index: 2; margin-top: 2rem;">
             <button class="cta-btn cta-primary" id="btn-banner-download" style="padding: 1.2rem 3.5rem; font-size: 1.05rem;">
               ${FD_ICONS.download} ${cta.label}
@@ -2471,10 +2500,21 @@ function initPremiumInteractions(font) {
         if (window.FontVaultAnalytics) {
           window.FontVaultAnalytics.trackDownload(font.name, ext);
         }
+
+        // Strict policy guard: never proxy/download restricted, non-redistributable, or unverified fonts
+        if (font.proxyAllowed !== true || !font.downloadAllowed) {
+          window.open(url, '_blank', 'noopener,noreferrer');
+          window.FontVaultSFX?.play("info");
+          if (window.showToast) {
+            window.showToast(`Opening official source for ${font.name}...`, "info", 3500);
+          }
+          return;
+        }
+
         const safeName = (font.name || 'font').replace(/[^a-zA-Z0-9_\- ]/g, '').replace(/\s+/g, '_');
         const safeFilename = `${safeName}${isGoogleFont ? '_fonts' : ''}.${ext}`;
 
-        const isAdobeFont = font.provider === 'adobe' || url.includes('fonts.adobe.com');
+        const isAdobeFont = font.provider === 'adobe' || font.primarySourceId === 'adobe-fonts' || url.includes('fonts.adobe.com');
         const isFontshare = font.provider === 'fontshare' || url.includes('fontshare.com');
 
         btn.textContent = '↓ Fetching...';
@@ -2489,10 +2529,10 @@ function initPremiumInteractions(font) {
 
         try {
           let proxyUrl;
-          if (isGoogleFont || isAdobeFont || isFontshare) {
-            proxyUrl = `/api/download?family=${encodeURIComponent(font.name)}&filename=${encodeURIComponent(safeFilename)}`;
+          if (isGoogleFont || isFontshare) {
+            proxyUrl = `/api/download?id=${encodeURIComponent(font.id || font.canonicalId || '')}&family=${encodeURIComponent(font.name)}&filename=${encodeURIComponent(safeFilename)}`;
           } else {
-            proxyUrl = `/api/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent(safeFilename)}`;
+            proxyUrl = `/api/download?id=${encodeURIComponent(font.id || font.canonicalId || '')}&url=${encodeURIComponent(url)}&filename=${encodeURIComponent(safeFilename)}`;
           }
 
           const resp = await fetch(proxyUrl);

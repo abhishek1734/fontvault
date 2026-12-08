@@ -20,8 +20,9 @@ const trendingFontIds = [
 //  FILTER CONFIG & STATE
 // ─────────────────────────────────────────────────
 const filterGroups = {
-  "Provider":     ["All Providers","Adobe Fonts","Google Fonts","Fontshare","Dafont"],
-  "Availability": ["All","Free","Free for Personal","Premium","Custom"],
+  "Provider":     ["All Sources", ...(window.FONTVAULT_LIBRARIES || []).map(l => l.id)],
+  "License":      ["All Licenses", ...(window.FONTVAULT_LICENSE_FILTERS || []).map(l => l.id)],
+  "Availability": ["All","Free","Free for Personal","Subscription","Unverified","Custom"],
   "Style":        ["Serif","Sans-Serif","Display","Monospace","Script"],
   "Mood":         ["Elegant","Minimal","Vintage","Bold","Playful","Formal","Modern"],
   "Use Case":     ["Editorial","UI","Poster","Web","Packaging","Branding"]
@@ -29,11 +30,40 @@ const filterGroups = {
 
 let activeFilters = {
   "Provider":     new Set(),
+  "License":      new Set(),
+  "Commercial":   false,
+  "Variable":     false,
   "Availability": "All",
   "Style":        null,
   "Mood":         new Set(),
   "Use Case":     null,
   "Favorites":    false
+};
+
+window.fontLookupMap = new Map();
+function registerLoadedFonts(list) {
+  (list || []).forEach(f => {
+    if (f && (f.id || f.canonicalId)) {
+      window.fontLookupMap.set(f.id || f.canonicalId, f);
+    }
+  });
+}
+if (typeof fontsData !== "undefined") registerLoadedFonts(fontsData);
+function findFontById(id) {
+  return window.fontLookupMap.get(id) || (typeof fontsData !== "undefined" ? fontsData.find(f => f.id === id || f.canonicalId === id) : null);
+}
+
+const apiCatalogState = {
+  available: true,
+  page: 1,
+  limit: 24,
+  total: typeof fontsData !== "undefined" ? fontsData.length : 0,
+  catalogTotal: window.FONTVAULT_STATS?.canonicalCount || (typeof fontsData !== "undefined" ? fontsData.length : 0),
+  items: [],
+  stats: window.FONTVAULT_STATS || null,
+  requestToken: 0,
+  loading: false,
+  abortController: null
 };
 
 window.searchQuery = "";
@@ -147,10 +177,16 @@ const filterDescriptions = {
 function getSelectedProviders() {
   if (activeFilters["Provider"] instanceof Set) return activeFilters["Provider"];
   if (Array.isArray(activeFilters["Provider"])) return new Set(activeFilters["Provider"]);
-  if (typeof activeFilters["Provider"] === "string" && activeFilters["Provider"] !== "All Providers") {
-    const provMap = { "Google Fonts": "google", "Fontshare": "fontshare", "Dafont": "dafont", "Adobe Fonts": "adobe" };
+  if (typeof activeFilters["Provider"] === "string" && activeFilters["Provider"] !== "All Providers" && activeFilters["Provider"] !== "All Sources") {
+    const provMap = { "Google Fonts": "google-fonts", "Fontshare": "fontshare", "Adobe Fonts": "adobe-fonts", "google": "google-fonts", "adobe": "adobe-fonts" };
     return new Set([provMap[activeFilters["Provider"]] || activeFilters["Provider"].toLowerCase()]);
   }
+  return new Set();
+}
+
+function getSelectedLicenses() {
+  if (activeFilters["License"] instanceof Set) return activeFilters["License"];
+  if (Array.isArray(activeFilters["License"])) return new Set(activeFilters["License"]);
   return new Set();
 }
 
@@ -179,7 +215,7 @@ function setupFilterDropdownToggles() {
   if (filterDropdownTogglesInitialized) return;
   filterDropdownTogglesInitialized = true;
 
-  ["provider", "mood"].forEach(type => {
+  ["provider", "license", "mood"].forEach(type => {
     const btn = document.getElementById(`${type}-filter-btn`);
     const menu = document.getElementById(`${type}-dropdown-menu`);
     if (btn && menu) {
@@ -199,6 +235,19 @@ function setupFilterDropdownToggles() {
 function updateResultsCounter() {
   const countEl = document.getElementById("font-results-count");
   if (!countEl) return;
+  if (apiCatalogState.available && !activeFilters["Favorites"] && apiCatalogState.stats) {
+    if (apiCatalogState.loading) {
+      countEl.textContent = "Updating typefaces...";
+      return;
+    }
+    const totalShown = apiCatalogState.total ?? apiCatalogState.stats.canonicalCount;
+    const catTotal = apiCatalogState.catalogTotal || apiCatalogState.stats.canonicalCount;
+    const libCount = (apiCatalogState.stats.libraries || []).filter(l => l.count > 0).length || 18;
+    countEl.textContent = totalShown === catTotal
+      ? `Showing ${catTotal.toLocaleString()} verified typefaces across ${libCount} libraries`
+      : `Showing ${totalShown.toLocaleString()} of ${catTotal.toLocaleString()} typefaces`;
+    return;
+  }
   const filtered = getFilteredFonts();
   const total = fontsData.length;
   if (filtered.length === total) {
@@ -231,18 +280,45 @@ function renderActiveTags() {
     });
   }
 
-  // Multi-select providers
+  // Multi-select providers (18 libraries)
   const selProviders = getSelectedProviders();
-  const provNames = { google: "Google Fonts", fontshare: "Fontshare", adobe: "Adobe Fonts", dafont: "Dafont" };
   selProviders.forEach(pKey => {
+    const lib = (window.FONTVAULT_LIBRARIES || []).find(l => l.id === pKey);
     activeItems.push({
-      label: provNames[pKey] || pKey,
+      label: lib ? lib.name : pKey,
       clear: () => {
         selProviders.delete(pKey);
         activeFilters["Provider"] = selProviders;
       }
     });
   });
+
+  // Multi-select licenses
+  const selLicenses = getSelectedLicenses();
+  selLicenses.forEach(lKey => {
+    const lic = (window.FONTVAULT_LICENSE_FILTERS || []).find(l => l.id === lKey);
+    activeItems.push({
+      label: lic ? lic.name : lKey,
+      clear: () => {
+        selLicenses.delete(lKey);
+        activeFilters["License"] = selLicenses;
+      }
+    });
+  });
+
+  if (activeFilters["Commercial"]) {
+    activeItems.push({
+      label: "Commercial Use",
+      clear: () => { activeFilters["Commercial"] = false; }
+    });
+  }
+
+  if (activeFilters["Variable"]) {
+    activeItems.push({
+      label: "Variable Fonts",
+      clear: () => { activeFilters["Variable"] = false; }
+    });
+  }
 
   // Multi-select moods
   const selMoods = getSelectedMoods();
@@ -301,9 +377,13 @@ function updateCategoryCounts() {
 
 function updateClearButtonVisibility() {
   const selProviders = getSelectedProviders();
+  const selLicenses = getSelectedLicenses();
   const selMoods = getSelectedMoods();
 
   const hasActive = selProviders.size > 0 ||
+    selLicenses.size > 0 ||
+    Boolean(activeFilters["Commercial"]) ||
+    Boolean(activeFilters["Variable"]) ||
     activeFilters["Availability"] !== "All" ||
     Boolean(activeFilters["Style"]) ||
     selMoods.size > 0 ||
@@ -315,11 +395,25 @@ function updateClearButtonVisibility() {
   if (clearBtn) {
     clearBtn.style.display = hasActive ? "inline-block" : "none";
   }
+
+  const commBtn = document.getElementById("commercial-toggle-btn");
+  if (commBtn) {
+    commBtn.classList.toggle("active", Boolean(activeFilters["Commercial"]));
+    commBtn.setAttribute("aria-pressed", String(Boolean(activeFilters["Commercial"])));
+  }
+  const varBtn = document.getElementById("variable-toggle-btn");
+  if (varBtn) {
+    varBtn.classList.toggle("active", Boolean(activeFilters["Variable"]));
+    varBtn.setAttribute("aria-pressed", String(Boolean(activeFilters["Variable"])));
+  }
 }
 
 function clearAllFilters() {
   activeFilters = {
     "Provider": new Set(),
+    "License": new Set(),
+    "Commercial": false,
+    "Variable": false,
     "Availability": "All",
     "Style": null,
     "Mood": new Set(),
@@ -438,29 +532,24 @@ function setupFilters() {
   setupFilterDropdownToggles();
   setupStickyControls();
 
-  // 1. Calculate dynamic category counts
+  // 1. Calculate dynamic category & provider counts (prefer full catalog stats if available)
+  const catStats = apiCatalogState.stats?.categoryCounts;
   const counts = {
-    all: fontsData.length,
-    "Sans-Serif": 0,
-    "Serif": 0,
-    "Display": 0,
-    "Monospace": 0,
-    "Script": 0,
+    all: apiCatalogState.stats?.canonicalCount || fontsData.length,
+    "Sans-Serif": catStats ? (catStats["Sans-Serif"] || 0) : 0,
+    "Serif": catStats ? (catStats["Serif"] || 0) : 0,
+    "Display": catStats ? (catStats["Display"] || 0) : 0,
+    "Monospace": catStats ? (catStats["Monospace"] || 0) : 0,
+    "Script": catStats ? (catStats["Script"] || 0) : 0,
     saved: window.favoritesSet ? window.favoritesSet.size : 0
   };
 
-  const providerCounts = {
-    google: 0,
-    fontshare: 0,
-    adobe: 0,
-    dafont: 0
-  };
-
+  const libCounts = apiCatalogState.stats?.libraryCounts || {};
+  const licCounts = apiCatalogState.stats?.licenseCounts || {};
   const moodCounts = {};
 
   fontsData.forEach(f => {
-    if (counts[f.style] !== undefined) counts[f.style]++;
-    if (providerCounts[f.provider] !== undefined) providerCounts[f.provider]++;
+    if (!catStats && counts[f.style] !== undefined) counts[f.style]++;
     if (f.mood) {
       moodCounts[f.mood] = (moodCounts[f.mood] || 0) + 1;
     }
@@ -537,18 +626,19 @@ function setupFilters() {
     c.classList.toggle("active", isAct);
   });
 
-  // 3. Populate MULTI-SELECT Provider Dropdown
+  // 3. Populate MULTI-SELECT Source Library Dropdown (All 18 Sources + Counts)
   const provMenu = document.getElementById("provider-dropdown-menu");
   const provVal = document.getElementById("provider-selected-val");
   const selProviders = getSelectedProviders();
+  const libsList = window.FONTVAULT_LIBRARIES || [];
 
   if (provVal) {
     if (selProviders.size === 0) {
-      provVal.textContent = "All Providers";
+      provVal.textContent = "All Sources";
     } else if (selProviders.size === 1) {
       const pKey = Array.from(selProviders)[0];
-      const provLabels = { google: "Google Fonts", fontshare: "Fontshare", adobe: "Adobe Fonts", dafont: "Dafont" };
-      provVal.textContent = provLabels[pKey] || pKey;
+      const foundLib = libsList.find(l => l.id === pKey);
+      provVal.textContent = foundLib ? foundLib.name : pKey;
     } else {
       provVal.innerHTML = `${selProviders.size} Selected <span class="dropdown-count-badge">${selProviders.size}</span>`;
     }
@@ -556,7 +646,6 @@ function setupFilters() {
 
   if (provMenu) {
     provMenu.innerHTML = "";
-    // Header actions
     const headerActions = document.createElement("div");
     headerActions.className = "multiselect-header-actions";
     
@@ -566,7 +655,7 @@ function setupFilters() {
     selectAllBtn.textContent = "Select all";
     selectAllBtn.addEventListener("click", e => {
       e.stopPropagation();
-      activeFilters["Provider"] = new Set(["google", "fontshare", "adobe", "dafont"]);
+      activeFilters["Provider"] = new Set(libsList.map(l => l.id));
       setupFilters();
       renderGrid();
     });
@@ -586,21 +675,15 @@ function setupFilters() {
     headerActions.appendChild(clearAllBtn);
     provMenu.appendChild(headerActions);
 
-    const providerList = [
-      { key: "google", name: "Google Fonts", count: providerCounts.google },
-      { key: "fontshare", name: "Fontshare", count: providerCounts.fontshare },
-      { key: "adobe", name: "Adobe Fonts", count: providerCounts.adobe },
-      { key: "dafont", name: "Dafont", count: providerCounts.dafont }
-    ];
-
-    providerList.forEach(item => {
-      const isChecked = selProviders.has(item.key);
+    libsList.forEach(item => {
+      const count = libCounts[item.id] ?? 0;
+      const isChecked = selProviders.has(item.id);
       const row = document.createElement("label");
       row.className = "dropdown-checkbox-item" + (isChecked ? " checked" : "");
 
       const input = document.createElement("input");
       input.type = "checkbox";
-      input.value = item.key;
+      input.value = item.id;
       if (isChecked) input.checked = true;
 
       const labelWrap = document.createElement("div");
@@ -616,15 +699,12 @@ function setupFilters() {
 
       const countSpan = document.createElement("span");
       countSpan.className = "multiselect-item-count";
-      countSpan.textContent = item.count;
+      countSpan.textContent = count;
 
       input.addEventListener("change", e => {
         e.stopPropagation();
-        if (input.checked) {
-          selProviders.add(item.key);
-        } else {
-          selProviders.delete(item.key);
-        }
+        if (input.checked) selProviders.add(item.id);
+        else selProviders.delete(item.id);
         activeFilters["Provider"] = selProviders;
         setupFilters();
         renderGrid();
@@ -635,6 +715,101 @@ function setupFilters() {
       row.appendChild(labelWrap);
       row.appendChild(countSpan);
       provMenu.appendChild(row);
+    });
+  }
+
+  // 3B. Populate MULTI-SELECT License Dropdown
+  const licMenu = document.getElementById("license-dropdown-menu");
+  const licVal = document.getElementById("license-selected-val");
+  const selLicenses = getSelectedLicenses();
+  const licList = window.FONTVAULT_LICENSE_FILTERS || [];
+
+  if (licVal) {
+    if (selLicenses.size === 0) {
+      licVal.textContent = "All Licenses";
+    } else if (selLicenses.size === 1) {
+      const lKey = Array.from(selLicenses)[0];
+      const foundLic = licList.find(l => l.id === lKey);
+      licVal.textContent = foundLic ? foundLic.name : lKey;
+    } else {
+      licVal.innerHTML = `${selLicenses.size} Selected <span class="dropdown-count-badge">${selLicenses.size}</span>`;
+    }
+  }
+
+  if (licMenu) {
+    licMenu.innerHTML = "";
+    const headerActions = document.createElement("div");
+    headerActions.className = "multiselect-header-actions";
+    const clearLicBtn = document.createElement("button");
+    clearLicBtn.type = "button";
+    clearLicBtn.className = "multiselect-action-btn";
+    clearLicBtn.textContent = "Clear";
+    clearLicBtn.addEventListener("click", e => {
+      e.stopPropagation();
+      activeFilters["License"] = new Set();
+      setupFilters();
+      renderGrid();
+    });
+    headerActions.appendChild(clearLicBtn);
+    licMenu.appendChild(headerActions);
+
+    licList.forEach(item => {
+      const count = licCounts[item.id] ?? 0;
+      const isChecked = selLicenses.has(item.id);
+      const row = document.createElement("label");
+      row.className = "dropdown-checkbox-item" + (isChecked ? " checked" : "");
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = item.id;
+      if (isChecked) input.checked = true;
+      const labelWrap = document.createElement("div");
+      labelWrap.className = "checkbox-label-wrap";
+      labelWrap.innerHTML = `
+        <span class="custom-checkbox-box">
+          <svg class="custom-checkbox-check" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </span>
+        <span class="multiselect-item-name">${item.name}</span>
+      `;
+      const countSpan = document.createElement("span");
+      countSpan.className = "multiselect-item-count";
+      countSpan.textContent = count;
+      input.addEventListener("change", e => {
+        e.stopPropagation();
+        if (input.checked) selLicenses.add(item.id);
+        else selLicenses.delete(item.id);
+        activeFilters["License"] = selLicenses;
+        setupFilters();
+        renderGrid();
+        window.FontVaultSFX?.play(input.checked ? "check" : "uncheck");
+      });
+      row.appendChild(input);
+      row.appendChild(labelWrap);
+      row.appendChild(countSpan);
+      licMenu.appendChild(row);
+    });
+  }
+
+  // Bind Commercial & Variable quick toggles once
+  const commBtn = document.getElementById("commercial-toggle-btn");
+  if (commBtn && !commBtn.dataset.bound) {
+    commBtn.dataset.bound = "true";
+    commBtn.addEventListener("click", () => {
+      activeFilters["Commercial"] = !activeFilters["Commercial"];
+      setupFilters();
+      renderGrid();
+      window.FontVaultSFX?.play(activeFilters["Commercial"] ? "select" : "deselect");
+    });
+  }
+  const varBtn = document.getElementById("variable-toggle-btn");
+  if (varBtn && !varBtn.dataset.bound) {
+    varBtn.dataset.bound = "true";
+    varBtn.addEventListener("click", () => {
+      activeFilters["Variable"] = !activeFilters["Variable"];
+      setupFilters();
+      renderGrid();
+      window.FontVaultSFX?.play(activeFilters["Variable"] ? "select" : "deselect");
     });
   }
 
@@ -798,28 +973,42 @@ function getMockupHTML(font) {
 //  FILTERING
 // ─────────────────────────────────────────────────
 function getFilteredFonts() {
+  const selProviders = getSelectedProviders();
+  const selLicenses = getSelectedLicenses();
+  const selMoods = getSelectedMoods();
+
   const filtered = fontsData.filter(font => {
     if (activeFilters["Favorites"] && !window.favoritesSet.has(font.id)) return false;
     if (window.searchQuery) {
       const q = window.searchQuery.toLowerCase();
       const tagsStr = Array.isArray(font.tags) ? font.tags.join(' ') : (font.tags || '');
-      const match = [font.name, font.designer, font.foundry, font.style, font.provider, font.mood, font.useCase, tagsStr]
+      const srcStr = Array.isArray(font.sources) ? font.sources.map(s => s.sourceName).join(' ') : '';
+      const match = [font.name, font.designer, font.foundry, font.style, font.provider, font.primarySourceId, font.mood, font.useCase, tagsStr, srcStr]
         .some(v => v && String(v).toLowerCase().includes(q));
       if (!match) return false;
     }
-    const selProviders = getSelectedProviders();
-    if (selProviders.size > 0 && !selProviders.has(font.provider)) return false;
+    if (selProviders.size > 0) {
+      const fSources = Array.isArray(font.sources) && font.sources.length
+        ? font.sources.map(s => s.sourceId)
+        : [font.primarySourceId || font.provider];
+      if (!fSources.some(s => selProviders.has(s))) return false;
+    }
+    if (selLicenses.size > 0) {
+      const spdx = font.license?.spdx || '';
+      if (!selLicenses.has(spdx)) return false;
+    }
+    if (activeFilters["Commercial"] && font.license?.commercialUse !== true) return false;
+    if (activeFilters["Variable"] && !font.isVariable) return false;
 
     if (activeFilters["Availability"] !== "All") {
       if (activeFilters["Availability"] === "Custom") {
-        if (font.provider !== "custom") return false;
+        if (font.provider !== "custom" && font.primarySourceId !== "custom") return false;
       } else {
         if (font.availability !== activeFilters["Availability"]) return false;
       }
     }
     if (activeFilters["Style"] && (!font.style || font.style.trim().toLowerCase() !== activeFilters["Style"].trim().toLowerCase())) return false;
 
-    const selMoods = getSelectedMoods();
     if (selMoods.size > 0 && (!font.mood || !selMoods.has(font.mood))) return false;
     if (activeFilters["Use Case"] && font.useCase !== activeFilters["Use Case"]) return false;
     return true;
@@ -837,11 +1026,11 @@ const fontPreloadObserver = new IntersectionObserver((entries, observer) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
       const font = cardFontMap.get(entry.target);
-      if (font) loadExternalFont(font);
+      if (font && font.previewAllowed !== false) loadExternalFont(font);
       observer.unobserve(entry.target);
     }
   });
-}, { root: null, rootMargin: '360px 0px', threshold: 0 });
+}, { root: null, rootMargin: '300px 0px', threshold: 0 });
 
 const cardObserver = new IntersectionObserver((entries, observer) => {
   entries.forEach(entry => {
@@ -852,28 +1041,49 @@ const cardObserver = new IntersectionObserver((entries, observer) => {
 }, { root: null, rootMargin: '80px 0px', threshold: 0.01 });
 
 function appendFontCard(font, delay, index) {
-  const providerLabel = { google:"GOOGLE FONTS", fontshare:"FONTSHARE", dafont:"DAFONT", adobe:"ADOBE FONTS" }[font.provider] || font.provider.toUpperCase();
+  const sourceId = font.primarySourceId || font.provider || 'custom';
+  const providerLabel = window.getFontSourceLabel ? window.getFontSourceLabel(sourceId) : sourceId.toUpperCase();
   const isInCompare = compareSet.has(font.id);
+  const licSpdx = font.license?.spdx || font.availability || 'Free';
+  const isCommercial = font.license?.commercialUse === true;
+  const canPreview = font.previewAllowed !== false;
+  const canProxy = font.proxyAllowed === true;
+  const canDownload = font.downloadAllowed !== false;
+  const sourceCount = Array.isArray(font.sources) ? font.sources.length : 1;
 
   const card = document.createElement("div");
-  card.className = "font-card";
-  card.setAttribute("aria-label", `${font.name}, ${font.style}, ${font.availability}`);
+  card.className = "font-card" + (!canPreview ? " is-metadata-only" : "");
+  card.setAttribute("aria-label", `${font.name}, ${font.style}, ${licSpdx}`);
   card.style.transitionDelay = `${(delay % 3) * 45}ms`;
 
-  cardFontMap.set(card, font);
-  fontPreloadObserver.observe(card);
-  const fam = getSafeFontFamily(font);
+  if (canPreview) {
+    cardFontMap.set(card, font);
+    fontPreloadObserver.observe(card);
+  }
+  const fam = canPreview ? getSafeFontFamily(font) : "var(--font-display)";
   const titleText = globalPreviewText || font.name;
   const inFavorites = window.favoritesSet.has(font.id);
   const currentGlobalSize = document.getElementById("font-size-slider")?.value || 120;
   const rankStr = `No. ${String(index || 1).padStart(3, '0')}`;
 
+  const actionBtnHtml = (font.downloadUrl && font.downloadUrl !== '#')
+    ? (canProxy
+        ? `<button class="card-download-btn" id="dl-btn-${font.id}" title="Download ${font.name}" onclick="event.stopPropagation(); downloadFont('${font.id}', '${font.downloadUrl}', '${font.name}', '${font.format || 'woff2'}')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;flex-shrink:0;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="dl-count" id="dl-count-${font.id}">${font.downloadCount > 0 ? formatDownloadCount(font.downloadCount) : 'DOWNLOAD'}</span>
+          </button>`
+        : `<a class="card-download-btn card-external-btn" href="${font.downloadUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" title="${canDownload ? 'Official Download' : 'View on Official Source'}">
+            <span>${canDownload ? 'OFFICIAL DL ↗' : 'VIEW SOURCE ↗'}</span>
+          </a>`)
+    : '';
+
   card.innerHTML = `
     <!-- GRID VIEW SPECIFIC HEADER (Shown only in grid layout active) -->
     <div class="grid-card-header" style="display: none; justify-content: space-between; align-items: center; width: 100%;">
       <span class="grid-card-rank" style="font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--fp-subtle, #475569); letter-spacing: 0.08em;">${rankStr}</span>
-      <div style="display: flex; align-items: center; gap: 10px;">
-        <span class="grid-card-badge ${font.availability.toLowerCase().includes('free') ? 'free' : ''}">${font.availability}</span>
+      <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+        ${font.isVariable ? '<span class="grid-card-badge var-pill">VAR</span>' : ''}
+        <span class="grid-card-badge ${isCommercial ? 'free' : ''}" title="${font.license?.label || font.availability}">${licSpdx}</span>
         <button class="favorite-add-btn ${inFavorites ? 'active' : ''}" title="${inFavorites ? 'Remove from Vault' : 'Save to Vault'}" data-id="${font.id}" onclick="event.stopPropagation(); toggleFavorite('${font.id}', this)" style="background:none; border:none; cursor:pointer; color:${inFavorites ? 'var(--signal-red)' : 'var(--text-secondary)'}; padding:0; display:flex; align-items:center; transition: color 0.2s;">
           <svg class="heart-icon" width="14" height="14" viewBox="0 0 24 24" fill="${inFavorites ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
@@ -897,8 +1107,8 @@ function appendFontCard(font, delay, index) {
           </div>
         </div>
         <span class="meta-item">${font.stylesCount || 1} Style${(font.stylesCount || 1) > 1 ? 's' : ''}</span>
-        <span class="meta-item">${font.variants ? 'Variable' : 'Static'}</span>
-        <span class="meta-item availability-badge ${font.availability.toLowerCase().includes('free') ? 'free' : ''}">${font.availability}</span>
+        <span class="meta-item">${font.isVariable ? 'Variable' : 'Static'}</span>
+        <span class="meta-item availability-badge ${isCommercial ? 'free' : ''}" title="${font.license?.label || font.availability}">${licSpdx}</span>
         
         <button class="favorite-add-btn ${inFavorites ? 'active' : ''}" title="${inFavorites ? 'Remove from Vault' : 'Save to Vault'}" data-id="${font.id}" onclick="event.stopPropagation(); toggleFavorite('${font.id}', this)" style="background:none; border:none; cursor:pointer; color:${inFavorites ? 'var(--signal-red)' : 'var(--text-secondary)'}; padding:0; display:flex; align-items:center;">
           <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" fill="${inFavorites ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="pointer-events: none;">
@@ -913,31 +1123,22 @@ function appendFontCard(font, delay, index) {
 
     <!-- Center Row: Huge Preview Text -->
     <div class="card-body-row">
-      <div class="huge-preview-text" contenteditable="true" spellcheck="false" data-font-name="${font.name.replace(/"/g,'&quot;')}" style="font-family:${fam},sans-serif;">
+      <div class="huge-preview-text" contenteditable="${canPreview ? 'true' : 'false'}" spellcheck="false" data-font-name="${font.name.replace(/"/g,'&quot;')}" style="font-family:${fam},sans-serif; font-weight:var(--preview-font-weight, 400);">
         ${titleText}
       </div>
+      ${!canPreview ? '<span class="preview-restricted-note">Metadata Only · Preview at Official Source</span>' : ''}
     </div>
 
     <!-- Bottom Row: Foundry and View Family (List View) -->
     <div class="card-footer-row">
-      <span class="foundry-label">by ${font.foundry || font.designer || 'Independent'} &middot; <span style="color: var(--fp-subtle, #475569); font-family:var(--font-mono);">${providerLabel}</span></span>
+      <span class="foundry-label">by ${font.foundry || font.designer || 'Independent'} &middot; <span style="color: var(--fp-subtle, #475569); font-family:var(--font-mono);">${providerLabel}${sourceCount > 1 ? ` +${sourceCount - 1}` : ''}</span></span>
       <div class="card-footer-right" style="display:flex; align-items:center; gap:1rem;">
         ${(font.provider === 'custom' && font.id.startsWith('preview-')) ? `
           <button class="custom-font-delete-btn" title="Remove preview font" onclick="event.stopPropagation(); removeCustomFont('${font.id}')" style="background:none; border:none; cursor:pointer; color:var(--signal-red); font-family:var(--font-mono); font-size:10px; font-weight:700;">
             ✕ REMOVE PREVIEW
           </button>
         ` : ''}
-        ${(font.downloadUrl && font.downloadUrl !== '#') ? `
-          <button
-            class="card-download-btn"
-            id="dl-btn-${font.id}"
-            title="Download ${font.name}"
-            onclick="event.stopPropagation(); downloadFont('${font.id}', '${font.downloadUrl}', '${font.name}', '${font.format || 'woff2'}')"
-          >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;flex-shrink:0;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span class="dl-count" id="dl-count-${font.id}">${font.downloadCount > 0 ? formatDownloadCount(font.downloadCount) : 'DOWNLOAD'}</span>
-          </button>
-        ` : ''}
+        ${actionBtnHtml}
         <a class="view-family-hover-btn" href="/fonts/${font.id}" target="_blank">
           VIEW FAMILY
         </a>
@@ -947,9 +1148,11 @@ function appendFontCard(font, delay, index) {
     <!-- GRID VIEW SPECIFIC FOOTER (Shown only in grid layout active) -->
     <div class="grid-card-footer" style="display: none; width: 100%; flex-direction: column; gap: 4px;">
       <p class="grid-card-name" style="font-family:${fam},var(--font-display); font-size: 14px; font-weight: 600; color: var(--near-black); margin-bottom: 2px;">${font.name}</p>
-      <p class="grid-card-foundry" style="font-size: 11px; color: var(--fp-subtle, #475569); margin-bottom: 10px;">by ${font.foundry || font.designer || 'Independent'}</p>
+      <p class="grid-card-foundry" style="font-size: 11px; color: var(--fp-subtle, #475569); margin-bottom: 10px;">by ${font.foundry || font.designer || 'Independent'} &middot; <span style="font-family:var(--font-mono); font-size:10px;">${providerLabel}${sourceCount > 1 ? ` (+${sourceCount - 1})` : ''}</span></p>
       <div class="grid-card-tags-row" style="display: flex; gap: 5px; flex-wrap: wrap;">
-        ${(font.tags || []).map(t => `<span class="grid-card-tag" style="font-family: var(--font-mono); font-size: 9px; text-transform: uppercase; color: var(--fp-muted, #344256); background: var(--trending-tag-bg); border: 0.5px solid var(--trending-tag-border); padding: 2px 8px; border-radius: 20px; letter-spacing: 0.04em;">${t}</span>`).join('')}
+        <span class="grid-card-tag" style="font-family: var(--font-mono); font-size: 9px; text-transform: uppercase; color: var(--fp-muted, #344256); background: var(--trending-tag-bg); border: 0.5px solid var(--trending-tag-border); padding: 2px 8px; border-radius: 20px; letter-spacing: 0.04em;">${font.style || 'Sans-Serif'}</span>
+        ${font.isVariable ? `<span class="grid-card-tag" style="font-family: var(--font-mono); font-size: 9px; text-transform: uppercase; color: var(--signal-red); background: rgba(235, 68, 50, 0.08); border: 0.5px solid rgba(235, 68, 50, 0.3); padding: 2px 8px; border-radius: 20px;">Variable</span>` : ''}
+        ${(font.tags || []).slice(0, 2).map(t => `<span class="grid-card-tag" style="font-family: var(--font-mono); font-size: 9px; text-transform: uppercase; color: var(--fp-muted, #344256); background: var(--trending-tag-bg); border: 0.5px solid var(--trending-tag-border); padding: 2px 8px; border-radius: 20px; letter-spacing: 0.04em;">${t}</span>`).join('')}
       </div>
     </div>
     <!-- Hover CTA (Grid view only) -->
@@ -1277,13 +1480,118 @@ function appendUploaderCard() {
 // ─────────────────────────────────────────────────
 let currentRenderLimit = 18;
 
-function renderGrid(resetLimit = true) {
+async function renderGrid(resetLimit = true) {
+  if (!el.fontGrid) return;
+  if (resetLimit) {
+    currentRenderLimit = 18;
+    apiCatalogState.page = 1;
+    apiCatalogState.items = [];
+  } else {
+    apiCatalogState.page += 1;
+  }
+
+  const selProviders = getSelectedProviders();
+  const selLicenses = getSelectedLicenses();
+  const selMoods = getSelectedMoods();
+  const hasFiltersActive = Boolean(
+    window.searchQuery ||
+    selProviders.size > 0 ||
+    selLicenses.size > 0 ||
+    activeFilters["Commercial"] ||
+    activeFilters["Variable"] ||
+    activeFilters["Style"] ||
+    selMoods.size > 0 ||
+    activeFilters["Use Case"] ||
+    activeFilters["Favorites"] ||
+    (activeFilters["Availability"] && activeFilters["Availability"] !== "All")
+  );
+
+  // Use zero-cost serverless pagination /api/fonts when available and not in local Favorites vault mode
+  if (apiCatalogState.available && !activeFilters["Favorites"]) {
+    if (apiCatalogState.abortController) {
+      try { apiCatalogState.abortController.abort(); } catch (_) {}
+    }
+    const controller = new AbortController();
+    apiCatalogState.abortController = controller;
+    apiCatalogState.loading = true;
+    updateResultsCounter();
+    const reqToken = ++apiCatalogState.requestToken;
+    try {
+      const params = new URLSearchParams();
+      params.set('page', String(apiCatalogState.page));
+      params.set('limit', '24');
+      if (window.searchQuery) params.set('q', window.searchQuery);
+      if (selProviders.size > 0) params.set('source', Array.from(selProviders).join(','));
+      if (selLicenses.size > 0) params.set('license', Array.from(selLicenses).join(','));
+      if (activeFilters["Commercial"]) params.set('commercial', 'true');
+      if (activeFilters["Variable"]) params.set('variable', 'true');
+      if (activeFilters["Style"]) params.set('style', activeFilters["Style"]);
+      if (selMoods.size > 0) params.set('mood', Array.from(selMoods).join(','));
+      if (activeFilters["Use Case"]) params.set('useCase', activeFilters["Use Case"]);
+      if (activeFilters["Availability"] && activeFilters["Availability"] !== "All") {
+        params.set('availability', activeFilters["Availability"]);
+      }
+
+      const resp = await fetch(`/api/fonts?${params.toString()}`, { signal: controller.signal });
+      if (resp.ok && (resp.headers.get('content-type') || '').includes('json')) {
+        const data = await resp.json();
+        if (reqToken !== apiCatalogState.requestToken) return; // stale request superseded
+        apiCatalogState.loading = false;
+
+        if (data.stats) apiCatalogState.stats = data.stats;
+        apiCatalogState.total = data.total ?? 0;
+        apiCatalogState.catalogTotal = data.catalogTotal ?? apiCatalogState.total;
+        registerLoadedFonts(data.items);
+
+        if (resetLimit) {
+          el.fontGrid.innerHTML = "";
+          if (!hasFiltersActive) appendUploaderCard();
+          apiCatalogState.items = data.items || [];
+        } else {
+          apiCatalogState.items = apiCatalogState.items.concat(data.items || []);
+        }
+
+        const startIdx = resetLimit ? 0 : (apiCatalogState.items.length - (data.items || []).length);
+        let countEl = document.getElementById("search-result-count");
+        if (!countEl) {
+          countEl = document.createElement("p");
+          countEl.id = "search-result-count";
+          countEl.className = "search-result-count";
+          el.fontGrid.parentElement.insertBefore(countEl, el.fontGrid);
+        }
+        if (hasFiltersActive) {
+          countEl.textContent = `Showing ${apiCatalogState.items.length} of ${apiCatalogState.total} matching fonts (Total: ${apiCatalogState.catalogTotal})`;
+          countEl.classList.add("visible");
+        } else {
+          countEl.classList.remove("visible");
+        }
+
+        if (apiCatalogState.items.length === 0) {
+          renderEmptyGridState();
+          updateLoadMoreBtn(0, 0);
+          updateResultsCounter();
+          return;
+        }
+
+        (data.items || []).forEach((font, i) => appendFontCard(font, startIdx + i, startIdx + i + 1));
+        updateLoadMoreBtn(apiCatalogState.total, apiCatalogState.items.length);
+        updateResultsCounter();
+        return;
+      } else {
+        apiCatalogState.loading = false;
+        apiCatalogState.available = false;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      apiCatalogState.loading = false;
+      apiCatalogState.available = false;
+    }
+  }
+
+  // Fallback local filtering when /api/fonts is unavailable or Favorites vault active
   el.fontGrid.innerHTML = "";
-  if (resetLimit) currentRenderLimit = 18;
-  
   const filtered = getFilteredFonts();
 
-  // Show/update search result count
   let countEl = document.getElementById("search-result-count");
   if (!countEl) {
     countEl = document.createElement("p");
@@ -1291,34 +1599,19 @@ function renderGrid(resetLimit = true) {
     countEl.className = "search-result-count";
     el.fontGrid.parentElement.insertBefore(countEl, el.fontGrid);
   }
-  if (window.searchQuery || Object.values(activeFilters).some(v => v && v !== "All Providers" && v !== "All")) {
+  if (hasFiltersActive) {
     countEl.textContent = `Showing ${Math.min(currentRenderLimit, filtered.length)} of ${filtered.length} matching fonts (Total: ${fontsData.length})`;
     countEl.classList.add("visible");
   } else {
     countEl.classList.remove("visible");
   }
 
-  // Prepend uploader card if no search/filter is active
-  const hasFiltersActive = window.searchQuery || Object.values(activeFilters).some(v => v && v !== "All Providers" && v !== "All");
   if (!hasFiltersActive) {
     appendUploaderCard();
   }
 
   if (filtered.length === 0) {
-    el.fontGrid.innerHTML = `
-      <div class="empty-search-state" style="grid-column: 1 / -1; text-align:center; padding: 4.5rem 1.5rem; width: 100%; border: 1px dashed var(--border-grey); border-radius: 12px; background: var(--off-white); margin: 2rem 0;" role="status">
-        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--signal-red); margin: 0 auto 1rem auto; display: block; opacity: 0.85;">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <h3 style="font-size: 1.4rem; font-family: var(--font-display); margin-bottom: 0.5rem; color: var(--near-black);">No typography matched your criteria</h3>
-        <p style="color: #666; font-size: 0.95rem; max-width: 460px; margin: 0 auto 1.5rem auto; line-height: 1.5;">
-          Try searching for a broader term like <em>Serif</em>, <em>Modern</em>, or <em>Display</em>, or clear your active filters to browse all fonts.
-        </p>
-        <button class="btn btn-outline" style="padding: 0.65rem 1.4rem; font-size: 0.85rem; cursor: pointer;" onclick="clearAllFilters()">
-          Clear All Active Filters
-        </button>
-      </div>`;
+    renderEmptyGridState();
     updateLoadMoreBtn(0, 0);
     return;
   }
@@ -1326,6 +1619,24 @@ function renderGrid(resetLimit = true) {
   const toRender = filtered.slice(0, currentRenderLimit);
   toRender.forEach((font, i) => appendFontCard(font, i, i + 1));
   updateLoadMoreBtn(filtered.length, currentRenderLimit);
+  updateResultsCounter();
+}
+
+function renderEmptyGridState() {
+  el.fontGrid.innerHTML = `
+    <div class="empty-search-state" style="grid-column: 1 / -1; text-align:center; padding: 4.5rem 1.5rem; width: 100%; border: 1px dashed var(--border-grey); border-radius: 12px; background: var(--off-white); margin: 2rem 0;" role="status">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--signal-red); margin: 0 auto 1rem auto; display: block; opacity: 0.85;">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <h3 style="font-size: 1.4rem; font-family: var(--font-display); margin-bottom: 0.5rem; color: var(--near-black);">No typography matched your criteria</h3>
+      <p style="color: #666; font-size: 0.95rem; max-width: 460px; margin: 0 auto 1.5rem auto; line-height: 1.5;">
+        Try adjusting source, license, or style filters, or clear your active filters to browse all verified fonts.
+      </p>
+      <button class="btn btn-outline" style="padding: 0.65rem 1.4rem; font-size: 0.85rem; cursor: pointer;" onclick="clearAllFilters()">
+        Clear All Active Filters
+      </button>
+    </div>`;
 }
 
 function updateLoadMoreBtn(totalFiltered, currentLimit) {
@@ -1341,7 +1652,6 @@ function updateLoadMoreBtn(totalFiltered, currentLimit) {
     btn.className = "btn btn-outline";
     btn.style.margin = "3rem auto";
     btn.style.display = "block";
-    btn.textContent = "Load More Fonts";
     btn.addEventListener("click", () => {
       currentRenderLimit += 24;
       renderGrid(false);
@@ -1356,6 +1666,7 @@ function updateLoadMoreBtn(totalFiltered, currentLimit) {
   } else {
     btn.style.display = "block";
   }
+  btn.textContent = `Load More Fonts (${currentLimit} of ${totalFiltered})`;
 }
 
 // ─────────────────────────────────────────────────
@@ -1371,8 +1682,8 @@ function renderTrending() {
     .filter(Boolean);
 
   trending.forEach((font, i) => {
-    const fam = getSafeFontFamily(font);
-    const providerLabel = { google:"GOOGLE FONTS", fontshare:"FONTSHARE", dafont:"DAFONT", adobe:"ADOBE FONTS" }[font.provider] || font.provider.toUpperCase();
+    const fam = font.previewAllowed === false ? "var(--font-display)" : getSafeFontFamily(font);
+    const providerLabel = window.getFontSourceLabel ? window.getFontSourceLabel(font.primarySourceId || font.provider) : String(font.provider || '').toUpperCase();
 
     const card = document.createElement("div");
     card.className = "trending-card";
@@ -1461,7 +1772,7 @@ function updateCompareTray() {
   tray.classList.add("visible");
   fontsEl.innerHTML = "";
   [...compareSet].forEach(id => {
-    const font = fontsData.find(f => f.id === id);
+    const font = findFontById(id);
     if (!font) return;
     const chip = document.createElement("div");
     chip.className = "compare-chip";
@@ -1498,11 +1809,11 @@ function renderCompareOverlay() {
   const sharedText = el.compareSharedInput ? el.compareSharedInput.value || "The quick brown fox" : "The quick brown fox";
 
   [...compareSet].forEach(id => {
-    const font = fontsData.find(f => f.id === id);
+    const font = findFontById(id);
     if (!font) return;
     loadExternalFont(font);
-    const fam = getSafeFontFamily(font);
-    const providerLabel = { google:"GOOGLE FONTS", fontshare:"FONTSHARE", dafont:"DAFONT", adobe:"ADOBE FONTS" }[font.provider] || font.provider.toUpperCase();
+    const fam = font.previewAllowed === false ? "var(--font-display)" : getSafeFontFamily(font);
+    const providerLabel = window.getFontSourceLabel ? window.getFontSourceLabel(font.primarySourceId || font.provider) : String(font.provider || '').toUpperCase();
 
     const col = document.createElement("div");
     col.className = "compare-col";
@@ -1920,6 +2231,20 @@ function setupEventListeners() {
     }
   }
 
+  const globalWeightSelect = document.getElementById("global-weight-select");
+  if (globalWeightSelect) {
+    globalWeightSelect.addEventListener("change", e => {
+      const val = e.target.value === "default" ? "400" : e.target.value;
+      if (el.fontGrid) {
+        el.fontGrid.style.setProperty("--preview-font-weight", val);
+        el.fontGrid.querySelectorAll(".huge-preview-text").forEach(p => {
+          p.style.fontWeight = val;
+        });
+      }
+      window.FontVaultSFX?.play("click");
+    });
+  }
+
   if (fontSizeSlider) {
     fontSizeSlider.addEventListener("input", e => syncGlobalSize(e.target.value));
   }
@@ -1990,8 +2315,7 @@ function setupEventListeners() {
     syncGlobalSize(120);
   };
 
-  // Clear filters
-  el.clearFiltersBtn.addEventListener("click", clearAllFilters);
+  // Clear filters button bound once inside setupFilters() via data-bound guard
 
 
   el.browseBtn?.addEventListener("click", (e) => {
@@ -2113,14 +2437,22 @@ window.formatDownloadCount = function(n) {
 window.downloadFont = async function(fontId, url, fontName, format) {
   if (!url || url === '#') return;
 
-  const fontObj = typeof fontsData !== 'undefined' ? fontsData.find(f => f.id === fontId || f.name === fontName) : null;
-  const provider = (fontObj && fontObj.provider) || (url.includes('google') ? 'google' : (url.includes('adobe') ? 'adobe' : (url.includes('fontshare') ? 'fontshare' : 'custom')));
+  const fontObj = findFontById(fontId) || (typeof fontsData !== 'undefined' ? fontsData.find(f => f.id === fontId || f.name === fontName) : null);
+  const provider = (fontObj && (fontObj.primarySourceId || fontObj.provider)) || (url.includes('google') ? 'google' : (url.includes('adobe') ? 'adobe' : (url.includes('fontshare') ? 'fontshare' : 'custom')));
 
-  const isGoogleFont = provider === 'google' || url.includes('fonts.google.com');
-  const isAdobeFont = provider === 'adobe' || url.includes('fonts.adobe.com');
+  if (fontObj && fontObj.proxyAllowed === false) {
+    window.open(fontObj.downloadUrl || url, '_blank', 'noopener,noreferrer');
+    if (window.showToast) {
+      window.showToast(`Opening official source for ${fontName} (${fontObj.license?.label || 'licensed font'})...`, "info", 3500);
+    }
+    return;
+  }
+
+  const isGoogleFont = provider === 'google' || provider === 'google-fonts' || url.includes('fonts.google.com');
+  const isAdobeFont = provider === 'adobe' || provider === 'adobe-fonts' || url.includes('fonts.adobe.com');
   const isFontshare = provider === 'fontshare' || url.includes('fontshare.com');
 
-  const ext = (isGoogleFont || isAdobeFont || isFontshare) ? 'zip'
+  const ext = (isGoogleFont || isFontshare) ? 'zip'
             : format === 'truetype' ? 'ttf'
             : format === 'opentype' ? 'otf'
             : (format || 'woff2');
@@ -2128,6 +2460,14 @@ window.downloadFont = async function(fontId, url, fontName, format) {
 
   if (window.FontVaultAnalytics) {
     window.FontVaultAnalytics.trackDownload(fontName, ext);
+  }
+
+  if (isAdobeFont) {
+    window.open(url, '_blank', 'noopener,noreferrer');
+    if (window.showToast) {
+      window.showToast(`Opening Adobe Fonts page for ${fontName}...`, "info", 3500);
+    }
+    return;
   }
 
   // ── Animate button: downloading state ────────────────────────

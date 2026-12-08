@@ -1,0 +1,65 @@
+[
+  {
+    "name": "Bluu Next",
+    "slug": "bluu-next",
+    "foundry": "Velvetyne / Jean-Baptiste Morizot",
+    "designers": ["Jean-Baptiste Morizot"],
+    "category": "Serif",
+    "license": "OFL-1.1",
+    "weights": [700],
+    "externalUrl": "https://open-foundry.com/fonts/bluu_next_bold",
+    "description": "Precise yet sharp editorial display serif showcased on Open Foundry.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Inter",
+    "slug": "inter",
+    "foundry": "RSMS",
+    "designers": ["Rasmus Andersson"],
+    "category": "Sans-Serif",
+    "license": "OFL-1.1",
+    "isVariable": true,
+    "weights": [100, 200, 300, 400, 500, 600, 700, 800, 900],
+    "externalUrl": "https://open-foundry.com/fonts/inter_regular",
+    "description": "Screen-first UI sans-serif showcased on Open Foundry.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Cooper Hewitt",
+    "slug": "cooper-hewitt",
+    "foundry": "Chester Jenkins",
+    "designers": ["Chester Jenkins"],
+    "category": "Sans-Serif",
+    "license": "OFL-1.1",
+    "weights": [100, 200, 300, 400, 500, 600, 700, 800, 900],
+    "externalUrl": "https://open-foundry.com/fonts/cooper_hewitt_book",
+    "description": "Contemporary museum identity sans-serif featured on Open Foundry.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Space Mono",
+    "slug": "space-mono",
+    "foundry": "Colophon Foundry",
+    "designers": ["Colophon Foundry"],
+    "category": "Monospace",
+    "license": "OFL-1.1",
+    "weights": [400, 700],
+    "hasItalic": true,
+    "externalUrl": "https://open-foundry.com/fonts/space_mono_regular",
+    "description": "Editorial fixed-width typeface developed for Google Design.",
+    "previewAllowed": false
+  },
+  {
+    "name": "Cormorant",
+    "slug": "cormorant",
+    "foundry": "Catharsis Fonts",
+    "designers": ["Christian Thalmann"],
+    "category": "Serif",
+    "license": "OFL-1.1",
+    "weights": [300, 400, 500, 600, 700],
+    "hasItalic": true,
+    "externalUrl": "https://open-foundry.com/fonts/cormorant_regular",
+    "description": "High-contrast open-source Garamond display serif.",
+    "previewAllowed": false
+  }
+]

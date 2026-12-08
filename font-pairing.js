@@ -58,35 +58,76 @@ document.addEventListener("DOMContentLoaded", () => {
   const detailsCloseBtn = document.getElementById("fp-details-close-btn");
   const detailsBody = document.getElementById("fp-details-body");
 
+  // Dynamic cross-library pairing catalog (falls back to bootstrap fontsData)
+  let pairingCatalog = (typeof fontsData !== "undefined" && Array.isArray(fontsData)) ? [...fontsData] : [];
+
+  function findPairingFont(fontName) {
+    if (!fontName) return null;
+    const q = fontName.toLowerCase();
+    return pairingCatalog.find(f => f.name.toLowerCase() === q)
+      || (typeof fontsData !== "undefined" ? fontsData.find(f => f.name.toLowerCase() === q) : null);
+  }
+
+  async function hydrateCrossLibraryPool() {
+    try {
+      const queries = [
+        '/api/fonts?limit=50&previewable=true&commercial=true',
+        '/api/fonts?limit=40&source=fontshare&primaryOnly=true&previewable=true',
+        '/api/fonts?limit=40&source=velvetyne,collletttivo,league-of-moveable-type,indestructible-type,omnibus-type,fontsource,bunny-fonts&primaryOnly=true&previewable=true'
+      ];
+      const responses = await Promise.allSettled(queries.map(u => fetch(u)));
+      let updated = false;
+      const byId = new Map(pairingCatalog.map(f => [f.id || f.name.toLowerCase(), f]));
+
+      for (const r of responses) {
+        if (r.status !== 'fulfilled' || !r.value.ok) continue;
+        const ct = r.value.headers.get('content-type') || '';
+        if (!ct.includes('json')) continue;
+        const data = await r.value.json();
+        for (const item of (data.items || [])) {
+          const key = item.id || item.name.toLowerCase();
+          if (!byId.has(key)) {
+            byId.set(key, item);
+            pairingCatalog.push(item);
+            updated = true;
+          }
+        }
+      }
+      if (updated) populateFontSelect();
+    } catch (_) { /* Keep bootstrap fontsData cleanly */ }
+  }
+
   // --- POPULATE BASE FONT DROPDOWN ---
   function populateFontSelect() {
-    if (!baseFontSelect || typeof fontsData === "undefined" || !Array.isArray(fontsData)) return;
+    if (!baseFontSelect || pairingCatalog.length === 0) return;
+    const prevVal = baseFontSelect.value;
 
-    // Filter unique font names and sort alphabetically
     const uniqueFonts = [];
     const seen = new Set();
-    fontsData.forEach(f => {
-      if (f && f.name && !seen.has(f.name.toLowerCase())) {
-        seen.add(f.name.toLowerCase());
+    pairingCatalog.forEach(f => {
+      if (f.previewAllowed !== false && !seen.has(f.name)) {
+        seen.add(f.name);
         uniqueFonts.push(f);
       }
     });
     uniqueFonts.sort((a, b) => a.name.localeCompare(b.name));
 
-    baseFontSelect.innerHTML = '<option value="">Choose a font to pair with...</option>';
+    baseFontSelect.innerHTML = '<option value="">-- Choose a typeface --</option>';
     uniqueFonts.forEach(f => {
       const opt = document.createElement("option");
       opt.value = f.name;
-      opt.textContent = `${f.name} (${f.style || 'Font'} · ${f.provider || 'free'})`;
+      const srcName = window.getFontSourceLabel ? window.getFontSourceLabel(f.primarySourceId || f.provider) : (f.provider || '');
+      opt.textContent = `${f.name} (${f.style || 'Font'} · ${srcName})`;
       baseFontSelect.appendChild(opt);
     });
-
-    // Default select Playfair Display if available
-    const defaultFont = uniqueFonts.find(f => f.name.toLowerCase() === "playfair display");
-    if (defaultFont) {
-      baseFontSelect.value = defaultFont.name;
+    if (prevVal) {
+      baseFontSelect.value = prevVal;
+    } else {
+      const defaultFont = uniqueFonts.find(f => f.name.toLowerCase() === "playfair display");
+      if (defaultFont) baseFontSelect.value = defaultFont.name;
     }
   }
+  hydrateCrossLibraryPool();
 
   // Populate immediately or on delay if Supabase custom fonts are still loading
   populateFontSelect();
@@ -194,17 +235,9 @@ document.addEventListener("DOMContentLoaded", () => {
   // --- DYNAMIC FONT CSS LOADER ---
   function loadAndInjectFont(fontName) {
     if (!fontName) return;
-    const fontObj = (typeof fontsData !== "undefined" && Array.isArray(fontsData))
-      ? fontsData.find(f => f.name.toLowerCase() === fontName.toLowerCase())
-      : null;
-
-    if (fontObj && fontObj.adobeCssUrl) {
-      if (!document.querySelector(`link[href="${fontObj.adobeCssUrl}"]`)) {
-        const link = document.createElement("link");
-        link.rel = "stylesheet";
-        link.href = fontObj.adobeCssUrl;
-        document.head.appendChild(link);
-      }
+    const fontObj = findPairingFont(fontName);
+    if (fontObj && typeof window.loadExternalFont === "function") {
+      window.loadExternalFont(fontObj);
       return;
     }
 
@@ -215,22 +248,17 @@ document.addEventListener("DOMContentLoaded", () => {
       const link = document.createElement("link");
       link.id = linkId;
       link.rel = "stylesheet";
-      link.href = `https://fonts.googleapis.com/css2?family=${famClean}:wght@300;400;500;600;700;800;900&display=swap`;
+      link.href = `https://fonts.googleapis.com/css2?family=${famClean}:wght@400;500;700&display=swap`;
       document.head.appendChild(link);
     }
   }
 
   // --- FONT CATEGORY HELPER ---
   function getFontCategory(fontName) {
-    const f = (typeof fontsData !== "undefined" && Array.isArray(fontsData))
-      ? fontsData.find(x => x.name.toLowerCase() === fontName.toLowerCase())
-      : null;
-    if (f && f.style) return f.style;
-    if (typeof FontVaultPairing !== "undefined" && typeof FontVaultPairing.classifyFont === "function") {
-      const c = FontVaultPairing.classifyFont({ name: fontName });
-      return c.category;
-    }
-    return "Serif";
+    const f = findPairingFont(fontName);
+    const srcLabel = f ? (window.getFontSourceLabel ? window.getFontSourceLabel(f.primarySourceId || f.provider) : '') : '';
+    const style = (f && f.style) || (typeof FontVaultPairing !== "undefined" ? FontVaultPairing.classifyFont({ name: fontName }).category : "Serif");
+    return srcLabel ? `${style} · ${srcLabel}` : style;
   }
 
   // --- RENDER RESULTS IN GRID (REDESIGNED CARDS) ---
@@ -717,8 +745,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const role = baseRoleSelect?.value || "heading";
 
       showProcessingAndDisplay(() => {
-        if (window.FontVaultPairing && typeof fontsData !== "undefined") {
-          activePairings = window.FontVaultPairing.recommendPairingsForFont(fontName, fontsData, role, 4);
+        if (window.FontVaultPairing && pairingCatalog.length > 0) {
+          activePairings = window.FontVaultPairing.recommendPairingsForFont(fontName, pairingCatalog, role, 4);
         }
         renderPairCards(activePairings, resultsGrid);
       });
@@ -738,8 +766,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     showProcessingAndDisplay(() => {
-      if (window.FontVaultPairing && typeof fontsData !== "undefined") {
-        activePairings = window.FontVaultPairing.recommendRandomPairings(fontsData, 4);
+      if (window.FontVaultPairing && pairingCatalog.length > 0) {
+        activePairings = window.FontVaultPairing.recommendRandomPairings(pairingCatalog, 4);
       }
       renderPairCards(activePairings, resultsGrid);
       if (window.showToast) {
@@ -786,8 +814,8 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".fp-tone-tag.selected").forEach(t => selectedTones.push(t.dataset.tone));
 
     showProcessingAndDisplay(() => {
-      if (window.FontVaultPairing && typeof fontsData !== "undefined") {
-        activePairings = window.FontVaultPairing.recommendPairingsForProject(fontsData, {
+      if (window.FontVaultPairing && pairingCatalog.length > 0) {
+        activePairings = window.FontVaultPairing.recommendPairingsForProject(pairingCatalog, {
           prompt,
           projectType,
           industry,

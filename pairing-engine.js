@@ -229,7 +229,16 @@
       matchedRules.push("body_legibility");
     }
 
-    // ── Rule F: Contextual Query Match ───────────────────────
+    // ── Rule F: Cross-Library Foundry Pairing Diversity ──────
+    const hSrc = heading.raw?.primarySourceId || heading.raw?.provider || '';
+    const bSrc = body.raw?.primarySourceId || body.raw?.provider || '';
+    const isCrossLibrary = Boolean(hSrc && bSrc && hSrc !== bSrc);
+    if (isCrossLibrary) {
+      score += 12;
+      matchedRules.push("cross_library_harmony");
+    }
+
+    // ── Rule G: Contextual Query Match ───────────────────────
     if (context.prompt) {
       const q = context.prompt.toLowerCase();
       const hMatchesPrompt = q.includes(hMood) || heading.raw.tags?.some(t => q.includes(t.toLowerCase()));
@@ -363,7 +372,10 @@
 
     if (!baseFont) return [];
 
-    const candidates = catalog.filter(f => f.name.toLowerCase() !== baseFont.name.toLowerCase());
+    const candidates = catalog.filter(f =>
+      f.name.toLowerCase() !== baseFont.name.toLowerCase() &&
+      f.previewAllowed !== false
+    );
     const scored = [];
 
     candidates.forEach(candidate => {

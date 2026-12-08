@@ -1,0 +1,140 @@
+[
+  {
+    "name": "Alegreya",
+    "slug": "alegreya",
+    "foundry": "Huerta Tipográfica (Adobe Fonts)",
+    "designers": ["Juan Pablo del Peral"],
+    "category": "Serif",
+    "weights": [400, 500, 700, 800, 900],
+    "hasItalic": true,
+    "stylesCount": 12,
+    "externalUrl": "https://fonts.adobe.com/fonts/alegreya",
+    "adobeCssUrl": "https://use.typekit.net/ehd1gsd.css"
+  },
+  {
+    "name": "Aladin",
+    "slug": "aladin",
+    "foundry": "Sudtipos (Adobe Fonts)",
+    "designers": ["Angel Koziupa", "Alejandro Paul"],
+    "category": "Script",
+    "weights": [400],
+    "stylesCount": 1,
+    "externalUrl": "https://fonts.adobe.com/fonts/aladin",
+    "adobeCssUrl": "https://use.typekit.net/ehd1gsd.css"
+  },
+  {
+    "name": "Aleo",
+    "slug": "aleo",
+    "foundry": "Alessio Laiso (Adobe Fonts)",
+    "designers": ["Alessio Laiso"],
+    "category": "Serif",
+    "weights": [100, 200, 300, 400, 500, 600, 700, 800, 900],
+    "hasItalic": true,
+    "stylesCount": 18,
+    "externalUrl": "https://fonts.adobe.com/fonts/aleo",
+    "adobeCssUrl": "https://use.typekit.net/ehd1gsd.css"
+  },
+  {
+    "name": "Aguafina Script",
+    "slug": "aguafina-script",
+    "foundry": "Sudtipos (Adobe Fonts)",
+    "designers": ["Angel Koziupa", "Alejandro Paul"],
+    "category": "Script",
+    "weights": [400],
+    "stylesCount": 1,
+    "externalUrl": "https://fonts.adobe.com/fonts/aguafina-script",
+    "adobeCssUrl": "https://use.typekit.net/ehd1gsd.css"
+  },
+  {
+    "name": "Adobe Caslon Pro",
+    "slug": "adobe-caslon-pro",
+    "foundry": "Adobe Originals",
+    "designers": ["Carol Twombly"],
+    "category": "Serif",
+    "weights": [400, 600, 700],
+    "hasItalic": true,
+    "stylesCount": 6,
+    "externalUrl": "https://fonts.adobe.com/fonts/adobe-caslon-pro",
+    "adobeCssUrl": "https://use.typekit.net/ehd1gsd.css"
+  },
+  {
+    "name": "Adobe Handwriting Frank",
+    "slug": "adobe-handwriting-frank",
+    "foundry": "Adobe Originals",
+    "designers": ["Adobe Originals"],
+    "category": "Script",
+    "weights": [400],
+    "stylesCount": 1,
+    "externalUrl": "https://fonts.adobe.com/fonts/adobe-handwriting-frank",
+    "adobeCssUrl": "https://use.typekit.net/ehd1gsd.css"
+  },
+  {
+    "name": "Alex Brush",
+    "slug": "alex-brush",
+    "foundry": "TypeSETit (Adobe Fonts)",
+    "designers": ["Robert E. Leuschke"],
+    "category": "Script",
+    "weights": [400],
+    "stylesCount": 1,
+    "externalUrl": "https://fonts.adobe.com/fonts/alex-brush",
+    "adobeCssUrl": "https://use.typekit.net/ehd1gsd.css"
+  },
+  {
+    "name": "Abril Fatface",
+    "slug": "abril-fatface",
+    "foundry": "TypeTogether (Adobe Fonts)",
+    "designers": ["Veronika Burian", "José Scaglione"],
+    "category": "Display",
+    "weights": [400],
+    "stylesCount": 1,
+    "externalUrl": "https://fonts.adobe.com/fonts/abril-fatface",
+    "adobeCssUrl": "https://use.typekit.net/ehd1gsd.css"
+  },
+  {
+    "name": "Alfarn",
+    "slug": "alfarn",
+    "foundry": "Adobe Fonts",
+    "designers": [],
+    "category": "Display",
+    "weights": [400, 700],
+    "stylesCount": 2,
+    "externalUrl": "https://fonts.adobe.com/fonts/alfarn",
+    "adobeCssUrl": "https://use.typekit.net/ehd1gsd.css"
+  },
+  {
+    "name": "Acumin Pro",
+    "slug": "acumin-pro",
+    "foundry": "Adobe Originals",
+    "designers": ["Robert Slimbach"],
+    "category": "Sans-Serif",
+    "weights": [100, 200, 300, 400, 500, 600, 700, 800, 900],
+    "hasItalic": true,
+    "stylesCount": 18,
+    "externalUrl": "https://fonts.adobe.com/fonts/acumin-pro",
+    "adobeCssUrl": "https://use.typekit.net/ehd1gsd.css"
+  },
+  {
+    "name": "Adobe Garamond Pro",
+    "slug": "adobe-garamond-pro",
+    "foundry": "Adobe Originals",
+    "designers": ["Robert Slimbach"],
+    "category": "Serif",
+    "weights": [400, 600, 700],
+    "hasItalic": true,
+    "stylesCount": 6,
+    "externalUrl": "https://fonts.adobe.com/fonts/adobe-garamond-pro",
+    "adobeCssUrl": "https://use.typekit.net/ehd1gsd.css"
+  },
+  {
+    "name": "Aileron",
+    "slug": "aileron",
+    "foundry": "dot colon (Adobe Fonts)",
+    "designers": ["Sora Sagano"],
+    "category": "Sans-Serif",
+    "weights": [100, 200, 300, 400, 600, 700, 800, 900],
+    "hasItalic": true,
+    "stylesCount": 16,
+    "externalUrl": "https://fonts.adobe.com/fonts/aileron",
+    "adobeCssUrl": "https://use.typekit.net/ehd1gsd.css"
+  }
+]
