@@ -1911,10 +1911,11 @@ function setupEventListeners() {
           if (cardReset) cardReset.style.display = "none";
         }
       });
-      // Remove individual font-size overrides on preview texts
+      // Remove individual font-size overrides on preview texts so global --preview-font-size drives them
       const previews = el.fontGrid.querySelectorAll(".huge-preview-text");
       previews.forEach(p => {
         p.style.fontSize = "";
+        p.style.removeProperty("--preview-font-size");
       });
     }
   }
@@ -1945,10 +1946,11 @@ function setupEventListeners() {
           }
         });
         
-        // Remove individual font-size overrides on preview texts
+        // Remove individual font-size overrides on preview texts so global --preview-font-size drives them
         const previews = el.fontGrid.querySelectorAll(".huge-preview-text");
         previews.forEach(p => {
           p.style.fontSize = "";
+          p.style.removeProperty("--preview-font-size");
         });
       }
       
@@ -2266,12 +2268,21 @@ window.downloadFont = async function(fontId, url, fontName, format) {
 };
 
 
+function applyCardPreviewSize(previewText, size) {
+  if (!previewText) return;
+  if (size == null || size === "") {
+    previewText.style.fontSize = "";
+    previewText.style.removeProperty("--preview-font-size");
+  } else {
+    previewText.style.setProperty("--preview-font-size", `${size}px`);
+  }
+}
+
 window.updateCardFontSize = function(slider, fontId) {
   const card = slider.closest(".font-card");
   if (card) {
     const size = slider.value;
-    const previewText = card.querySelector(".huge-preview-text");
-    if (previewText) previewText.style.fontSize = `${size}px`;
+    applyCardPreviewSize(card.querySelector(".huge-preview-text"), size);
 
     const sizeInput = card.querySelector(".card-size-input");
     if (sizeInput) sizeInput.value = size;
@@ -2292,9 +2303,7 @@ window.updateCardFontSizeFromInput = function(input, fontId) {
     
     // Update preview and slider with clamped value, but DO NOT overwrite input.value yet
     let clampedVal = Math.min(200, Math.max(20, size));
-
-    const previewText = card.querySelector(".huge-preview-text");
-    if (previewText) previewText.style.fontSize = `${clampedVal}px`;
+    applyCardPreviewSize(card.querySelector(".huge-preview-text"), clampedVal);
 
     const slider = card.querySelector(".card-size-slider");
     if (slider) slider.value = clampedVal;
@@ -2318,8 +2327,7 @@ window.finalizeCardFontSizeFromInput = function(input, fontId) {
     let clampedVal = Math.min(200, Math.max(20, size));
     input.value = clampedVal;
 
-    const previewText = card.querySelector(".huge-preview-text");
-    if (previewText) previewText.style.fontSize = `${clampedVal}px`;
+    applyCardPreviewSize(card.querySelector(".huge-preview-text"), clampedVal);
 
     const slider = card.querySelector(".card-size-slider");
     if (slider) slider.value = clampedVal;
@@ -2336,8 +2344,7 @@ window.resetCardFontSize = function(btn, fontId) {
     const sizeInput = card.querySelector(".card-size-input");
     if (sizeInput) sizeInput.value = globalSize;
 
-    const previewText = card.querySelector(".huge-preview-text");
-    if (previewText) previewText.style.fontSize = "";
+    applyCardPreviewSize(card.querySelector(".huge-preview-text"), null);
 
     btn.style.display = "none";
   }
@@ -2378,6 +2385,10 @@ async function init() {
   }
 
   setupFilters();
+  if (el.fontGrid) {
+    const initialSize = document.getElementById("font-size-slider")?.value || 120;
+    el.fontGrid.style.setProperty("--preview-font-size", `${initialSize}px`);
+  }
   renderGrid(true);
   renderTrending();
   setupEventListeners();
