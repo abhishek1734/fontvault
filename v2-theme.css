@@ -1723,6 +1723,244 @@ footer .logo-img-dark {
   color: var(--fp-muted) !important;
 }
 
+/* Detail Page Hero Actions Row & Circular Favorite Button */
+.font-page-main .hero-actions-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+}
+
+.font-page-main .hero-actions-row .cta-btn {
+  border-radius: var(--fp-radius-pill) !important;
+  height: 46px !important;
+  padding: 0 24px !important;
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+
+.font-page-main .hero-actions-row .hero-fav-btn {
+  width: 46px !important;
+  height: 46px !important;
+  min-width: 46px !important;
+  min-height: 46px !important;
+  padding: 0 !important;
+  border-radius: var(--fp-radius-pill) !important;
+  border: 1px solid var(--fp-border) !important;
+  background-color: var(--fp-surface) !important;
+  color: var(--fp-ink) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: transform 160ms var(--fv-ease-framer), border-color 160ms ease, color 160ms ease !important;
+}
+
+.font-page-main .hero-actions-row .hero-fav-btn:hover {
+  border-color: var(--fp-ink) !important;
+  transform: translateY(-1px) !important;
+}
+
+.font-page-main .hero-actions-row .hero-fav-btn.active {
+  color: #DC2626 !important;
+  border-color: #DC2626 !important;
+}
+
+.font-page-main .hero-actions-row .hero-fav-btn.active svg {
+  fill: #DC2626 !important;
+}
+
+/* Floating Quick-Actions Dock on Font Details Page (Desktop & Mobile) */
+#sticky-floating-actions-bar.sticky-floating-bar {
+  position: fixed !important;
+  bottom: 24px !important;
+  left: 50% !important;
+  right: auto !important;
+  width: auto !important;
+  max-width: calc(100vw - 24px) !important;
+  transform: translateX(-50%) translateY(150%) !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid var(--fp-border) !important;
+  border-radius: var(--fp-radius-pill) !important;
+  padding: 8px 10px 8px 20px !important;
+  box-shadow: 0 18px 40px -12px rgba(2, 8, 23, 0.18) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  z-index: 1000 !important;
+  transition: transform 280ms var(--fv-ease-framer), opacity 220ms ease !important;
+}
+
+[data-theme="dark"] #sticky-floating-actions-bar.sticky-floating-bar {
+  background: rgba(18, 18, 21, 0.92) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55) !important;
+}
+
+#sticky-floating-actions-bar.sticky-floating-bar.active {
+  transform: translateX(-50%) translateY(0) !important;
+}
+
+#sticky-floating-actions-bar .floating-bar-info {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding-right: 14px !important;
+  border-right: 1px solid var(--fp-border) !important;
+  flex-shrink: 0 !important;
+}
+
+#sticky-floating-actions-bar .floating-bar-name {
+  font-family: var(--fp-font-ui) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--fp-ink) !important;
+  white-space: nowrap !important;
+}
+
+#sticky-floating-actions-bar .floating-bar-meta {
+  font-family: var(--fp-font-mono) !important;
+  font-size: 11px !important;
+  color: var(--fp-subtle) !important;
+  white-space: nowrap !important;
+}
+
+#sticky-floating-actions-bar .floating-bar-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+#sticky-floating-actions-bar #floating-btn-download {
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 18px !important;
+  border-radius: var(--fp-radius-pill) !important;
+  background-color: var(--fp-zinc-950) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  font-family: var(--fp-font-ui) !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+}
+
+[data-theme="dark"] #sticky-floating-actions-bar #floating-btn-download {
+  background-color: var(--fp-gold) !important;
+  color: var(--fp-gold-ink) !important;
+}
+
+#sticky-floating-actions-bar .cta-icon-btn,
+#sticky-floating-actions-bar .floating-bar-fav-btn {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  border-radius: var(--fp-radius-pill) !important;
+  border: 1px solid var(--fp-border) !important;
+  background-color: var(--fp-surface) !important;
+  color: var(--fp-ink) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  flex-shrink: 0 !important;
+  transition: transform 150ms ease, border-color 150ms ease, color 150ms ease !important;
+}
+
+#sticky-floating-actions-bar .cta-icon-btn:hover,
+#sticky-floating-actions-bar .floating-bar-fav-btn:hover {
+  border-color: var(--fp-ink) !important;
+  transform: translateY(-1px) !important;
+}
+
+#sticky-floating-actions-bar .floating-bar-fav-btn.active {
+  color: #DC2626 !important;
+  border-color: #DC2626 !important;
+}
+
+#sticky-floating-actions-bar .floating-bar-fav-btn.active svg {
+  fill: #DC2626 !important;
+}
+
+#sticky-floating-actions-bar #floating-btn-compare {
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  border-radius: var(--fp-radius-pill) !important;
+  border: 1px solid var(--fp-border) !important;
+  background-color: var(--fp-surface) !important;
+  color: var(--fp-ink) !important;
+  font-family: var(--fp-font-ui) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+}
+
+#sticky-floating-actions-bar #floating-btn-compare:hover {
+  border-color: var(--fp-ink) !important;
+  transform: translateY(-1px) !important;
+}
+
+@media (max-width: 640px) {
+  #sticky-floating-actions-bar.sticky-floating-bar {
+    padding: 6px 8px 6px 14px !important;
+    gap: 8px !important;
+    bottom: 16px !important;
+    overflow: hidden !important;
+  }
+
+  #sticky-floating-actions-bar .floating-bar-info {
+    padding-right: 10px !important;
+    gap: 0 !important;
+  }
+
+  #sticky-floating-actions-bar .floating-bar-name {
+    max-width: 110px !important;
+    font-size: 13px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  #sticky-floating-actions-bar .floating-bar-meta,
+  #sticky-floating-actions-bar .floating-bar-desktop-only {
+    display: none !important;
+  }
+
+  #sticky-floating-actions-bar #floating-btn-download {
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 14px !important;
+    font-size: 13px !important;
+  }
+
+  #sticky-floating-actions-bar .cta-icon-btn,
+  #sticky-floating-actions-bar .floating-bar-fav-btn {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+  }
+}
+
 .font-page-main .pangram-pill.active {
   background-color: var(--fp-zinc-950) !important;
   color: #FFFFFF !important;

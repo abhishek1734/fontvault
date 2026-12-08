@@ -488,25 +488,33 @@ function getVerifiedStory(font) {
   return { hasStory: false, title: '', attribution: '', text: '' };
 }
 
+const FD_ICONS = {
+  compass: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
+  download: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+  heart: `<svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+  arrowDown: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>`,
+  check: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`
+};
+
 function getContextualCTA(font) {
   const provider = (font.provider || '').toLowerCase();
   const url = font.downloadUrl || '';
 
   if (provider === 'google' || url.includes('fonts.google.com')) {
     return {
-      label: 'Get on Google Fonts',
-      floatingLabel: 'Get Font',
+      label: 'Download Font',
+      floatingLabel: 'Download',
       subtext: 'Open Font License (OFL) · Available for 100% free commercial and personal use.',
       badge: 'Open Font License',
       url: url && url !== '#' ? url : `https://fonts.google.com/specimen/${encodeURIComponent(font.name)}`,
-      icon: 'external-link',
+      icon: 'download',
       isExternal: true
     };
   }
   if (provider === 'fontshare' || url.includes('fontshare.com')) {
     return {
-      label: 'Download on Fontshare',
-      floatingLabel: 'Get Font',
+      label: 'Download Font',
+      floatingLabel: 'Download',
       subtext: 'Indian Type Foundry (ITF) Free License · 100% free for commercial use.',
       badge: 'ITF Free License',
       url: url && url !== '#' ? url : `https://www.fontshare.com/fonts/${font.id || font.slug || font.name.toLowerCase().replace(/\s+/g, '-')}`,
@@ -516,28 +524,28 @@ function getContextualCTA(font) {
   }
   if (provider === 'adobe' || url.includes('fonts.adobe.com') || font.adobeKitId) {
     return {
-      label: 'Explore on Adobe Fonts',
-      floatingLabel: 'Explore License',
+      label: 'Download Font',
+      floatingLabel: 'Download',
       subtext: 'Included with Adobe Creative Cloud subscription · Web & desktop publishing rights.',
       badge: 'Creative Cloud License',
       url: url && url !== '#' ? url : `https://fonts.adobe.com/fonts/${font.id || font.slug || font.name.toLowerCase().replace(/\s+/g, '-')}`,
-      icon: 'external-link',
+      icon: 'download',
       isExternal: true
     };
   }
   if (provider === 'dafont' || url.includes('dafont.com')) {
     return {
-      label: 'Visit DaFont Source',
-      floatingLabel: 'Visit Source',
+      label: 'Download Font',
+      floatingLabel: 'Download',
       subtext: 'Author-distributed typeface · Check individual license terms for commercial usage.',
       badge: 'Author License',
       url: url && url !== '#' ? url : 'https://www.dafont.com/',
-      icon: 'external-link',
+      icon: 'download',
       isExternal: true
     };
   }
   return {
-    label: 'Download Font Files',
+    label: 'Download Font',
     floatingLabel: 'Download',
     subtext: 'Direct font package download with webfont and desktop distribution formats.',
     badge: 'Direct Download',
@@ -665,20 +673,20 @@ function renderFontDetails(font) {
         <!-- Direct Editorial CTAs -->
         <div class="hero-actions-row">
           <button class="cta-btn cta-secondary" onclick="document.getElementById('playground').scrollIntoView({ behavior: 'smooth' })">
-            <i data-lucide="compass" style="width: 15px; height: 15px;"></i> Explore Specimen
+            ${FD_ICONS.compass} Explore Specimen
           </button>
           <button class="cta-btn cta-primary" id="btn-hero-download">
-            <i data-lucide="${cta.icon}" style="width: 15px; height: 15px;"></i> ${cta.label}
+            ${FD_ICONS.download} ${cta.label}
           </button>
-          <button class="hero-fav-btn" id="btn-hero-favorite" onclick="toggleFavoriteState('${font.id}', this)" title="Save to Vault">
-            <i data-lucide="heart" style="width: 16px; height: 16px;"></i>
+          <button class="hero-fav-btn" id="btn-hero-favorite" onclick="toggleFavoriteState('${font.id}', this)" title="Save to Vault" aria-label="Save to Vault">
+            ${FD_ICONS.heart}
           </button>
         </div>
 
         <!-- Scroll down indicator -->
         <div class="hero-scroll-indicator" style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem; margin-top: 4.5rem; cursor: pointer; animation: fade-in-indicator 1.5s ease-out;" onclick="document.getElementById('playground').scrollIntoView({ behavior: 'smooth' })">
           <span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.15em;">Scroll Down</span>
-          <i data-lucide="arrow-down" style="width: 16px; height: 16px; color: var(--accent-color); animation: arrow-bounce 2s infinite;"></i>
+          <span style="color: var(--accent-color); display: inline-flex; animation: arrow-bounce 2s infinite;">${FD_ICONS.arrowDown}</span>
         </div>
       </div>
     </section>
@@ -1547,10 +1555,10 @@ function renderFontDetails(font) {
           <p class="cta-banner-licensing-sub">${cta.subtext}</p>
           <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; z-index: 2; margin-top: 2rem;">
             <button class="cta-btn cta-primary" id="btn-banner-download" style="padding: 1.2rem 3.5rem; font-size: 1.05rem;">
-              <i data-lucide="${cta.icon}" style="width: 18px; height: 18px;"></i> ${cta.label}
+              ${FD_ICONS.download} ${cta.label}
             </button>
-            <button class="cta-btn cta-secondary" id="btn-banner-fav" style="padding: 1.2rem 2.2rem;" onclick="toggleFavoriteState('${font.id}', this)" title="Save to Vault">
-              <i data-lucide="heart" style="width: 18px; height: 18px;"></i>
+            <button class="cta-btn cta-secondary" id="btn-banner-fav" style="padding: 1.2rem 2.2rem;" onclick="toggleFavoriteState('${font.id}', this)" title="Save to Vault" aria-label="Save to Vault">
+              ${FD_ICONS.heart}
             </button>
           </div>
         </div>
@@ -1685,7 +1693,7 @@ function initPremiumInteractions(font) {
   if (floatingBarMeta) floatingBarMeta.textContent = `${font.style || font.category || 'Specimen'} · ${cta.badge || font.price || 'Free'}`;
   const floatingBtnDownload = document.getElementById("floating-btn-download");
   if (floatingBtnDownload) {
-    floatingBtnDownload.innerHTML = `<i data-lucide="${cta.icon}" style="width: 14px; height: 14px;"></i> ${cta.floatingLabel}`;
+    floatingBtnDownload.innerHTML = `${FD_ICONS.download} <span class="floating-dl-text">${cta.floatingLabel}</span>`;
   }
 
   const backToTopBtn = document.getElementById("back-to-top-btn");
@@ -2498,7 +2506,7 @@ function initPremiumInteractions(font) {
             a.click();
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
-            btn.innerHTML = `<i data-lucide="check" style="width: 14px; height: 14px;"></i> Downloaded`;
+            btn.innerHTML = `${FD_ICONS.check} Downloaded`;
             btn.style.backgroundColor = '#22c55e';
             btn.style.color = '#FFF';
             outcomeCue = "complete";
