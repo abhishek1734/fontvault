@@ -3691,7 +3691,8 @@ html[data-theme="dark"] .blog-published-badge {
    ========================================================================== */
 #fv-bmc-floating.fv-bmc-floating {
   position: fixed !important;
-  left: 24px !important;
+  right: 24px !important;
+  left: auto !important;
   bottom: 24px !important;
   z-index: 995 !important;
   display: inline-flex !important;
@@ -3743,8 +3744,21 @@ html[data-theme="dark"] .blog-published-badge {
   width: auto !important;
 }
 
+/* Stack cleanly above right-side scroll-to-top buttons & bottom trays */
+html:has(#scroll-to-top-btn.visible) #fv-bmc-floating.fv-bmc-floating {
+  bottom: 70px !important;
+}
+
+html:has(#back-to-top-btn.active) #fv-bmc-floating.fv-bmc-floating {
+  bottom: 80px !important;
+}
+
 html:has(.compare-tray.visible) #fv-bmc-floating.fv-bmc-floating {
   bottom: 84px !important;
+}
+
+html:has(.compare-tray.visible):has(#scroll-to-top-btn.visible) #fv-bmc-floating.fv-bmc-floating {
+  bottom: 132px !important;
 }
 
 body.drawer-modal-open #fv-bmc-floating.fv-bmc-floating,
@@ -3756,14 +3770,28 @@ html:has(.auth-overlay.visible, .compare-modal-overlay.active, .fv-font-loader-o
 @media (max-width: 960px) {
   html:has(#sticky-floating-actions-bar.active) #fv-bmc-floating.fv-bmc-floating {
     bottom: 84px !important;
-    left: 16px !important;
+    right: 16px !important;
+    left: auto !important;
+  }
+
+  html:has(#sticky-floating-actions-bar.active):has(#back-to-top-btn.active) #fv-bmc-floating.fv-bmc-floating {
+    bottom: 136px !important;
+    right: 16px !important;
+    left: auto !important;
   }
 }
 
 @media (max-width: 768px) {
   #fv-bmc-floating.fv-bmc-floating {
-    left: 14px !important;
+    right: 14px !important;
+    left: auto !important;
     bottom: 16px !important;
+  }
+
+  html:has(#scroll-to-top-btn.visible) #fv-bmc-floating.fv-bmc-floating {
+    bottom: 76px !important;
+    right: 14px !important;
+    left: auto !important;
   }
 
   #fv-bmc-floating .bmc-btn {
@@ -3784,20 +3812,33 @@ html:has(.auth-overlay.visible, .compare-modal-overlay.active, .fv-font-loader-o
 
 @media (max-width: 420px) {
   #fv-bmc-floating.fv-bmc-floating {
-    left: 12px !important;
+    right: 12px !important;
+    left: auto !important;
     bottom: 14px !important;
+  }
+
+  html:has(#scroll-to-top-btn.visible) #fv-bmc-floating.fv-bmc-floating {
+    bottom: 74px !important;
+    right: 12px !important;
   }
 
   html:has(#sticky-floating-actions-bar.active) #fv-bmc-floating.fv-bmc-floating {
     bottom: 84px !important;
-    left: 12px !important;
+    right: 12px !important;
+    left: auto !important;
+  }
+
+  html:has(#sticky-floating-actions-bar.active):has(#back-to-top-btn.active) #fv-bmc-floating.fv-bmc-floating {
+    bottom: 136px !important;
+    right: 12px !important;
+    left: auto !important;
   }
 
   #fv-bmc-floating .bmc-btn {
     height: 38px !important;
     padding: 0 12px !important;
     font-size: 17px !important;
-    max-width: calc(100vw - 80px) !important;
+    max-width: calc(100vw - 24px) !important;
   }
 }
 
