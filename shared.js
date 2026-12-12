@@ -1470,13 +1470,13 @@ window.toggleFavorite = function(fontId, btnElement) {
         <div class="fv-bmc-qr-stage">
           <a class="fv-bmc-qr-card" href="${fvEscapeHtml(bmcUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Scan QR code to buy me a coffee">
             <div class="fv-bmc-qr-frame">
-              <svg class="fv-bmc-qr-svg" viewBox="-2 -2 33 33" shape-rendering="crispEdges" role="img" aria-label="Buy Me a Coffee QR code">
-                <rect x="-2" y="-2" width="33" height="33" fill="#FFFFFF" />
+              <svg class="fv-bmc-qr-svg" viewBox="-1 -1 31 31" shape-rendering="crispEdges" role="img" aria-label="Buy Me a Coffee QR code">
+                <rect x="-1" y="-1" width="31" height="31" fill="#FFFFFF" />
                 <path fill="#020817" d="${BMC_QR_PATH}" />
               </svg>
             </div>
             <div class="fv-bmc-qr-caption">
-              <span class="fv-bmc-qr-eyebrow">SCAN TO SUPPORT</span>
+              <span class="fv-bmc-qr-eyebrow">SCAN QR</span>
               <span class="fv-bmc-qr-sub">Buy me a coffee</span>
             </div>
           </a>
