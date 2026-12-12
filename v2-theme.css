@@ -3766,7 +3766,9 @@ html:has(.compare-tray.visible):has(#scroll-to-top-btn.visible) #fv-bmc-floating
 #fv-bmc-floating .fv-bmc-qr-dock {
   position: absolute;
   bottom: calc(100% + 2px);
+  left: -12px;
   right: -12px;
+  width: auto;
   display: grid;
   grid-template-rows: 0fr;
   pointer-events: none;
@@ -3790,20 +3792,22 @@ html:has(.compare-tray.visible):has(#scroll-to-top-btn.visible) #fv-bmc-floating
 }
 
 #fv-bmc-floating .fv-bmc-qr-card {
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 8px;
-  padding: 10px 10px 9px;
+  gap: 10px;
+  padding: 6px 10px 6px 6px;
   background: var(--fp-surface, #FFFFFF);
   border: 1px solid rgba(2, 8, 23, 0.14);
-  border-radius: 16px;
+  border-radius: 16px !important;
   box-shadow: 0 18px 36px -12px rgba(2, 8, 23, 0.22), 0 6px 14px -4px rgba(2, 8, 23, 0.08);
   text-decoration: none;
   color: var(--fp-ink, #020817);
   opacity: 0;
-  transform: translate3d(0, 20px, 0) scale(0.92);
-  transform-origin: bottom right;
+  transform: translate3d(0, 18px, 0) scale(0.94);
+  transform-origin: bottom center;
   will-change: transform, opacity;
   transition:
     opacity 280ms var(--fv-ease-framer, cubic-bezier(0.22, 1, 0.36, 1)),
@@ -3826,10 +3830,11 @@ html:has(.compare-tray.visible):has(#scroll-to-top-btn.visible) #fv-bmc-floating
 }
 
 #fv-bmc-floating .fv-bmc-qr-frame {
-  width: 112px;
-  height: 112px;
-  padding: 5px;
-  border-radius: 10px;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: 10px !important;
   background: #FFFFFF;
   border: 1px solid rgba(2, 8, 23, 0.08);
   display: flex;
@@ -3844,41 +3849,45 @@ html:has(.compare-tray.visible):has(#scroll-to-top-btn.visible) #fv-bmc-floating
 }
 
 #fv-bmc-floating .fv-bmc-qr-caption {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  text-align: center;
-  line-height: 1.15;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
+  line-height: 1.18;
 }
 
 #fv-bmc-floating .fv-bmc-qr-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-family: var(--fp-font-mono);
-  font-size: 9px;
+  font-size: 8.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--fp-subtle, #475569);
+  white-space: nowrap;
+}
+
+#fv-bmc-floating .fv-bmc-qr-eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px !important;
+  background: #FFDD00;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
 }
 
 #fv-bmc-floating .fv-bmc-qr-sub {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
   font-family: var(--fp-font-ui);
   font-size: 11.5px;
   font-weight: 600;
   color: var(--fp-ink, #020817);
-}
-
-#fv-bmc-floating .fv-bmc-qr-sub::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: #FFDD00;
-  border: 1px solid rgba(0, 0, 0, 0.35);
-  flex-shrink: 0;
+  line-height: 1.2;
 }
 
 [data-theme="dark"] #fv-bmc-floating .fv-bmc-qr-card {
@@ -3949,24 +3958,30 @@ html:has(.auth-overlay.visible, .compare-modal-overlay.active, .fv-font-loader-o
   }
 
   #fv-bmc-floating .fv-bmc-qr-frame {
-    width: 92px;
-    height: 92px;
-    padding: 4px;
-    border-radius: 8px;
+    width: 52px;
+    height: 52px;
+    padding: 2px;
+    border-radius: 8px !important;
   }
 
   #fv-bmc-floating .fv-bmc-qr-card {
-    padding: 8px 8px 7px;
-    gap: 6px;
-    border-radius: 14px;
+    padding: 5px 7px 5px 5px;
+    gap: 7px;
+    border-radius: 14px !important;
   }
 
   #fv-bmc-floating .fv-bmc-qr-eyebrow {
-    font-size: 8px;
+    font-size: 7.5px;
+  }
+
+  #fv-bmc-floating .fv-bmc-qr-eyebrow::before {
+    width: 5px;
+    height: 5px;
   }
 
   #fv-bmc-floating .fv-bmc-qr-sub {
-    font-size: 10.5px;
+    font-size: 10px;
+    line-height: 1.15;
   }
 }
 
@@ -4002,8 +4017,12 @@ html:has(.auth-overlay.visible, .compare-modal-overlay.active, .fv-font-loader-o
   }
 
   #fv-bmc-floating .fv-bmc-qr-frame {
-    width: 84px;
-    height: 84px;
+    width: 48px;
+    height: 48px;
+  }
+
+  #fv-bmc-floating .fv-bmc-qr-sub {
+    font-size: 9.5px;
   }
 }
 

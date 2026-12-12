@@ -1819,9 +1819,10 @@ function initPremiumInteractions(font) {
       }
     }
 
-    // Back to top morph visibility
+    // Back to top morph visibility (only when user reaches the bottom of the page)
     if (backToTopBtn) {
-      if (sTop > 800) {
+      const isAtBottom = docHeight > 200 && sTop > 120 && (docHeight - sTop) <= 220;
+      if (isAtBottom) {
         backToTopBtn.classList.add("active");
       } else {
         backToTopBtn.classList.remove("active");
