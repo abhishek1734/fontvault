@@ -1417,3 +1417,152 @@ window.toggleFavorite = function(fontId, btnElement) {
     boot();
   }
 })();
+
+// ─────────────────────────────────────────────────
+//  FLOATING BMC SCROLL QR POPOVER (Framer Slide-Up + Slow Fade)
+// ─────────────────────────────────────────────────
+(function initBmcScrollQrPopover() {
+  const BMC_QR_PATH =
+    "M0,0h7v1h-7zM9,0h1v1h-1zM14,0h1v1h-1zM16,0h5v1h-5zM22,0h7v1h-7z" +
+    "M0,1h1v1h-1zM6,1h1v1h-1zM8,1h2v1h-2zM11,1h3v1h-3zM15,1h3v1h-3zM20,1h1v1h-1zM22,1h1v1h-1zM28,1h1v1h-1z" +
+    "M0,2h1v1h-1zM2,2h3v1h-3zM6,2h1v1h-1zM9,2h3v1h-3zM15,2h1v1h-1zM19,2h1v1h-1zM22,2h1v1h-1zM24,2h3v1h-3zM28,2h1v1h-1z" +
+    "M0,3h1v1h-1zM2,3h3v1h-3zM6,3h1v1h-1zM8,3h2v1h-2zM11,3h1v1h-1zM15,3h1v1h-1zM17,3h1v1h-1zM22,3h1v1h-1zM24,3h3v1h-3zM28,3h1v1h-1z" +
+    "M0,4h1v1h-1zM2,4h3v1h-3zM6,4h1v1h-1zM10,4h1v1h-1zM12,4h2v1h-2zM16,4h5v1h-5zM22,4h1v1h-1zM24,4h3v1h-3zM28,4h1v1h-1z" +
+    "M0,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM13,5h4v1h-4zM22,5h1v1h-1zM28,5h1v1h-1z" +
+    "M0,6h7v1h-7zM8,6h1v1h-1zM10,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM18,6h1v1h-1zM20,6h1v1h-1zM22,6h7v1h-7z" +
+    "M12,7h2v1h-2zM15,7h2v1h-2zM19,7h2v1h-2z" +
+    "M0,8h5v1h-5zM6,8h5v1h-5zM12,8h1v1h-1zM14,8h1v1h-1zM17,8h3v1h-3zM21,8h1v1h-1zM23,8h1v1h-1zM25,8h1v1h-1zM27,8h1v1h-1z" +
+    "M0,9h2v1h-2zM3,9h1v1h-1zM5,9h1v1h-1zM7,9h3v1h-3zM16,9h4v1h-4zM21,9h4v1h-4zM28,9h1v1h-1z" +
+    "M1,10h6v1h-6zM9,10h1v1h-1zM11,10h2v1h-2zM15,10h3v1h-3zM20,10h1v1h-1zM23,10h2v1h-2z" +
+    "M1,11h3v1h-3zM5,11h1v1h-1zM7,11h1v1h-1zM9,11h3v1h-3zM14,11h3v1h-3zM20,11h1v1h-1zM23,11h1v1h-1zM25,11h1v1h-1zM27,11h1v1h-1z" +
+    "M1,12h1v1h-1zM4,12h1v1h-1zM6,12h1v1h-1zM8,12h2v1h-2zM11,12h1v1h-1zM15,12h3v1h-3zM25,12h2v1h-2z" +
+    "M0,13h2v1h-2zM3,13h1v1h-1zM5,13h1v1h-1zM9,13h2v1h-2zM12,13h3v1h-3zM16,13h1v1h-1zM18,13h7v1h-7zM28,13h1v1h-1z" +
+    "M0,14h1v1h-1zM2,14h1v1h-1zM4,14h4v1h-4zM10,14h1v1h-1zM13,14h4v1h-4zM18,14h1v1h-1zM20,14h2v1h-2zM23,14h4v1h-4z" +
+    "M0,15h1v1h-1zM2,15h2v1h-2zM7,15h1v1h-1zM10,15h1v1h-1zM12,15h2v1h-2zM20,15h1v1h-1zM27,15h1v1h-1z" +
+    "M0,16h2v1h-2zM3,16h1v1h-1zM5,16h5v1h-5zM12,16h1v1h-1zM14,16h1v1h-1zM17,16h1v1h-1zM23,16h1v1h-1zM25,16h2v1h-2z" +
+    "M0,17h1v1h-1zM8,17h1v1h-1zM10,17h1v1h-1zM16,17h1v1h-1zM18,17h7v1h-7zM26,17h1v1h-1zM28,17h1v1h-1z" +
+    "M0,18h1v1h-1zM3,18h1v1h-1zM5,18h3v1h-3zM11,18h2v1h-2zM15,18h4v1h-4zM21,18h1v1h-1zM23,18h2v1h-2zM26,18h1v1h-1z" +
+    "M0,19h1v1h-1zM2,19h4v1h-4zM7,19h3v1h-3zM11,19h1v1h-1zM14,19h3v1h-3zM18,19h3v1h-3zM22,19h3v1h-3zM27,19h1v1h-1z" +
+    "M0,20h1v1h-1zM3,20h1v1h-1zM6,20h1v1h-1zM8,20h1v1h-1zM10,20h2v1h-2zM15,20h1v1h-1zM17,20h1v1h-1zM20,20h5v1h-5zM26,20h3v1h-3z" +
+    "M8,21h1v1h-1zM12,21h3v1h-3zM16,21h3v1h-3zM20,21h1v1h-1zM24,21h5v1h-5z" +
+    "M0,22h7v1h-7zM8,22h1v1h-1zM13,22h3v1h-3zM18,22h3v1h-3zM22,22h1v1h-1zM24,22h3v1h-3z" +
+    "M0,23h1v1h-1zM6,23h1v1h-1zM9,23h1v1h-1zM12,23h2v1h-2zM15,23h1v1h-1zM18,23h3v1h-3zM24,23h1v1h-1z" +
+    "M0,24h1v1h-1zM2,24h3v1h-3zM6,24h1v1h-1zM8,24h1v1h-1zM12,24h1v1h-1zM14,24h1v1h-1zM17,24h1v1h-1zM20,24h5v1h-5zM26,24h1v1h-1z" +
+    "M0,25h1v1h-1zM2,25h3v1h-3zM6,25h1v1h-1zM8,25h1v1h-1zM10,25h1v1h-1zM16,25h3v1h-3zM20,25h1v1h-1zM23,25h1v1h-1zM25,25h4v1h-4z" +
+    "M0,26h1v1h-1zM2,26h3v1h-3zM6,26h1v1h-1zM8,26h1v1h-1zM10,26h3v1h-3zM15,26h2v1h-2zM18,26h2v1h-2zM21,26h7v1h-7z" +
+    "M0,27h1v1h-1zM6,27h1v1h-1zM8,27h1v1h-1zM11,27h1v1h-1zM14,27h1v1h-1zM20,27h1v1h-1zM22,27h1v1h-1zM25,27h1v1h-1zM27,27h1v1h-1z" +
+    "M0,28h7v1h-7zM8,28h1v1h-1zM10,28h2v1h-2zM15,28h3v1h-3zM19,28h1v1h-1zM22,28h1v1h-1zM24,28h1v1h-1zM26,28h1v1h-1z";
+
+  function setup() {
+    const container = document.getElementById("fv-bmc-floating");
+    if (!container || document.getElementById("fv-bmc-qr-dock")) return;
+
+    const bmcScript = container.querySelector('script[data-slug]');
+    const slug = (bmcScript && bmcScript.getAttribute("data-slug")) || "abhishekumar";
+    const bmcUrl = `https://buymeacoffee.com/${encodeURIComponent(slug)}`;
+
+    const dock = document.createElement("div");
+    dock.className = "fv-bmc-qr-dock";
+    dock.id = "fv-bmc-qr-dock";
+    dock.setAttribute("aria-hidden", "true");
+    dock.innerHTML = `
+      <div class="fv-bmc-qr-collapse">
+        <div class="fv-bmc-qr-stage">
+          <a class="fv-bmc-qr-card" href="${fvEscapeHtml(bmcUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Scan QR code to buy me a coffee">
+            <div class="fv-bmc-qr-frame">
+              <svg class="fv-bmc-qr-svg" viewBox="-2 -2 33 33" shape-rendering="crispEdges" role="img" aria-label="Buy Me a Coffee QR code">
+                <rect x="-2" y="-2" width="33" height="33" fill="#FFFFFF" />
+                <path fill="#020817" d="${BMC_QR_PATH}" />
+              </svg>
+            </div>
+            <div class="fv-bmc-qr-caption">
+              <span class="fv-bmc-qr-eyebrow">SCAN TO SUPPORT</span>
+              <span class="fv-bmc-qr-sub">Buy me a coffee</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    `;
+
+    container.prepend(dock);
+
+    const SCROLL_STOP_DELAY_MS = 1000;
+    const bootAt = typeof performance !== "undefined" ? performance.now() : Date.now();
+    let collapseTimer = null;
+    let isPointerInside = false;
+    let lastScrollY = window.scrollY || window.pageYOffset || 0;
+
+    const showQr = () => {
+      if (collapseTimer) {
+        clearTimeout(collapseTimer);
+        collapseTimer = null;
+      }
+      if (!container.classList.contains("is-qr-visible")) {
+        container.classList.add("is-qr-visible");
+        dock.setAttribute("aria-hidden", "false");
+      }
+    };
+
+    const collapseQr = () => {
+      if (collapseTimer) {
+        clearTimeout(collapseTimer);
+        collapseTimer = null;
+      }
+      if (isPointerInside) return;
+      container.classList.remove("is-qr-visible");
+      dock.setAttribute("aria-hidden", "true");
+    };
+
+    const scheduleCollapse = () => {
+      if (collapseTimer) clearTimeout(collapseTimer);
+      collapseTimer = setTimeout(collapseQr, SCROLL_STOP_DELAY_MS);
+    };
+
+    window.addEventListener("scroll", () => {
+      const currentY = window.scrollY || window.pageYOffset || 0;
+      const delta = Math.abs(currentY - lastScrollY);
+      lastScrollY = currentY;
+
+      const elapsed = (typeof performance !== "undefined" ? performance.now() : Date.now()) - bootAt;
+      if (delta < 2 && elapsed < 200) return;
+
+      showQr();
+      scheduleCollapse();
+    }, { passive: true });
+
+    dock.addEventListener("mouseenter", () => {
+      isPointerInside = true;
+      if (collapseTimer) {
+        clearTimeout(collapseTimer);
+        collapseTimer = null;
+      }
+    });
+
+    dock.addEventListener("mouseleave", () => {
+      isPointerInside = false;
+      scheduleCollapse();
+    });
+
+    dock.addEventListener("focusin", () => {
+      isPointerInside = true;
+      if (collapseTimer) {
+        clearTimeout(collapseTimer);
+        collapseTimer = null;
+      }
+    });
+
+    dock.addEventListener("focusout", (e) => {
+      if (dock.contains(e.relatedTarget)) return;
+      isPointerInside = false;
+      scheduleCollapse();
+    });
+
+    window.addEventListener("pagehide", collapseQr, { passive: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setup, { once: true });
+  } else {
+    setup();
+  }
+})();
