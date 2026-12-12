@@ -3714,8 +3714,8 @@ html[data-theme="dark"] .blog-published-badge {
   border-radius: var(--fp-radius-pill) !important;
   font-size: 22px !important;
   line-height: 1 !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  box-shadow: 0 10px 26px -8px rgba(6, 123, 73, 0.45), 0 4px 12px rgba(2, 8, 23, 0.14) !important;
+  border: 1px solid rgba(0, 0, 0, 0.16) !important;
+  box-shadow: 0 10px 26px -8px rgba(255, 193, 7, 0.42), 0 4px 12px rgba(2, 8, 23, 0.14) !important;
   gap: 4px !important;
   justify-content: center !important;
   transition: transform 180ms var(--fv-ease-framer), box-shadow 180ms ease, filter 160ms ease !important;
@@ -3724,8 +3724,8 @@ html[data-theme="dark"] .blog-published-badge {
 #fv-bmc-floating .bmc-btn:hover,
 #fv-bmc-floating .bmc-btn:focus-visible {
   transform: translateY(-2px) !important;
-  box-shadow: 0 14px 32px -8px rgba(6, 123, 73, 0.58), 0 6px 16px rgba(2, 8, 23, 0.18) !important;
-  filter: brightness(1.05);
+  box-shadow: 0 14px 32px -8px rgba(255, 193, 7, 0.56), 0 6px 16px rgba(2, 8, 23, 0.18) !important;
+  filter: brightness(0.98);
 }
 
 #fv-bmc-floating .bmc-btn:active {
