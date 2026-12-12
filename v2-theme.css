@@ -3686,3 +3686,118 @@ html[data-theme="dark"] .blog-published-badge {
   color: var(--fp-muted) !important;
 }
 
+/* ==========================================================================
+   FLOATING BUY ME A COFFEE BUTTON (Responsive + Zero-Collision Dock)
+   ========================================================================== */
+#fv-bmc-floating.fv-bmc-floating {
+  position: fixed !important;
+  left: 24px !important;
+  bottom: 24px !important;
+  z-index: 995 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  transition: bottom 220ms var(--fv-ease-framer), opacity 180ms ease, transform 220ms var(--fv-ease-framer);
+}
+
+#fv-bmc-floating .bmc-btn-container {
+  display: inline-flex !important;
+  align-items: center !important;
+  line-height: 1 !important;
+}
+
+#fv-bmc-floating .bmc-btn {
+  min-width: 0 !important;
+  width: auto !important;
+  height: 46px !important;
+  padding: 0 18px !important;
+  border-radius: var(--fp-radius-pill) !important;
+  font-size: 22px !important;
+  line-height: 1 !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: 0 10px 26px -8px rgba(6, 123, 73, 0.45), 0 4px 12px rgba(2, 8, 23, 0.14) !important;
+  gap: 4px !important;
+  justify-content: center !important;
+  transition: transform 180ms var(--fv-ease-framer), box-shadow 180ms ease, filter 160ms ease !important;
+}
+
+#fv-bmc-floating .bmc-btn:hover,
+#fv-bmc-floating .bmc-btn:focus-visible {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 14px 32px -8px rgba(6, 123, 73, 0.58), 0 6px 16px rgba(2, 8, 23, 0.18) !important;
+  filter: brightness(1.05);
+}
+
+#fv-bmc-floating .bmc-btn:active {
+  transform: translateY(0) scale(0.98) !important;
+}
+
+#fv-bmc-floating .bmc-btn-text {
+  width: auto !important;
+  margin-left: 5px !important;
+  line-height: 1 !important;
+  flex-shrink: 1 !important;
+}
+
+#fv-bmc-floating .bmc-btn svg {
+  height: 22px !important;
+  width: auto !important;
+}
+
+html:has(.compare-tray.visible) #fv-bmc-floating.fv-bmc-floating {
+  bottom: 84px !important;
+}
+
+body.drawer-modal-open #fv-bmc-floating.fv-bmc-floating,
+html:has(.auth-overlay.visible, .compare-modal-overlay.active, .fv-font-loader-overlay.is-active) #fv-bmc-floating.fv-bmc-floating {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 960px) {
+  html:has(#sticky-floating-actions-bar.active) #fv-bmc-floating.fv-bmc-floating {
+    bottom: 84px !important;
+    left: 16px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  #fv-bmc-floating.fv-bmc-floating {
+    left: 14px !important;
+    bottom: 16px !important;
+  }
+
+  #fv-bmc-floating .bmc-btn {
+    height: 40px !important;
+    padding: 0 13px !important;
+    font-size: 18px !important;
+    border-radius: var(--fp-radius-pill) !important;
+  }
+
+  #fv-bmc-floating .bmc-btn svg {
+    height: 18px !important;
+  }
+
+  #fv-bmc-floating .bmc-btn-text {
+    margin-left: 4px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  #fv-bmc-floating.fv-bmc-floating {
+    left: 12px !important;
+    bottom: 14px !important;
+  }
+
+  html:has(#sticky-floating-actions-bar.active) #fv-bmc-floating.fv-bmc-floating {
+    bottom: 84px !important;
+    left: 12px !important;
+  }
+
+  #fv-bmc-floating .bmc-btn {
+    height: 38px !important;
+    padding: 0 12px !important;
+    font-size: 17px !important;
+    max-width: calc(100vw - 80px) !important;
+  }
+}
+
